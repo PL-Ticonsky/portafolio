@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1e1e2e"><meta name="description" content="El espacio personal de Ticonsky. Explora proyectos de software y datos en modo visual o terminal."><title>Ticonsky — Software & datos</title><link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2"><script src="theme.js?v=cafe-1"></script><link rel="stylesheet" href="styles.css?v=musica-1"><script type="module" src="app.js?v=destellos-contacto-1"></script><script type="module" src="pet.js?v=flechas-nubes-1"></script><script type="module" src="palo.js?v=frases-3"></script><script type="module" src="profile-drawer.js?v=panel-un-clic-1"></script><script type="module" src="mouse-guide.js?v=4"></script><script type="module" src="background-music.js?v=2"></script></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1e1e2e"><meta name="description" content="El espacio personal de Ticonsky. Explora proyectos de software y datos en modo visual o terminal."><title>Ticonsky — Software & datos</title><link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2"><script src="theme.js?v=cafe-1"></script><link rel="stylesheet" href="styles.css?v=movil-1"><script type="module" src="app.js?v=movil-3"></script><script type="module" src="pet.js?v=flechas-nubes-1"></script><script type="module" src="palo.js?v=frases-3"></script><script type="module" src="profile-drawer.js?v=movil-1"></script><script type="module" src="mouse-guide.js?v=4"></script><script type="module" src="background-music.js?v=2"></script></head>
 <body>
 <a class="skip" href="#workspace">Saltar a proyectos</a>
 <aside id="mouse-guide" class="pixel-cloud" aria-label="Guía del portafolio" hidden>
@@ -35,6 +35,7 @@
     </section>
   </div>
 </header>
+<nav id="mobile-menu-links" aria-label="Secciones"></nav>
 <div class="profile-content"><div class="hello-mark" aria-hidden="true">( <span class="hello-eye">˘</span> ▽ <span class="hello-eye">˘</span> ) <span class="hello-hand">ノ</span></div><p class="eyebrow">MI RINCÓN DE INTERNET</p><h1>Hello, world<span>!</span></h1><p class="intro">Soy <strong>Ticonsky</strong>, desarrollador de software y científico de datos.</p><p>Me gusta entender cómo funcionan las cosas. Y construir otras que sean útiles.</p><p>Este es mi espacio para conectar código, datos e ideas. A la derecha encontrarás una selección de proyectos para explorar a tu manera.</p><nav id="profile-nav" class="profile-nav" aria-label="Perfil"></nav><div class="profile-rule"></div><h2>Una colección en progreso.</h2><p>Software, experimentos con datos y pequeñas herramientas. El mismo catálogo, dos formas de recorrerlo.</p><section class="contact"><h2>Conversemos<span>.</span></h2><h3>Información de contacto</h3>
     <ul id="profile-contact-links" class="contact-links"></ul>
 </section></div>
@@ -45,6 +46,7 @@
   <button id="profile-toggle" type="button" aria-controls="profile-panel" aria-expanded="false" aria-label="Mostrar perfil" title="Mostrar perfil">
     <span class="profile-toggle-icon" aria-hidden="true"></span>
   </button>
+  <span class="mobile-wordmark" aria-hidden="true">@ticonsky</span>
   <span id="friendly-route">ticonsky/portafolio</span>
   <div class="route-field" hidden>
     <input id="route-input" type="text" value="ticonsky/portafolio" aria-label="Ruta editable. Tab completa la sugerencia. Enter abre la ruta" aria-autocomplete="inline" spellcheck="false" autocapitalize="none" autocomplete="off" enterkeyhint="go" aria-describedby="route-error">
@@ -73,10 +75,11 @@
 </div></header>
 <audio id="background-music" src="assets/audio/monume-game.mp3" preload="none" loop></audio>
 <div class="workspace-content">
-<section id="friendly" aria-label="Explorador visual"><div class="section-heading"><div><h2>Proyectos<span>.</span></h2></div></div><p class="section-description">Mis proyectos públicos, con sus fichas y documentación.</p>
+<section id="friendly" aria-label="Explorador visual"><div class="section-heading"><div><h2 id="portfolio-title" tabindex="-1">Proyectos<span>.</span></h2></div></div><p class="section-description">Mis proyectos públicos, con sus fichas y documentación.</p>
 <div class="catalog-tools"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar un proyecto o tecnología…" aria-label="Buscar proyectos"><kbd>/</kbd></label></div><div class="catalog-meta"><span id="result-count" aria-live="polite"></span></div><div id="catalog" class="catalog"></div>
 </section>
 <section id="profile-page" class="profile-page" hidden aria-labelledby="profile-page-title"></section>
+<div id="mobile-sections" hidden></div>
 <section id="cli" hidden aria-label="Terminal simulada"><div class="terminal"><div class="terminal-top"><span><i></i><i></i><i></i></span><span>ticonsky@portfolio: <span id="terminal-title">~/ticonsky/portafolio</span></span></div><div id="terminal-tabs" role="tablist" aria-label="Pestañas de la terminal">
   <button type="button" role="tab" id="terminal-tab-shell" aria-controls="terminal-shell-panel" aria-selected="true" data-terminal-tab="shell">Terminal</button>
 </div>

@@ -8,6 +8,7 @@ const workspace = document.querySelector('#workspace');
 const pet = document.querySelector('#portfolio-pet');
 const skip = document.querySelector('.skip');
 const narrow = window.matchMedia('(max-width: 1080px)');
+const mobile = window.matchMedia('(max-width: 850px)');
 const storageKey = 'ticonsky.profile.mode';
 
 function readPreference() {
@@ -18,7 +19,7 @@ function readPreference() {
   }
 }
 
-let open = readPreference();
+let open = !mobile.matches && readPreference();
 
 function setProfile(next, restoreFocus = false) {
   open = next;
@@ -37,14 +38,14 @@ function setProfile(next, restoreFocus = false) {
   skip.inert = modalOpen;
   scrim.hidden = !modalOpen;
   toggle.setAttribute('aria-expanded', open);
-  const label = open ? 'Ocultar perfil' : 'Mostrar perfil';
+  const label = mobile.matches ? (open ? 'Cerrar menú' : 'Abrir menú') : (open ? 'Ocultar perfil' : 'Mostrar perfil');
   toggle.setAttribute('aria-label', label);
   toggle.title = label;
 
   if (modalOpen) {
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
-    drawer.setAttribute('aria-label', 'Perfil de Ticonsky');
+    drawer.setAttribute('aria-label', mobile.matches ? 'Menú de Ticonsky' : 'Perfil de Ticonsky');
   } else {
     drawer.removeAttribute('role');
     drawer.removeAttribute('aria-modal');
@@ -55,7 +56,7 @@ function setProfile(next, restoreFocus = false) {
 
 function toggleProfile(next) {
   try {
-    localStorage.setItem(storageKey, next ? 'fixed' : 'auto');
+    if (!mobile.matches) localStorage.setItem(storageKey, next ? 'fixed' : 'auto');
   } catch {
     // Keep the choice for the rest of the current page.
   }
@@ -92,5 +93,20 @@ document.addEventListener('keydown', event => {
   }
 });
 
+let swipeStart;
+drawer.addEventListener('touchstart', event => {
+  swipeStart = mobile.matches && event.touches.length === 1 ? event.touches[0] : undefined;
+}, {passive:true});
+drawer.addEventListener('touchend', event => {
+  if (!open || !swipeStart) return;
+  const touch = event.changedTouches[0];
+  const horizontal = swipeStart.clientX - touch.clientX;
+  const vertical = Math.abs(swipeStart.clientY - touch.clientY);
+  swipeStart = undefined;
+  if (horizontal > 65 && horizontal > vertical * 1.5) toggleProfile(false);
+}, {passive:true});
+drawer.addEventListener('touchcancel', () => { swipeStart = undefined; }, {passive:true});
+
 narrow.addEventListener('change', () => setProfile(open));
+mobile.addEventListener('change', () => setProfile(!mobile.matches && readPreference()));
 setProfile(open);

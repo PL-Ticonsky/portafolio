@@ -7,6 +7,13 @@ import {projects,resolveDirectory,listFolders,getFolder} from './projects.js?v=f
 import {profilePages,credentials,contactLinks,aboutStories} from './profile.js?v=fotos-perfil-3';
 const $=s=>document.querySelector(s);
 const modeSwitch = $('#mode-switch');
+const compact = matchMedia('(max-width: 850px)');
+const mobileSections = $('#mobile-sections');
+const mobilePages = new Map();
+const workspaceHeader = $('.workspace-top');
+const mobileMenu = $('#mobile-menu-links');
+let continuous = false;
+let scrollFrame = 0;
 const terminalCommands = ['ls', 'tree', 'cd', 'pwd', 'help', 'clear', 'run', 'game'];
 const pongEntry = {id:'pong', name:'Pong'};
 const state={mode:'friendly',query:'',directory:'portafolio',history:[],historyIndex:0,draft:''};
@@ -165,7 +172,10 @@ function execute(raw){
   }
  }
  else{output=terminalCommands.includes(command)?'Argumentos no válidos. Consulta help.':`Comando no disponible: ${escape(command)}. Escribe help.`;error=true}
- const line = append(raw,output,error);if(after)after(line);$('#command').value='';const body=$('.terminal-body');body.scrollTop=body.scrollHeight;
+ const line = append(raw,output,error);if(after)after(line);$('#command').value='';
+ const body = $('.terminal-body');
+ if (compact.matches && !body.closest('[hidden]')) commandInput.scrollIntoView({block:'nearest'});
+ else body.scrollTop = body.scrollHeight;
 }
 const commandInput = $('#command');
 const ghostPrefix = $('#command-ghost-prefix');
@@ -431,6 +441,40 @@ routeInput.addEventListener('keydown', event => {
  updateRouteCompletion();
 });
 
+function showContinuousSections(show) {
+ mobileSections.hidden = !show;
+ if (!show || mobilePages.size) return;
+
+ for (const page of profilePages) {
+  const section = document.createElement('section');
+  const titleId = `mobile-${page.id}-title`;
+  section.className = 'profile-page mobile-section';
+  section.setAttribute('aria-labelledby', titleId);
+  renderProfilePage(page, 'friendly', section, titleId);
+  mobilePages.set(page.id, section.querySelector('h2'));
+  mobileSections.append(section);
+ }
+}
+
+function scrollToMobileSection(section, focus = true) {
+ const heading = mobilePages.get(section) ?? $('#portfolio-title');
+ const start = heading.closest('.mobile-section');
+ const top = start ? start.getBoundingClientRect().top + scrollY - workspaceHeader.offsetHeight - 12 : 0;
+ if (focus) heading.focus({preventScroll:true});
+ window.scrollTo({top});
+}
+
+function updateMobileSection() {
+ if (!continuous) return;
+ const nearBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
+ let section = 'portafolio';
+ for (const [id, heading] of mobilePages) {
+  if (!nearBottom && heading.closest('.mobile-section').getBoundingClientRect().top > workspaceHeader.offsetHeight + 20) break;
+  section = id;
+ }
+ updateProfileLinks('friendly', section);
+}
+
 function syncRoute() {
  const params = new URLSearchParams(location.hash.slice(1));
  const mode = params.get('mode') === 'cli' ? 'cli' : 'friendly';
@@ -447,12 +491,15 @@ function syncRoute() {
  const directory = isCliRoot ? '' : project ? `portafolio/${project.id}`
   : cliDirectory?.startsWith('portafolio/') && getFolder(cliDirectory) ? cliDirectory : section;
  const modeChanged = state.mode !== mode;
- const viewChanged = modeChanged || activeProfilePage !== section;
+ const mobileLayout = compact.matches && mode === 'friendly';
+ const viewChanged = modeChanged || activeProfilePage !== section || continuous !== mobileLayout;
+ continuous = mobileLayout;
  if (modeChanged) setMode(mode);
  selectDirectory(directory);
- $('#friendly').hidden = mode !== 'friendly' || section !== 'portafolio';
+ $('#friendly').hidden = mode !== 'friendly' || (!continuous && section !== 'portafolio');
  $('#cli').hidden = mode !== 'cli';
- $('#profile-page').hidden = mode !== 'friendly' || !page;
+ $('#profile-page').hidden = mode !== 'friendly' || continuous || !page;
+ showContinuousSections(continuous);
  updateProfileLinks(mode, section);
 
  if (mode !== 'cli') pong?.pause();
@@ -475,8 +522,11 @@ function syncRoute() {
    focusTerminalTab();
   }
  } else if (viewChanged && !project) {
-  if (page) renderProfilePage(page, mode);
-  $(page ? '#profile-page-title' : '#mode-switch').focus();
+  if (continuous) scrollToMobileSection(section, Boolean(activeProfilePage) || section !== 'portafolio');
+  else {
+   if (page) renderProfilePage(page, mode);
+   $(page ? '#profile-page-title' : '#mode-switch').focus();
+  }
  }
  activeProfilePage = section;
 }
@@ -722,11 +772,32 @@ $('#profile-contact-links').innerHTML = renderContactLinks();
 $('#profile-nav').innerHTML = profilePages.filter(page => page.id !== 'conversemos').map(page =>
  `<a data-profile-link="${page.id}" href="#mode=friendly&page=${page.id}">${page.name}</a>`
 ).join('');
-$('#workspace-nav').addEventListener('click', event => {
- if (state.mode !== 'cli' || !event.target.closest('a') || event.button !== 0 ||
+mobileMenu.replaceChildren(...Array.from($('#workspace-nav').children, link => link.cloneNode(true)));
+document.addEventListener('click', event => {
+ if (!continuous || event.defaultPrevented || event.button !== 0 ||
      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
- activateTerminalTab('shell');
+ const link = event.target.closest('#workspace-nav [data-profile-link], #mobile-menu-links [data-profile-link]');
+ if (!link || link.hash !== location.hash) return;
+ event.preventDefault();
+ scrollToMobileSection(link.dataset.profileLink);
+ updateMobileSection();
 });
+window.addEventListener('scroll', () => {
+ if (!continuous || scrollFrame) return;
+ scrollFrame = requestAnimationFrame(() => {
+  scrollFrame = 0;
+  updateMobileSection();
+ });
+}, {passive:true});
+compact.addEventListener('change', syncRoute);
+
+for (const nav of [$('#workspace-nav'), mobileMenu]) {
+ nav.addEventListener('click', event => {
+  if (state.mode !== 'cli' || !event.target.closest('a') || event.button !== 0 ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  activateTerminalTab('shell');
+ });
+}
 
 window.addEventListener('hashchange', syncRoute);
 renderCatalog();
