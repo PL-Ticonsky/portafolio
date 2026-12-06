@@ -1,15 +1,93 @@
-<h1 align="center">Portafolio</h1>
+# Ticonsky Portfolio
 
-<p align="center">Repositorio de presentación del portafolio de Josué Urrego, estudiante de Ingeniería de Sistemas.</p>
+Frontend independiente y local: panel personal, catálogo Friendly y terminal CLI simulada. HTML, CSS y JavaScript nativos; sin instalación de dependencias, backend, almacenamiento, analítica ni llamadas a servicios externos. No se ha publicado el sitio ni desplegado ninguna demo.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Proyecto-Portafolio-364957" alt="Portafolio">
-</p>
+## Ejecutar
 
-[Perfil de GitHub](https://github.com/PL-Ticonsky)
+Requiere Python 3. Desde esta carpeta:
 
-## Proyectos destacados
+```sh
+python3 -m http.server 5173 --bind 127.0.0.1
+```
 
-- [SimuladorCC2](https://github.com/PL-Ticonsky/SimuladorCC2) · Laboratorio de grafos y búsquedas.
-- [MemLab](https://github.com/PL-Ticonsky/memlab) · Simulador de gestión de memoria.
-- [Notes API](https://github.com/PL-Ticonsky/FastAPI_Notes_APi) · API REST de notas con FastAPI.
+Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run dev`. Detener con Ctrl+C. Usar HTTP local (los módulos JavaScript no se cargan abriendo index.html directamente).
+
+## Recorrido
+
+- Friendly: buscar proyectos por nombre, descripción o tecnología y restablecer un resultado vacío.
+- Cada tarjeta abre la ficha del proyecto. El control `<<` sirve para regresar o cerrar una vista. Escape también cierra los diálogos. Los diálogos tienen foco contenido y devuelven el foco al cerrarse.
+- CLI: `ls`, `tree`, `cd`, `pwd`, `help`, `clear`, `run` y `game`. Por ejemplo, `cd ~/ticonsky/portafolio/pulso` entra a Pulso, `cd ..` sube un nivel y `cd ~` vuelve a `ticonsky`.
+- `ls` lista las subcarpetas del directorio actual. Dentro de una ficha indica cómo abrirla.
+- La terminal sugiere comandos, proyectos y secciones mientras escribes. Tab acepta la sugerencia visible o avanza el foco si no hay una. Las flechas arriba/abajo recorren los comandos previos. `/` enfoca la búsqueda fuera de campos y diálogos.
+- En CLI, `ls` lista carpetas dentro de la terminal y `cd` muestra el resumen y tecnologías del proyecto. Cambiar de modo conserva selección, búsqueda e historial durante la sesión.
+- La URL guarda el modo y la ficha de Friendly, por ejemplo `/#mode=friendly&project=pulso`.
+- Los datos de búsqueda e historial se reinician al recargar. No hay persistencia ni ejecución de shell.
+
+## Contenido pendiente de personalizar
+
+El catálogo comparte los proyectos de `github-projects.js` y usa `projects.js` para resolver las rutas de la terminal. Los datos de contacto y la información personal y académica se pueden completar en el perfil.
+
+`run` abre la ficha del repositorio en una pestaña interna.
+
+## Referencias visuales y licencias
+
+Se recuperaron las dos imágenes adjuntas de “Ejemplos de portafolios”: captura del panel personal de Dhruv Bhanushali y maqueta Ticonsky con terminal. Se conserva la composición, saludo y papel del acento melocotón; el catálogo y sus mockups son una adaptación propia. No se copió código del portafolio de referencia ni se incorporaron sus datos de contacto.
+
+Fuentes descargadas desde sus repositorios oficiales y servidas localmente. Licencias completas incluidas en `licenses/`:
+
+| Recurso | Origen | Licencia | Uso |
+| --- | --- | --- | --- |
+| Inter Variable | https://github.com/rsms/inter | SIL OFL 1.1 | Cuerpo, navegación |
+| Space Grotesk Variable | https://github.com/google/fonts/tree/main/ofl/spacegrotesk | SIL OFL 1.1 | Títulos |
+| JetBrains Mono Regular | https://github.com/JetBrains/JetBrainsMono | SIL OFL 1.1 | Terminal, metadatos |
+| Pixelify Sans Variable | https://github.com/google/fonts/tree/main/ofl/pixelifysans | SIL OFL 1.1 | Nubes de las mascotas |
+| Catppuccin | https://github.com/catppuccin/catppuccin | MIT | Paleta Mocha |
+
+Los archivos originales no se modificaron; `assets/SHA256SUMS` registra sus huellas y las de las licencias. No hay paquetes ni fuentes de CDN en tiempo de ejecución. Los gráficos son composiciones propias en HTML/CSS, sin iconos ni imágenes externos.
+
+Tokens principales: base `#1e1e2e`, mantle `#181825`, crust `#11111b`, surface0 `#313244`, surface1 `#45475a`, subtext0 `#a6adc8`, text `#cdd6f4`, peach `#fab387`, blue `#89b4fa`, green `#a6e3a1`, red `#f38ba8`, lavender `#b4befe`.
+
+## Validación
+
+Con Node disponible:
+
+```sh
+npm run check
+npm test
+```
+
+Las pruebas de rutas cubren catálogo, rutas relativas/absolutas y rechazo de rutas inexistentes. Ver `VALIDATION.md` para las comprobaciones interactivas y responsive. No se necesita compilar: los archivos actuales constituyen la app completa.
+
+## Estructura
+
+- `index.html`: panel personal, catálogo, terminal y diálogos accesibles.
+- `styles.css`: tokens, fuentes, composición y adaptación responsive.
+- `projects.js`: catálogo y resolución pura de rutas virtuales.
+- `app.js`: navegación, búsqueda, estados y comandos simulados.
+- `assets/fonts/`, `licenses/`: tipografías locales y textos de licencia.
+- `tests/`: pruebas de navegación virtual.
+
+## Sobre mí y Certificaciones
+
+En CLI, edita la ruta en la barra, pulsa Tab para completar la sugerencia y Enter para abrir la carpeta. El botón Friendly abre el catálogo de proyectos. En CLI, `tree` muestra el árbol, `ls` lista la carpeta actual y `cd` cambia de carpeta. Abre una ficha con `run ticonsky/sobre-mi`, `run ticonsky/certificaciones` o `run` desde su carpeta. La pestaña Terminal conserva los comandos y su historial. Puedes cambiar de pestaña con las flechas o cerrarla con Supr.
+
+Edita `profile.js` para añadir contenido:
+
+- `intro`: personaliza los párrafos de Sobre mí.
+- `credentials`: usa `type: 'course'` para cursos y `type: 'official'` para certificados oficiales. Indica `title`, `issuer` y, si los tienes, `date`, `hours` y `description`. Guarda la vista previa como imagen en `assets/certifications/` y apunta a ella con `preview`. Los registros se muestran en el orden en que los añadas.
+
+Los enlaces se muestran al añadir sus direcciones. Las listas vacías indican que el contenido está pendiente.
+
+## Repositorios públicos de GitHub
+
+`github-projects.js` contiene el catálogo local de proyectos públicos de [PL-Ticonsky](https://github.com/PL-Ticonsky). El repositorio que funciona como perfil de GitHub se excluye de la lista de proyectos. Cada ficha enlaza al repositorio y muestra su descripción y lenguaje principal cuando están disponibles.
+
+En la carpeta `ticonsky/portafolio`, usa `ls` para ver los proyectos y `run pulso` para abrir su ficha dentro de la terminal. Los enlaces de GitHub abren el repositorio cuando se pulsan. Para incorporar un nuevo repositorio, actualiza la lista local con sus metadatos públicos.
+
+## Fichas ampliadas
+
+`project-cases.js` reúne los objetivos, resultados, capturas, diagramas, manuales y enlaces de demo de cada caso. La ficha de Friendly y la pestaña de CLI leen los mismos datos. Los proyectos sin ficha ampliada muestran su descripción y ofrecen el enlace a su README. Para añadir un caso, usa el identificador de `github-projects.js`. Añade un enlace de demo solo si ya está publicado y funciona.
+
+Las capturas de MemLab y del Laboratorio de Grafos vienen de sus README. En `assets/project-cases/` se conservan las licencias de origen junto a las capturas (MIT y GPL v3, respectivamente). Los manuales y las demos están enlazados a su fuente.
+
+Las capturas de CareerOS se tomaron en una copia local con vacantes y candidaturas ficticias. Las de Cóndor SGA provienen de una instancia local con una base de prueba y una cuenta creada para la galería. En Friendly, el campo `cover` de `project-cases.js` define la carátula gráfica de la tarjeta. Las capturas de cada proyecto están en `gallery` dentro de su ficha. Las imágenes se pueden ampliar en Friendly y dentro de la terminal.

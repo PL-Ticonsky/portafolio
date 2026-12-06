@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1e1e2e"><meta name="description" content="El espacio personal de Ticonsky. Explora proyectos de software y datos en modo visual o terminal."><title>Ticonsky — Software & datos</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%231e1e2e'/%3E%3Ctext x='10' y='29' font-size='30' fill='%23fab387'%3Et%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css?v=flechas-nubes-1"><script type="module" src="app.js?v=interruptor-modo-1"></script><script type="module" src="pet.js?v=flechas-nubes-1"></script><script type="module" src="palo.js?v=patas-blancas-1"></script><script type="module" src="profile-drawer.js?v=panel-junto-ruta-1"></script></head>
+<body>
+<a class="skip" href="#workspace">Saltar a proyectos</a>
+<div class="shell" data-profile="closed">
+<div id="profile-scrim" hidden></div>
+<div id="profile-drawer">
+<aside class="profile" id="profile-panel" aria-label="Perfil de Ticonsky" inert>
+<header class="profile-top">
+  <div class="profile-brand">
+    <a class="wordmark" href="#">@ticonsky<span class="cursor-mark">_</span></a>
+    <button id="palo-sleep" type="button" aria-label="Palo aka MAO: escuchar un comentario" aria-expanded="false" aria-controls="palo-bubble">
+      <canvas width="60" height="30" aria-hidden="true"></canvas>
+      <canvas class="palo-inhale" width="60" height="30" aria-hidden="true"></canvas>
+      <span class="palo-zz sleep-letters" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <section id="palo-bubble" class="pixel-cloud" aria-label="Comentarios de Palo aka MAO" hidden>
+      <header><strong>Palo aka MAO</strong><button class="return-control" id="palo-close" type="button" aria-label="Cerrar nube de Palo aka MAO" title="Cerrar nube de Palo aka MAO">&lt;&lt;</button></header>
+      <div class="pet-fact"><p id="palo-message" aria-live="polite"></p></div>
+      <div class="pet-actions"><button class="return-control" id="palo-next" type="button" aria-label="Siguiente comentario" title="Siguiente comentario">&gt;&gt;&gt;</button></div>
+    </section>
+  </div>
+</header>
+<div class="profile-content"><div class="hello-mark" aria-hidden="true">( <span class="hello-eye">˘</span> ▽ <span class="hello-eye">˘</span> ) <span class="hello-hand">ノ</span></div><p class="eyebrow">MI RINCÓN DE INTERNET</p><h1>Hello, world<span>!</span></h1><p class="intro">Soy <strong>Ticonsky</strong>, desarrollador de software y científico de datos.</p><p>Me gusta entender cómo funcionan las cosas. Y construir otras que sean útiles.</p><p>Este es mi espacio para conectar código, datos e ideas. A la derecha encontrarás una selección de proyectos para explorar a tu manera.</p><nav id="profile-nav" class="profile-nav" aria-label="Perfil"></nav><div class="profile-rule"></div><h2>Una colección en progreso.</h2><p>Software, experimentos con datos y pequeñas herramientas. El mismo catálogo, dos formas de recorrerlo.</p><section class="contact"><h2>Conversemos<span>.</span></h2><h3>Información de contacto</h3>
+    <ul id="profile-contact-links" class="contact-links"></ul>
+</section></div>
+<footer class="profile-footer"><span>© <span id="year">2026</span> Ticonsky</span></footer>
+</aside></div>
+<main id="workspace" tabindex="-1" data-mode="friendly">
+<header class="workspace-top"><form id="workspace-route" class="workspace-label" aria-label="Ruta del portafolio">
+  <button id="profile-toggle" type="button" aria-controls="profile-panel" aria-expanded="false" aria-label="Mostrar perfil" title="Mostrar perfil">
+    <span class="profile-toggle-icon" aria-hidden="true"></span>
+  </button>
+  <span id="friendly-route">ticonsky/portafolio</span>
+  <div class="route-field" hidden>
+    <input id="route-input" type="text" value="ticonsky/portafolio" aria-label="Ruta editable. Tab completa la sugerencia. Enter abre la ruta" aria-autocomplete="inline" spellcheck="false" autocapitalize="none" autocomplete="off" enterkeyhint="go" aria-describedby="route-error">
+    <span class="route-ghost" aria-hidden="true"><span id="route-ghost-text"><span id="route-ghost-prefix"></span><span id="route-ghost-suffix"></span></span></span>
+  </div>
+  <span id="route-error" role="status" hidden></span>
+</form>
+<nav id="workspace-nav" aria-label="Secciones del portafolio">
+  <a data-profile-link="portafolio" href="#mode=friendly" aria-current="page">portafolio</a>
+  <a data-profile-link="sobre-mi" href="#mode=friendly&amp;page=sobre-mi">sobre-mi</a>
+  <a data-profile-link="certificaciones" href="#mode=friendly&amp;page=certificaciones">certificaciones</a>
+  <a data-profile-link="conversemos" href="#mode=friendly&amp;page=conversemos">conversemos</a>
+</nav>
+<button type="button" class="mode-switch" id="mode-switch" role="switch" aria-label="Modo CLI" aria-checked="false" title="Cambiar a CLI">
+  <span id="mode-switch-label" aria-hidden="true">Friendly</span>
+  <span class="mode-switch-track" aria-hidden="true"></span>
+</button></header>
+<div class="workspace-content">
+<section id="friendly" aria-label="Explorador visual"><div class="section-heading"><div><p class="eyebrow">CÓDIGO, DATOS Y ALGO MÁS</p><h2>Proyectos<span>.</span></h2></div></div><p class="section-description">Mis proyectos públicos, con sus fichas y documentación.</p>
+<div class="catalog-tools"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar un proyecto o tecnología…" aria-label="Buscar proyectos"><kbd>/</kbd></label></div><div class="catalog-meta"><span id="result-count" aria-live="polite"></span></div><div id="catalog" class="catalog"></div>
+</section>
+<section id="profile-page" class="profile-page" hidden aria-labelledby="profile-page-title"></section>
+<section id="cli" hidden aria-label="Terminal simulada"><div class="terminal"><div class="terminal-top"><span><i></i><i></i><i></i></span><span>ticonsky@portfolio: <span id="terminal-title">~/ticonsky/portafolio</span></span></div><div id="terminal-tabs" role="tablist" aria-label="Pestañas de la terminal">
+  <button type="button" role="tab" id="terminal-tab-shell" aria-controls="terminal-shell-panel" aria-selected="true" data-terminal-tab="shell">Terminal</button>
+</div>
+<div id="terminal-shell-panel" role="tabpanel" aria-labelledby="terminal-tab-shell"><div class="terminal-screen">
+  <canvas id="terminal-backdrop" width="112" height="63" data-src="assets/terminal-background.png" aria-hidden="true"></canvas>
+  <div class="terminal-body"><p class="terminal-welcome">Bienvenido a Ticonsky OS.</p><p class="terminal-muted">Escribe <b>tree</b> para ver las carpetas de ticonsky o <b>help</b> para ver los comandos.</p><div id="terminal-output" role="log" aria-label="Historial de terminal" aria-live="polite"></div><div id="terminal-prompt"><label for="command" id="prompt">~/ticonsky/portafolio $</label><div class="command-field"><input id="command" aria-label="Comando de terminal" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-describedby="terminal-keyboard-hint"><span class="command-ghost" aria-hidden="true"><span id="command-ghost-prefix"></span><span id="command-ghost-suffix"></span></span></div></div></div></div><div class="terminal-bottom"><span id="terminal-keyboard-hint">Tab acepta la sugerencia · ↑ ↓ historial</span><button id="terminal-help">Ayuda</button></div></div><div id="terminal-tab-panels"></div></div></section>
+</div>
+</main></div>
+<dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span id="dialog-path" class="mono"></span><button class="return-control" id="close-project" aria-label="Cerrar detalle" title="Cerrar detalle">&lt;&lt;</button></div><div id="project-detail"></div></dialog>
+<dialog id="media-dialog" aria-labelledby="media-caption">
+  <div class="dialog-top"><span id="media-caption"></span><button class="return-control" id="close-media" type="button" aria-label="Cerrar imagen" title="Cerrar imagen">&lt;&lt;</button></div>
+  <img id="media-image" alt="">
+</dialog>
+<aside id="portfolio-pet" aria-label="Mascota Ticon aka Triton">
+  <button id="pet-sprite" type="button" aria-label="Ticon aka Triton: contar una curiosidad" aria-expanded="false" aria-controls="pet-bubble">
+    <canvas width="76" height="32" aria-hidden="true"></canvas>
+    <span class="ticon-zz sleep-letters" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+  <section id="pet-bubble" class="pixel-cloud" aria-label="Curiosidades de Ticon aka Triton" hidden>
+    <header><strong>Ticon aka Triton</strong><button class="return-control" id="pet-close" type="button" aria-label="Cerrar curiosidad" title="Cerrar curiosidad">&lt;&lt;</button></header>
+    <div class="pet-fact" aria-live="polite" aria-atomic="true"><h2 id="pet-fact-title"></h2><p id="pet-fact-text"></p></div>
+    <div class="pet-actions">
+      <button class="return-control" id="pet-next" type="button" aria-label="Siguiente curiosidad" title="Siguiente curiosidad">&gt;&gt;&gt;</button>
+    </div>
+  </section>
+</aside>
+</body></html>

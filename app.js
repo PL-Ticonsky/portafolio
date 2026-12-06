@@ -1,0 +1,720 @@
+import './contact-art.js?v=enredadera-1';
+import './about-art.js?v=6';
+import {mountPong} from './pong.js?v=1';
+import {petFacts} from './pet-facts.js';
+import {projectCases} from './project-cases.js?v=caratulas-pixel-1';
+import {projects,resolveDirectory,listFolders,getFolder} from './projects.js?v=certificados-2';
+import {profilePages,credentials,contactLinks} from './profile.js?v=certificados-2';
+const $=s=>document.querySelector(s);
+const modeSwitch = $('#mode-switch');
+const terminalCommands = ['ls', 'tree', 'cd', 'pwd', 'help', 'clear', 'run', 'game'];
+const pongEntry = {id:'pong', name:'Pong'};
+const state={mode:'friendly',query:'',directory:'portafolio',history:[],historyIndex:0,draft:''};
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tags=p=>p.tags.length ? `<div class="tags">${p.tags.map(t=>`<span>${escape(t)}</span>`).join('')}</div>` : '';
+function catalogCover(details) {
+ return resourceUrl(details?.cover === false ? '' : details?.cover || details?.gallery?.[0]?.src);
+}
+
+function renderCatalog() {
+ const query = state.query.trim().toLocaleLowerCase('es');
+ const matches = projects.map(project => {
+  const details = projectCases[project.id];
+  return {project, details, cover:catalogCover(details)};
+ }).filter(({project, details}) => {
+  const searchText = [project.name, details?.title, project.description, ...project.tags, ...(details?.technology || [])];
+  return searchText.join(' ').toLocaleLowerCase('es').includes(query);
+ }).sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)));
+ $('#result-count').textContent = `${matches.length} ${matches.length === 1 ? 'proyecto' : 'proyectos'}`;
+ $('#catalog').innerHTML = matches.length ? matches.map(({project, details, cover}) => {
+  const title = details?.title || project.name;
+  return `
+   <button class="project-card" data-project="${project.id}" aria-label="Ver proyecto ${escape(title)}">
+    ${cover ? `<img class="project-cover" src="${cover}" alt="" loading="lazy">` : ''}
+    <div class="card-copy">
+     ${details?.context ? `<div class="card-category">${escape(details.context)}</div>` : ''}
+     <h3>${escape(title)}</h3><p>${escape(project.description)}</p>
+     ${tags(details?.technology ? {tags:details.technology} : project)}
+     <div class="card-bottom"><span>Explorar proyecto</span>${details?.demo ? '<span>Demo disponible</span>' : ''}</div>
+    </div>
+   </button>`;
+ }).join('') : `
+  <div class="empty"><h3>No encontramos ese proyecto.</h3>
+   <p>Prueba otra palabra o vuelve a ver el catálogo completo.</p>
+   <button class="secondary" id="reset-search">Restablecer búsqueda</button>
+  </div>`;
+}
+$('#search').addEventListener('input',e=>{state.query=e.target.value;renderCatalog()});
+$('#catalog').addEventListener('click',e=>{const b=e.target.closest('[data-project]');if(b)openProject(b.dataset.project);if(e.target.closest('#reset-search')){state.query='';$('#search').value='';renderCatalog();$('#search').focus()}});
+function loadTerminalBackdrop() {
+ const canvas = $('#terminal-backdrop');
+ const src = canvas.dataset.src;
+ if (!src) return;
+ delete canvas.dataset.src;
+ const background = new Image();
+ background.onload = () => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+ };
+ background.src = src;
+}
+
+function setMode(mode) {
+ const isCli = mode === 'cli';
+ state.mode = mode;
+ $('#workspace').dataset.mode = mode;
+ modeSwitch.setAttribute('aria-checked', isCli);
+ modeSwitch.title = isCli ? 'Cambiar a Friendly' : 'Cambiar a CLI';
+ $('#mode-switch-label').textContent = isCli ? 'CLI' : 'Friendly';
+ if (isCli) loadTerminalBackdrop();
+}
+modeSwitch.onclick = () => {
+ if (state.mode === 'cli') goToDirectory('portafolio', 'friendly');
+ else goToDirectory(state.directory, 'cli');
+};
+
+function directoryPath(directory) {
+ return directory ? `ticonsky/${directory}` : 'ticonsky';
+}
+function sectionFor(directory) {
+ return directory ? directory.split('/')[0] : 'inicio';
+}
+function directoryParams(directory, mode) {
+ const section = sectionFor(directory);
+ const project = directory.includes('/') ? getFolder(directory).id : '';
+ return {
+  mode,
+  page:section === 'portafolio' ? '' : section,
+  project:mode === 'friendly' ? project : '',
+  dir:mode === 'cli' && project ? directory : '',
+  tab:''
+ };
+}
+function goToDirectory(directory, mode = state.mode) {
+ navigate(directoryParams(directory, mode));
+}
+function selectDirectory(directory) {
+ state.directory = directory;
+ const path = '~/' + directoryPath(directory);
+ $('#prompt').textContent = `${path} $`;
+ $('#terminal-title').textContent = path;
+ renderWorkspaceRoute(directory, state.mode);
+}
+function folderButton(directory) {
+ return `<button data-terminal-folder="${escape(directoryPath(directory))}">${escape(getFolder(directory).id)}/</button>`;
+}
+function terminalTree(directory = '', indent = '') {
+ const children = listFolders(directory);
+ return children.map((child, index) => {
+  const last = index === children.length - 1;
+  const path = directory ? `${directory}/${child.id}` : child.id;
+  return indent + (last ? '└── ' : '├── ') + folderButton(path) + '\n' +
+   terminalTree(path, indent + (last ? '    ' : '│   '));
+ }).join('');
+}
+function append(command,output,error=false){const line=document.createElement('div');line.className='terminal-entry';line.innerHTML=`<span class="input-line">${escape($('#prompt').textContent)} ${escape(command)}</span><span class="output ${error?'error':''}">${output}</span>`;$('#terminal-output').append(line);return line}
+function openingMessage(entry) {
+ return `<span class="terminal-opening">Abriendo ${escape(entry.name)}<span class="opening-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></span>`;
+}
+
+function execute(raw){
+ raw=raw.trim();if(!raw)return;
+ state.history.push(raw);state.historyIndex=state.history.length;state.draft='';
+ const [command,...args]=raw.split(/\s+/);const arg=args.join(' ');let output='',error=false,after;
+ if(command==='clear'&&!args.length){$('#terminal-output').replaceChildren();$('#command').value='';return}
+ if(command==='help'&&!args.length)output='ls                  Listar la carpeta actual\ntree                Ver la estructura de ticonsky\ncd &lt;ruta&gt;           Entrar en una carpeta\ncd ..               Subir un nivel\npwd                 Mostrar la ruta actual\nrun [ruta]          Abrir una ficha en una pestaña\ngame                Jugar Pong\nclear               Limpiar el historial visible\nhelp                Mostrar esta ayuda\n\nTab acepta la sugerencia. ↑ y ↓ recorren el historial.';
+ else if(command==='pwd'&&!args.length)output=escape('/'+directoryPath(state.directory));
+ else if (command === 'tree' && !args.length) output = '<button data-terminal-folder="ticonsky">ticonsky/</button>\n' + terminalTree();
+ else if (command === 'ls' && !args.length) {
+  const children = listFolders(state.directory);
+  output = children.length
+   ? children.map(child => folderButton([state.directory, child.id].filter(Boolean).join('/'))).join('\n')
+   : 'Escribe run para abrir la ficha.';
+ }
+ else if (command === 'cd' && args.length <= 1) {
+  const directory = resolveDirectory(arg, state.directory);
+  if (directory === null) {
+   output = 'Carpeta no encontrada. Usa tree para ver las rutas.';
+   error = true;
+  } else {
+   const entry = getFolder(directory);
+   output = listFolders(directory).length
+    ? 'Escribe ls para listar las carpetas.'
+    : [entry.name, entry.description, entry.tags?.join(' · '), 'Escribe run para abrir la ficha.'].filter(Boolean).map(escape).join('\n');
+   after = () => goToDirectory(directory);
+  }
+ }
+ else if (command === 'game' && !args.length) {
+  output = openingMessage(pongEntry);
+  after = line => openTerminalTab(pongEntry, line.querySelector('.terminal-opening'));
+ }
+ else if (command === 'run' && args.length <= 1) {
+  const directory = arg ? resolveDirectory(arg, state.directory) : state.directory;
+  const entry = getFolder(directory);
+  if (entry && !listFolders(directory).length) {
+   output = openingMessage(entry);
+   after = line => {
+    goToDirectory(directory);
+    openTerminalTab(entry, line.querySelector('.terminal-opening'));
+   };
+  } else {
+   output = 'Entra en una carpeta con cd o usa run seguido de su ruta.';
+   error = true;
+  }
+ }
+ else{output=terminalCommands.includes(command)?'Argumentos no válidos. Consulta help.':`Comando no disponible: ${escape(command)}. Escribe help.`;error=true}
+ const line = append(raw,output,error);if(after)after(line);$('#command').value='';const body=$('.terminal-body');body.scrollTop=body.scrollHeight;
+}
+const commandInput = $('#command');
+const ghostPrefix = $('#command-ghost-prefix');
+const ghostSuffix = $('#command-ghost-suffix');
+
+function getCompletion(value) {
+ if (!value.trim()) return '';
+ const argument = value.match(/^\s*(cd|run)\s+([^\s]*)$/);
+ if (!argument) {
+  const command = value.trimStart();
+  const match = terminalCommands.find(candidate => candidate.startsWith(command) && candidate !== command);
+  return match ? match.slice(command.length) : '';
+ }
+
+ const [, command, partial] = argument;
+ const slash = partial.lastIndexOf('/') + 1;
+ const prefix = partial.slice(0, slash);
+ const parent = prefix ? resolveDirectory(prefix, state.directory) : state.directory;
+ const candidates = parent === null ? [] : listFolders(parent).map(folder => prefix + folder.id);
+ if (!prefix && command === 'cd') candidates.push('ticonsky/');
+ const match = candidates.find(candidate => candidate.startsWith(partial) && candidate !== partial);
+ return match ? match.slice(partial.length) : '';
+}
+
+function updateCompletion() {
+ const value = commandInput.value;
+ const caretAtEnd = commandInput.selectionStart === value.length &&
+   commandInput.selectionEnd === value.length;
+ const suffix = document.activeElement === commandInput && caretAtEnd && !composing
+  ? getCompletion(value)
+  : '';
+ ghostPrefix.textContent = suffix ? value : '';
+ ghostSuffix.textContent = suffix;
+}
+
+for (const event of ['input', 'focus', 'blur', 'selectionchange']) {
+ commandInput.addEventListener(event, updateCompletion);
+}
+let composing = false;
+commandInput.addEventListener('compositionend', () => {
+ composing = false;
+ updateCompletion();
+});
+commandInput.addEventListener('compositionstart', () => {
+ composing = true;
+ ghostPrefix.textContent = '';
+ ghostSuffix.textContent = '';
+});
+
+function submitCommand() {
+ execute(commandInput.value);
+ commandInput.focus({ preventScroll: true });
+ updateCompletion();
+}
+$('#terminal-help').onclick = () => {
+ execute('help');
+ $('#command').focus({ preventScroll: true });
+};
+$('#terminal-output').onclick = event => {
+ const folder = event.target.closest('[data-terminal-folder]');
+ if (!folder) return;
+ execute('cd ' + folder.dataset.terminalFolder);
+ $('#command').focus({ preventScroll: true });
+};
+commandInput.addEventListener('keydown', e => {
+ if (e.isComposing) return;
+ if (e.key === 'Enter') {
+  e.preventDefault();
+  if (!e.repeat) submitCommand();
+  return;
+ }
+  if (e.key === 'ArrowUp') {
+  e.preventDefault();
+  if (state.historyIndex === state.history.length) state.draft = commandInput.value;
+  state.historyIndex = Math.max(0, state.historyIndex - 1);
+  commandInput.value = state.history[state.historyIndex] || '';
+  updateCompletion();
+ }
+  if (e.key === 'ArrowDown') {
+  e.preventDefault();
+  state.historyIndex = Math.min(state.history.length, state.historyIndex + 1);
+  commandInput.value = state.history[state.historyIndex] ?? state.draft;
+  updateCompletion();
+ }
+ if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+  updateCompletion();
+  if (ghostSuffix.textContent) {
+   e.preventDefault();
+   commandInput.value += ghostSuffix.textContent;
+   updateCompletion();
+  }
+ }
+});
+function navigate(patch){const current=new URLSearchParams(location.hash.slice(1));for(const [key,value]of Object.entries(patch)){if(value)current.set(key,value);else current.delete(key)}const hash=current.toString();if(location.hash.slice(1)===hash)syncRoute();else location.hash=hash}
+function openProject(id){goToDirectory(`portafolio/${id}`, 'friendly')}
+let dialogProject = '';
+function repositoryLink(label, value, className = '') {
+ const url = resourceUrl(value);
+ return url
+  ? `<a class="${className}" href="${url}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`
+  : '';
+}
+
+function renderRepository(entry, titleId) {
+ const details = projectCases[entry.id] ?? {};
+ const readme = `${entry.repositoryUrl}/blob/${details.branch || 'main'}/README.md`;
+ const documentation = [{label:'README del proyecto', url:readme}, ...(details.docs || [])];
+ const hasOverview = details.goal || details.result;
+ function renderFigures(items = []) {
+  return items.map(item => {
+   const src = resourceUrl(item.src);
+   if (!src) return '';
+   return `<figure>
+    <a href="${src}" target="_blank" rel="noopener noreferrer" data-gallery-image aria-label="Ampliar: ${escape(item.alt)}">
+     <img src="${src}" alt="${escape(item.alt)}" loading="lazy">
+    </a>
+    <figcaption>${escape(item.caption)}</figcaption>
+   </figure>`;
+  }).join('');
+ }
+ const figures = renderFigures(details.gallery);
+ const technicalFigures = renderFigures(details.technicalGallery);
+ const reportUrl = resourceUrl(details.report?.file);
+
+ return `
+  <article class="repository-case">
+   ${details.context ? `<p class="case-context">${escape(details.context)}</p>` : ''}
+   <h2 id="${titleId}">${escape(details.title || entry.name)}</h2>
+   <p class="profile-page-intro">${escape(entry.description)}</p>
+   ${tags(details.technology ? {tags:details.technology} : entry)}
+   <div class="repository-actions">
+    ${repositoryLink('Abrir demo', details.demo, 'case-demo')}
+    ${repositoryLink('Ver repositorio en GitHub', entry.repositoryUrl)}
+   </div>
+   ${hasOverview ? `<div class="case-overview">
+    ${details.goal ? `<section><h3>Qué buscaba resolver</h3><p>${escape(details.goal)}</p></section>` : ''}
+    ${details.result ? `<section><h3>Qué se consiguió</h3><p>${escape(details.result)}</p></section>` : ''}
+   </div>` : ''}
+   ${figures ? `<section class="case-section">
+    <h3>Capturas</h3><div class="case-gallery" data-gallery-size="${details.gallery.length}">${figures}</div>
+   </section>` : ''}
+   ${details.highlights?.length ? `<section class="case-section">
+    <h3>Qué incluye</h3>
+    <dl class="case-highlights">${details.highlights.map(item => `<div><dt>${escape(item.title)}</dt><dd>${escape(item.description)}</dd></div>`).join('')}</dl>
+   </section>` : ''}
+   ${details.diagram?.length ? `<section class="case-section">
+    <h3>Cómo funciona</h3>
+    <ol class="case-flow">${details.diagram.map(step => `<li>${escape(step)}</li>`).join('')}</ol>
+   </section>` : ''}
+   ${technicalFigures ? `<section class="case-section">
+    <h3>Diagramas del proyecto</h3><div class="case-gallery">${technicalFigures}</div>
+   </section>` : ''}
+   ${details.scope ? `<section class="case-section">
+    <h3>Alcance</h3><p>${escape(details.scope)}</p>
+   </section>` : ''}
+   ${petFacts[entry.id] ? `<details class="case-trivia">
+    <summary>Una curiosidad de Ticon aka Triton</summary><p>${escape(petFacts[entry.id].text)}</p>
+   </details>` : ''}
+   <section class="case-section">
+    <h3>Documentación</h3>
+    ${reportUrl ? `<details class="case-report">
+     <summary>Leer: ${escape(details.report.title)}</summary>
+     <p>${escape(details.report.description)}</p>
+     <object data="${reportUrl}" type="application/pdf" aria-label="${escape(details.report.title)}">
+      <p>${repositoryLink('Abrir el PDF completo', details.report.file)}</p>
+     </object>
+     ${repositoryLink('Abrir el PDF completo', details.report.file)}
+    </details>` : ''}
+    ${details.tryIt ? `<p>${escape(details.tryIt)}</p>` : ''}
+    <ul class="case-docs">${documentation.map(doc => `<li>${repositoryLink(doc.label, doc.url)}</li>`).join('')}</ul>
+   </section>
+  </article>`;
+}
+
+const routeInput = $('#route-input');
+const routeError = $('#route-error');
+const routeGhostText = $('#route-ghost-text');
+const routeGhostPrefix = $('#route-ghost-prefix');
+const routeGhostSuffix = $('#route-ghost-suffix');
+const workspacePaths = ['', ...listFolders('').map(section => section.id),
+ ...listFolders('portafolio').map(project => `portafolio/${project.id}`)
+].map(directoryPath);
+let composingRoute = false;
+
+function routeMatches(value) {
+ const prefix = value.toLowerCase();
+ if (!prefix || workspacePaths.includes(prefix)) return [];
+ return workspacePaths.filter(path => path.startsWith(prefix));
+}
+
+function updateRouteCompletion() {
+ const value = routeInput.value;
+ const atEnd = routeInput.selectionStart === value.length && routeInput.selectionEnd === value.length;
+ const match = document.activeElement === routeInput && atEnd && !composingRoute
+  ? routeMatches(value)[0]
+  : undefined;
+ routeGhostPrefix.textContent = match ? value : '';
+ routeGhostSuffix.textContent = match ? match.slice(value.length) : '';
+ routeGhostText.style.transform = `translateX(${-routeInput.scrollLeft}px)`;
+}
+
+function clearRouteError() {
+ routeInput.removeAttribute('aria-invalid');
+ routeError.hidden = true;
+ routeError.textContent = '';
+}
+
+function renderWorkspaceRoute(directory, mode) {
+ const path = directoryPath(directory);
+ $('#friendly-route').hidden = mode === 'cli';
+ $('#friendly-route').textContent = path;
+ routeInput.closest('.route-field').hidden = mode !== 'cli';
+ routeInput.value = path;
+ routeInput.scrollLeft = 0;
+ clearRouteError();
+ updateRouteCompletion();
+}
+
+$('#workspace-route').addEventListener('submit', event => {
+ event.preventDefault();
+ if (state.mode !== 'cli') return;
+ const value = routeInput.value.trim().toLowerCase().replace(/\s*\/\s*/g, '/');
+ let directory = value ? resolveDirectory(value, '') : null;
+ if (directory === null) {
+  const matches = routeMatches(value);
+  if (matches.length === 1) directory = resolveDirectory(matches[0], '');
+ }
+ if (directory === null) {
+  routeInput.setAttribute('aria-invalid', 'true');
+  routeError.hidden = false;
+  routeError.textContent = 'Carpeta no encontrada.';
+  return;
+ }
+ activateTerminalTab('shell');
+ goToDirectory(directory);
+});
+
+routeInput.addEventListener('input', clearRouteError);
+for (const event of ['input', 'focus', 'blur', 'selectionchange', 'keyup', 'click', 'scroll']) {
+ routeInput.addEventListener(event, updateRouteCompletion);
+}
+routeInput.addEventListener('compositionstart', () => {
+ composingRoute = true;
+ updateRouteCompletion();
+});
+routeInput.addEventListener('compositionend', () => {
+ composingRoute = false;
+ updateRouteCompletion();
+});
+routeInput.addEventListener('keydown', event => {
+ if (event.isComposing || composingRoute) return;
+ if (event.key === 'Escape') {
+  renderWorkspaceRoute(state.directory, state.mode);
+  return;
+ }
+ if (!['Tab', 'ArrowRight'].includes(event.key) ||
+     event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+ updateRouteCompletion();
+ if (!routeGhostSuffix.textContent) return;
+ event.preventDefault();
+ routeInput.value += routeGhostSuffix.textContent;
+ updateRouteCompletion();
+});
+
+function syncRoute() {
+ const params = new URLSearchParams(location.hash.slice(1));
+ const mode = params.get('mode') === 'cli' ? 'cli' : 'friendly';
+ const page = profilePages.find(entry => entry.id === params.get('page'));
+ const isCliRoot = mode === 'cli' && params.get('page') === 'inicio';
+ if (mode === 'friendly' && params.get('page') === 'inicio') {
+  params.delete('page');
+  params.delete('project');
+  history.replaceState(history.state, '', '#' + params);
+ }
+ const section = isCliRoot ? 'inicio' : page?.id || 'portafolio';
+ const project = mode === 'friendly' && section === 'portafolio' && projects.find(entry => entry.id === params.get('project'));
+ const cliDirectory = mode === 'cli' && section === 'portafolio' ? params.get('dir') : null;
+ const directory = isCliRoot ? '' : project ? `portafolio/${project.id}`
+  : cliDirectory?.startsWith('portafolio/') && getFolder(cliDirectory) ? cliDirectory : section;
+ const modeChanged = state.mode !== mode;
+ const viewChanged = modeChanged || activeProfilePage !== section;
+ if (modeChanged) setMode(mode);
+ selectDirectory(directory);
+ $('#friendly').hidden = mode !== 'friendly' || section !== 'portafolio';
+ $('#cli').hidden = mode !== 'cli';
+ $('#profile-page').hidden = mode !== 'friendly' || !page;
+ updateProfileLinks(mode, section);
+
+ if (mode !== 'cli') pong?.pause();
+ const dialog = $('#project-dialog');
+ if (project) {
+  if (dialogProject !== project.id) {
+   $('#dialog-path').textContent = '~/' + directoryPath(directory);
+   $('#project-detail').innerHTML = renderRepository(project, 'dialog-title');
+   dialogProject = project.id;
+  }
+  if (!dialog.open) dialog.showModal();
+ } else if (dialog.open) {
+  dialog.close();
+ }
+
+ if (mode === 'cli') {
+  if (modeChanged) {
+   activateTerminalTab('shell');
+  } else if (activeTerminalTab === 'shell' && document.activeElement === routeInput) {
+   focusTerminalTab();
+  }
+ } else if (viewChanged && !project) {
+  if (page) renderProfilePage(page, mode);
+  $(page ? '#profile-page-title' : '#mode-switch').focus();
+ }
+ activeProfilePage = section;
+}
+
+function closeProject(){navigate({project:'',tab:''})}
+$('#close-project').onclick=closeProject;$('#project-dialog').addEventListener('cancel',e=>{e.preventDefault();closeProject()});
+for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(dialog.id==='project-dialog')closeProject();else dialog.close()}}});
+const mediaDialog = $('#media-dialog');
+document.addEventListener('click', event => {
+ const link = event.target.closest('[data-gallery-image]');
+ if (!link || event.defaultPrevented || event.button !== 0 ||
+     event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+ event.preventDefault();
+ const image = link.querySelector('img');
+ $('#media-image').src = link.href;
+ $('#media-image').alt = image.alt;
+ $('#media-caption').textContent = link.closest('figure').querySelector('figcaption').textContent;
+ mediaDialog.showModal();
+});
+$('#close-media').onclick = () => mediaDialog.close();
+mediaDialog.addEventListener('close', () => {
+ $('#media-image').removeAttribute('src');
+});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();navigate({mode:'friendly',page:''});if (!$('#friendly').hidden) $('#search').focus();else window.addEventListener('hashchange',()=>$('#search').focus(),{once:true})}});
+let activeProfilePage = '';
+
+function updateProfileLinks(mode, currentPage) {
+ for (const link of document.querySelectorAll('[data-profile-link]')) {
+  const id = link.dataset.profileLink;
+  link.href = id === 'portafolio' ? `#mode=${mode}` : `#mode=${mode}&page=${id}`;
+  if (id === currentPage) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+ }
+}
+
+function resourceUrl(value) {
+ if (!value) return '';
+ try {
+  const url = new URL(value, document.baseURI);
+  return ['http:', 'https:'].includes(url.protocol) ? escape(url.href) : '';
+ } catch {
+  return '';
+ }
+}
+
+function renderCredentials(type, title) {
+ const items = credentials.filter(entry => entry.type === type);
+ if (!items.length) return '';
+ const heading = title ? 'h4' : 'h3';
+ return `<div class="credential-group">${title ? `<h3>${title}</h3>` : ''}
+  <ul class="credential-grid">${items.map(entry => {
+   const name = escape(entry.title);
+   const metadata = [entry.issuer, entry.date, entry.hours ? `${entry.hours} horas` : ''].filter(Boolean).map(escape).join(' · ');
+   const preview = resourceUrl(entry.preview);
+   return `<li class="credential-card">
+    ${preview ? `<figure class="credential-preview">
+     <a href="${preview}" data-gallery-image aria-label="Ampliar vista previa de ${name}">
+      <img src="${preview}" alt="Diploma de ${name}" width="1000" height="773" loading="lazy">
+     </a>
+     <figcaption hidden>${name}</figcaption>
+    </figure>` : ''}
+    <div class="credential-copy">
+     <${heading}>${name}</${heading}>
+     ${metadata ? `<p class="record-meta">${metadata}</p>` : ''}
+     ${entry.description ? `<p>${escape(entry.description)}</p>` : ''}
+    </div>
+   </li>`;
+  }).join('')}</ul>
+ </div>`;
+}
+
+function renderContactLinks() {
+ return contactLinks.map(({label, href}) => {
+  const external = href.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : '';
+  return `<li><a href="${escape(href)}"${external}>${escape(label)}</a></li>`;
+ }).join('');
+}
+
+function renderProfilePage(page, mode, target = $('#profile-page'), titleId = 'profile-page-title') {
+ const isContact = page.id === 'conversemos';
+ const body = isContact ? `<ul class="contact-links">${renderContactLinks()}</ul>`
+  : page.id === 'certificaciones'
+   ? (renderCredentials('course') + renderCredentials('official', 'Certificados oficiales') ||
+      '<p class="profile-empty">Aún no hay certificados publicados.</p>')
+   : '';
+ const returnLabel = mode === 'cli' ? 'Volver a la terminal' : 'Volver a proyectos';
+ const returnLink = target.id === 'profile-page'
+  ? `<a class="profile-return return-control" href="#mode=${mode}" aria-label="${returnLabel}" title="${returnLabel}">&lt;&lt;</a>`
+  : '';
+ const intro = page.intro || (page.description ? [page.description] : []);
+ const content = `
+  <h2 id="${titleId}" tabindex="-1">${page.name}<span>.</span></h2>
+  ${intro.length ? `<div class="profile-page-intro">${intro.map(paragraph => `<p>${escape(paragraph)}</p>`).join('')}</div>` : ''}
+  ${body}`;
+ let layout = content;
+ if (isContact) {
+  layout = `<div class="contact-hero"><contact-sword class="contact-sword" aria-hidden="true"></contact-sword>${content}</div>`;
+ } else if (page.id === 'sobre-mi') {
+  layout = `<div class="about-page">${content}<about-sparks class="about-sparks" aria-hidden="true"></about-sparks></div>`;
+ }
+ target.innerHTML = returnLink + layout;
+}
+
+const terminalTabs = $('#terminal-tabs');
+const terminalTabPanels = $('#terminal-tab-panels');
+let activeTerminalTab = 'shell';
+let pong;
+
+function getTerminalTab(id) {
+ return document.getElementById('terminal-tab-' + id);
+}
+
+function focusTerminalTab() {
+ const target = activeTerminalTab === 'shell' ? commandInput : getTerminalTab(activeTerminalTab);
+ target.focus({preventScroll:true});
+}
+
+function activateTerminalTab(id) {
+ const active = getTerminalTab(id);
+ if (!active) return;
+ if (id !== pongEntry.id) pong?.pause();
+ activeTerminalTab = id;
+ for (const tab of terminalTabs.querySelectorAll('[role="tab"]')) {
+  const selected = tab === active;
+  tab.setAttribute('aria-selected', selected);
+  tab.tabIndex = selected ? 0 : -1;
+  document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+ }
+ if (state.mode === 'cli' && !$('#cli').hidden) {
+  active.scrollIntoView({block:'nearest', inline:'nearest'});
+  focusTerminalTab();
+ }
+}
+
+function addTerminalTab(entry) {
+ if (getTerminalTab(entry.id)) return;
+ const tab = document.createElement('button');
+ tab.type = 'button';
+ tab.id = 'terminal-tab-' + entry.id;
+ tab.dataset.terminalTab = entry.id;
+ tab.textContent = entry.name;
+ tab.setAttribute('role', 'tab');
+ tab.setAttribute('aria-controls', 'terminal-panel-' + entry.id);
+ tab.setAttribute('aria-selected', 'false');
+ tab.tabIndex = -1;
+ terminalTabs.append(tab);
+
+ const panel = document.createElement('section');
+ panel.id = 'terminal-panel-' + entry.id;
+ panel.className = 'terminal-document';
+ panel.setAttribute('role', 'tabpanel');
+ panel.setAttribute('aria-labelledby', tab.id);
+ panel.hidden = true;
+ const close = document.createElement('button');
+ close.type = 'button';
+ close.className = 'terminal-close return-control';
+ close.dataset.closeTerminalTab = entry.id;
+ close.textContent = '<<';
+ close.title = 'Cerrar pestaña ' + entry.name;
+ close.setAttribute('aria-label', close.title);
+ panel.append(close);
+
+ const content = document.createElement('div');
+ content.className = 'profile-page';
+ panel.append(content);
+ const titleId = 'terminal-heading-' + entry.id;
+ if (entry === pongEntry) {
+  pong = mountPong(content, titleId);
+ } else if (profilePages.includes(entry)) {
+  renderProfilePage(entry, 'cli', content, titleId);
+ } else {
+  content.innerHTML = renderRepository(entry, titleId);
+ }
+ terminalTabPanels.append(panel);
+}
+
+function openTerminalTab(entry, status) {
+ const finish = () => {
+  status.textContent = `Abierto: ${entry.name}`;
+  status.classList.remove('terminal-opening');
+  addTerminalTab(entry);
+  activateTerminalTab(entry.id);
+ };
+ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+ else window.setTimeout(finish, 480);
+}
+
+function closeTerminalTab(id) {
+ const tab = getTerminalTab(id);
+ if (!tab || id === 'shell') return;
+ if (id === pongEntry.id) {
+  pong.destroy();
+  pong = undefined;
+ }
+ document.getElementById(tab.getAttribute('aria-controls')).remove();
+ tab.remove();
+ if (activeTerminalTab === id) activateTerminalTab('shell');
+}
+
+terminalTabs.addEventListener('click', event => {
+ const tab = event.target.closest('[data-terminal-tab]');
+ if (tab) activateTerminalTab(tab.dataset.terminalTab);
+});
+terminalTabs.addEventListener('keydown', event => {
+ const tab = event.target.closest('[data-terminal-tab]');
+ if (!tab) return;
+ const tabs = Array.from(terminalTabs.querySelectorAll('[data-terminal-tab]'));
+ const current = tabs.indexOf(tab);
+ const next = {
+  ArrowLeft: (current + tabs.length - 1) % tabs.length,
+  ArrowRight: (current + 1) % tabs.length,
+  Home: 0,
+  End: tabs.length - 1,
+ }[event.key];
+ if (next !== undefined) {
+  event.preventDefault();
+  const nextTab = tabs[next];
+  activateTerminalTab(nextTab.dataset.terminalTab);
+  nextTab.focus({preventScroll:true});
+ } else if (event.key === 'Delete' && tab.dataset.terminalTab !== 'shell') {
+  event.preventDefault();
+  closeTerminalTab(tab.dataset.terminalTab);
+ }
+});
+terminalTabPanels.addEventListener('click', event => {
+ const close = event.target.closest('[data-close-terminal-tab]');
+ if (close) closeTerminalTab(close.dataset.closeTerminalTab);
+});
+
+$('#profile-contact-links').innerHTML = renderContactLinks();
+$('#profile-nav').innerHTML = profilePages.filter(page => page.id !== 'conversemos').map(page =>
+ `<a data-profile-link="${page.id}" href="#mode=friendly&page=${page.id}">${page.name}</a>`
+).join('');
+$('#workspace-nav').addEventListener('click', event => {
+ if (state.mode !== 'cli' || !event.target.closest('a') || event.button !== 0 ||
+     event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+ activateTerminalTab('shell');
+});
+
+window.addEventListener('hashchange', syncRoute);
+renderCatalog();
+syncRoute();
