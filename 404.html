@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e1e2e">
+  <meta name="robots" content="noindex">
+  <title>Ticonsky</title>
+  <base href="/">
+  <script>
+    if (location.hostname.endsWith('.github.io') && /^\/portafolio(?:\/|$)/i.test(location.pathname)) {
+      document.querySelector('base').href = '/portafolio/';
+    }
+  </script>
+  <link rel="icon" href="assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <script src="theme.js?v=404-1"></script>
+  <link rel="stylesheet" href="styles.css?v=pong-pixel-1">
+  <script type="module" src="not-found.js?v=1"></script>
+</head>
+<body>
+  <main class="not-found">
+    <div class="not-found-layout">
+      <figure class="not-found-pet not-found-pet-palo">
+        <figcaption class="pixel-cloud">
+          <strong>Palo aka MAO</strong>
+          <p>Jsjsjsjs, no hay nada.</p>
+        </figcaption>
+        <canvas id="not-found-palo" width="60" height="30" role="img" aria-label="Palo aka MAO"></canvas>
+      </figure>
+      <div class="not-found-message">
+        <p class="not-found-code">404</p>
+        <h1><span class="not-found-dots" aria-hidden="true"><b>.</b> <b>.</b> <b>.</b></span> Aquí no hay nada <span class="not-found-dots" aria-hidden="true"><b>.</b> <b>.</b> <b>.</b></span></h1>
+        <a class="return-control" href="./" aria-label="Volver al portafolio" title="Volver al portafolio">&lt;&lt;</a>
+      </div>
+      <figure class="not-found-pet not-found-pet-ticon">
+        <figcaption class="pixel-cloud">
+          <strong>Ticon aka Triton</strong>
+          <p>Error HTTP clásico cuando no se encuentra una dirección.</p>
+        </figcaption>
+        <canvas id="not-found-ticon" width="76" height="32" role="img" aria-label="Ticon aka Triton"></canvas>
+      </figure>
+    </div>
+  </main>
+</body>
+</html>

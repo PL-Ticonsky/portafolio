@@ -15,10 +15,12 @@ export function registerPixelArt(name, width, height, paint, { responsive = fals
       let frame;
       let start;
       let lastPaint = -Infinity;
+      const root = document.documentElement;
+      let light = root.dataset.theme === 'light';
 
       function draw(time) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        paint(ctx, time);
+        paint(ctx, time, light);
         ctx.globalAlpha = 1;
       }
 
@@ -51,11 +53,18 @@ export function registerPixelArt(name, width, height, paint, { responsive = fals
         });
         resize.observe(this);
       }
+      const themeObserver = new MutationObserver(() => {
+        light = root.dataset.theme === 'light';
+        draw(reducedMotion.matches || start === undefined ? null : lastPaint - start);
+      });
+      themeObserver.observe(root, {attributes:true, attributeFilter:['data-theme']});
+
       draw(null);
       observer.observe(this);
       reducedMotion.addEventListener('change', update);
       this.#stop = () => {
         observer.disconnect();
+        themeObserver.disconnect();
         resize?.disconnect();
         reducedMotion.removeEventListener('change', update);
         cancelAnimationFrame(frame);

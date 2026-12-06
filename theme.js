@@ -12,13 +12,14 @@
 
   function applyTheme(theme) {
     root.dataset.theme = theme;
-    browserColor.content = theme === 'light' ? '#c39b75' : '#1e1e2e';
+    browserColor.content = theme === 'light' ? '#f6f7f0' : '#1e1e2e';
   }
 
   applyTheme(initialTheme);
 
   document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.querySelector('#theme-switch');
+    if (!toggle) return;
     const icon = toggle.querySelector('span');
 
     function updateControl() {

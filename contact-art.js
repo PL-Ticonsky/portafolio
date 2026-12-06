@@ -1,17 +1,26 @@
-import {registerPixelArt} from './pixel-art.js?v=2';
+import {registerPixelArt} from './pixel-art.js?v=3';
 
 const cells = 73;
 const step = 4;
 const center = (cells - 1) / 2;
 const turn = 2 * Math.PI;
 const cycle = 8200;
-const colors = {
+const darkColors = {
   peach: '#fab387',
   gold: '#f9e2af',
   teal: '#94e2d5',
   lavender: '#b4befe',
   blue: '#89b4fa',
   grid: '#6c7086',
+};
+
+const lightColors = {
+  peach: '#a4492c',
+  gold: '#916006',
+  teal: '#087366',
+  lavender: '#4d5380',
+  blue: '#356687',
+  grid: '#416866',
 };
 
 function makeSword() {
@@ -36,27 +45,27 @@ function makeSword() {
       const bladeWidth = y < 21 ? 4 : Math.max(0, Math.ceil((33 - y) / 3));
       const blade = y >= -6 && y <= 33 && ax <= bladeWidth;
 
-      let color = colors.grid;
+      let color = 'grid';
       let alpha = .1 * Math.max(0, 1 - (radius / 49) ** 2);
       let size = 1;
 
       if (pommel || guard || collar || grip) {
         const gem = ax + Math.abs(y + 10) <= 2 || ax + Math.abs(y + 29) <= 1;
-        color = gem ? colors.teal : grip && y % 3 !== 0 ? colors.lavender : colors.peach;
+        color = gem ? 'teal' : grip && y % 3 !== 0 ? 'lavender' : 'peach';
         alpha = gem ? .92 : grip ? .55 : .82;
         size = 2;
       } else if (blade) {
         const edge = ax === bladeWidth || y === 33;
         const inlay = ax === 0 && y % 6 < 3 && y > 1 && y < 19;
-        color = inlay ? colors.gold : edge ? colors.teal : colors.lavender;
+        color = inlay ? 'gold' : edge ? 'teal' : 'lavender';
         alpha = edge || inlay ? .8 : .41;
         size = 2;
       } else if (rim || inset || tick) {
-        color = tick ? colors.gold : inset ? colors.teal : colors.lavender;
+        color = tick ? 'gold' : inset ? 'teal' : 'lavender';
         alpha = tick ? .62 : .34;
         size = 2;
       } else if (diamond === 28 && ax >= 9 && ay >= 9) {
-        color = colors.blue;
+        color = 'blue';
         alpha = .34;
         size = 2;
       }
@@ -69,7 +78,8 @@ function makeSword() {
 
 const dots = makeSword();
 
-registerPixelArt('contact-sword', cells * step, cells * step, (ctx, time) => {
+registerPixelArt('contact-sword', cells * step, cells * step, (ctx, time, light) => {
+  const colors = light ? lightColors : darkColors;
   const progress = time === null ? null : (time % cycle) / cycle;
   const waveRadius = progress === null ? -12 : progress * 55 - 8;
   const orbit = progress === null ? -1 : progress * turn;
@@ -79,13 +89,16 @@ registerPixelArt('contact-sword', cells * step, cells * step, (ctx, time) => {
     const arc = size === 2 && radius >= 26 && orbit >= 0
       ? Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(angle - orbit), Math.cos(angle - orbit))) / .5)
       : 0;
-    ctx.fillStyle = size === 1 && wave > .28 ? colors.blue : color;
-    ctx.globalAlpha = Math.min(1, alpha + wave * (size === 2 ? .29 : .14) + arc * .52);
-    ctx.fillRect(col * step + 1, row * step + 1, size, size);
+    const pixelSize = light && size === 2 ? 3 : size;
+    const contrast = light && size === 2 ? 1.32 : 1;
+    ctx.fillStyle = colors[size === 1 && wave > .28 ? 'blue' : color];
+    ctx.globalAlpha = Math.min(1, alpha * contrast + wave * (size === 2 ? .29 : .14) + arc * .52);
+    ctx.fillRect(col * step + 1, row * step + 1, pixelSize, pixelSize);
   }
 });
 
-registerPixelArt('contact-sparks', 1, 1, (ctx, time) => {
+registerPixelArt('contact-sparks', 1, 1, (ctx, time, light) => {
+  const colors = light ? lightColors : darkColors;
   const {width, height} = ctx.canvas;
   const spacing = 9;
   const farthest = Math.hypot(width / 2, height / 2);
@@ -100,8 +113,10 @@ registerPixelArt('contact-sparks', 1, 1, (ctx, time) => {
       const wave = Math.max(0, 1 - Math.abs(waveRadius - radius) / 55);
       const flicker = time === null ? 0 : Math.max(0, Math.sin(time / 430 + pattern % 29));
       ctx.fillStyle = accent ? colors.teal : colors.blue;
-      ctx.globalAlpha = accent ? .16 + wave * (.15 + flicker * .31) : .075 + wave * (.08 + flicker * .13);
-      const size = accent && wave > .35 ? 2 : 1;
+      const base = light ? (accent ? .42 : .14) : (accent ? .16 : .075);
+      const pulse = accent ? .15 + flicker * .31 : .08 + flicker * .13;
+      ctx.globalAlpha = Math.min(1, base + wave * pulse);
+      const size = accent && (light || wave > .35) ? 2 : 1;
       ctx.fillRect(x, y, size, size);
     }
   }

@@ -7,7 +7,7 @@ const doc = (repo, path, label) => ({label, url: `${github}/${repo}/blob/main/${
 export const projectCases = {
   'simulador-de-memoria': {
     title: 'MemLab · Simulador de memoria',
-    cover: 'assets/project-covers/simulador-de-memoria.png',
+    cover: 'assets/project-covers/simulador-de-memoria.png?v=2',
     goal: 'Hacer visible cómo cambia la memoria cuando un sistema operativo carga y libera programas con distintos métodos de asignación.',
     result: 'Un mapa interactivo de 16 MiB permite comparar particiones, segmentación y paginación, ver los huecos y consultar la bitácora de cada operación.',
     tryIt: 'El enlace publicado devuelve 404. Para probar MemLab, descarga el repositorio y abre index.html en el navegador.',
@@ -23,7 +23,7 @@ export const projectCases = {
   },
   'laboratorio-de-grafos-y-busquedas': {
     title: 'Laboratorio de Grafos y Búsquedas',
-    cover: 'assets/project-covers/laboratorio-de-grafos-y-busquedas.png',
+    cover: 'assets/project-covers/laboratorio-de-grafos-y-busquedas.png?v=2',
     goal: 'Convertir ejercicios de Ciencias de la Computación II en experimentos visuales con datos editables.',
     result: 'El laboratorio reúne 26 métodos y presenta sus resultados como grafos, matrices, tablas o índices, según el ejercicio elegido.',
     tryIt: 'El README incluye los pasos de arranque local y ejemplos de cada módulo.',
@@ -40,7 +40,7 @@ export const projectCases = {
   },
   sembraalas: {
     title: 'SembraAlas',
-    cover: 'assets/project-covers/sembraalas.png',
+    cover: 'assets/project-covers/sembraalas.jpg?v=2',
     goal: 'Contar el recorrido de una iniciativa académica de reforestación y facilitar el acceso a sus jornadas, resultados y formas de apoyo.',
     result: 'La portada reúne historia, fotografías, cifras e hitos del proyecto. Una página adicional explica las formas de apoyo.',
     demo: 'https://sembra-alas.vercel.app/',
@@ -52,7 +52,7 @@ export const projectCases = {
   },
   'transporte-manincs': {
     title: 'Transporte Manints',
-    cover: 'assets/project-covers/transporte-manincs.png',
+    cover: 'assets/project-covers/transporte-manincs.png?v=2',
     context: 'Proyecto académico · Bases de Datos Avanzadas',
     technology: ['Java', 'Spring Boot', 'PostgreSQL', 'Neo4j'],
     goal: 'Conectar el trabajo comercial y logístico de una operación de carga para que cada solicitud pueda seguirse desde la cotización hasta el cierre del viaje.',
@@ -80,7 +80,7 @@ export const projectCases = {
   },
   'barber-api': {
     title: 'La Buena Tijera',
-    cover: 'assets/project-covers/barber-api.png',
+    cover: 'assets/project-covers/barber-api.png?v=2',
     context: 'Reservas y gestión de agenda',
     technology: ['Next.js', 'FastAPI', 'PostgreSQL'],
     goal: 'Resolver la reserva de turnos de una barbería y dar al barbero una vista central de su agenda.',
@@ -96,7 +96,7 @@ export const projectCases = {
   },
   careeros: {
     title: 'CareerOS',
-    cover: 'assets/project-covers/careeros.png',
+    cover: 'assets/project-covers/careeros.png?v=2',
     context: 'Seguimiento profesional local',
     technology: ['Python', 'SQLite'],
     goal: 'Reunir oportunidades de distintas fuentes y recordar el estado y el siguiente paso de cada candidatura.',
@@ -116,7 +116,7 @@ export const projectCases = {
   },
   'gestion-academica': {
     title: 'Cóndor SGA',
-    cover: 'assets/project-covers/gestion-academica.png',
+    cover: 'assets/project-covers/gestion-academica.png?v=2',
     context: 'Sistema distribuido de gestión universitaria',
     technology: ['Django', 'PostgreSQL', 'Bootstrap'],
     goal: 'Organizar los trámites académicos de una universidad distribuida por facultades con reglas y permisos para cada función.',
@@ -137,7 +137,7 @@ export const projectCases = {
   },
   'museum-heist': {
     title: 'Museum Heist',
-    cover: 'assets/project-covers/museum-heist.png',
+    cover: 'assets/project-covers/museum-heist.png?v=2',
     context: 'Videojuego académico de escritorio',
     technology: ['Pygame', 'C++', 'Python'],
     goal: 'Aplicar algoritmos de búsqueda y decisión en un juego de sigilo con movimientos, vigilancia y rutas de salida.',
@@ -149,7 +149,7 @@ export const projectCases = {
   },
   portafolio: {
     title: 'Portafolio de proyectos',
-    cover: 'assets/project-cases/portafolio-caratula.png',
+    cover: 'assets/project-covers/portafolio.png?v=2',
     context: 'Repositorio de presentación',
     goal: 'Dar un punto de entrada a los proyectos de Ingeniería de Sistemas y conectar ejemplos de algoritmos, memoria y backend.',
     result: 'El repositorio reúne una selección de proyectos y enlaza cada uno con su código fuente. Esta ficha explica el propósito de esa selección.',
@@ -158,7 +158,7 @@ export const projectCases = {
   },
   'publicidad-web': {
     title: 'Propagplast · Catálogo y cotizador',
-    cover: 'assets/project-covers/publicidad-web.png',
+    cover: 'assets/project-covers/publicidad-web.png?v=2',
     context: 'Catálogo comercial y personalización',
     technology: ['Next.js', 'TypeScript', 'Canvas'],
     goal: 'Ayudar al cliente a identificar una referencia promocional, estimar un pedido y preparar la información antes de contactar al proveedor.',
@@ -169,7 +169,7 @@ export const projectCases = {
   },
   pulso: {
     title: 'Pulso · Registro de tiempo',
-    cover: 'assets/project-covers/pulso.png',
+    cover: 'assets/project-covers/pulso.jpg?v=2',
     context: 'Aplicación Android',
     technology: ['Expo', 'TypeScript', 'SQLite'],
     goal: 'Registrar el tiempo por actividad incluso cuando la aplicación no está en primer plano, para entender el progreso hacia metas personales.',
@@ -185,7 +185,7 @@ export const projectCases = {
   },
   scriptorium: {
     title: 'Scriptorium · Notes API',
-    cover: 'assets/project-covers/scriptorium.png',
+    cover: 'assets/project-covers/scriptorium.png?v=2',
     context: 'Cuaderno web y API local',
     technology: ['FastAPI', 'PostgreSQL', 'JavaScript'],
     goal: 'Combinar un archivo de notas fácil de explorar con una API REST práctica para aprender a organizar interfaz, validación y persistencia.',

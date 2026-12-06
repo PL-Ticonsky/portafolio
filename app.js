@@ -1,13 +1,14 @@
-import './contact-art.js?v=destellos-1';
-import './about-art.js?v=8';
-import {mountPong} from './pong.js?v=1';
+import './contact-art.js?v=tinta-1';
+import './about-art.js?v=tinta-1';
+import {mountPong} from './pong.js?v=pixel-1';
 import {petFacts} from './pet-facts.js';
-import {projectCases} from './project-cases.js?v=caratulas-pixel-1';
+import {projectCases} from './project-cases.js?v=caratulas-2';
 import {projects,resolveDirectory,listFolders,getFolder} from './projects.js?v=fotos-perfil-3';
 import {profilePages,credentials,contactLinks,aboutStories} from './profile.js?v=fotos-perfil-3';
 const $=s=>document.querySelector(s);
 const modeSwitch = $('#mode-switch');
 const compact = matchMedia('(max-width: 850px)');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileSections = $('#mobile-sections');
 const mobilePages = new Map();
 const workspaceHeader = $('.workspace-top');
@@ -39,10 +40,12 @@ function renderCatalog() {
    <button class="project-card" data-project="${project.id}" aria-label="Ver proyecto ${escape(title)}">
     ${cover ? `<img class="project-cover" src="${cover}" alt="" loading="lazy">` : ''}
     <div class="card-copy">
-     ${details?.context ? `<div class="card-category">${escape(details.context)}</div>` : ''}
      <h3>${escape(title)}</h3><p>${escape(project.description)}</p>
      ${tags(details?.technology ? {tags:details.technology} : project)}
-     <div class="card-bottom"><span>Explorar proyecto</span>${details?.demo ? '<span>Demo disponible</span>' : ''}</div>
+     <div class="card-bottom">
+      ${details?.demo ? '<span>Demo disponible</span>' : ''}
+      <span class="card-arrow" aria-hidden="true">&gt;&gt;</span>
+     </div>
     </div>
    </button>`;
  }).join('') : `
@@ -296,60 +299,82 @@ function renderRepository(entry, titleId) {
  const details = projectCases[entry.id] ?? {};
  const readme = `${entry.repositoryUrl}/blob/${details.branch || 'main'}/README.md`;
  const documentation = [{label:'README del proyecto', url:readme}, ...(details.docs || [])];
- const hasOverview = details.goal || details.result;
+ const cover = catalogCover(details);
  const figures = renderFigures(details.gallery);
  const technicalFigures = renderFigures(details.technicalGallery);
  const reportUrl = resourceUrl(details.report?.file);
+ const highlights = details.highlights?.length ? `
+  <dl class="case-highlights">${details.highlights.map(item => `<div><dt>${escape(item.title)}</dt><dd>${escape(item.description)}</dd></div>`).join('')}</dl>` : '';
+ const flow = details.diagram?.length ? `
+  <ol class="case-flow">${details.diagram.map(step => `<li>${escape(step)}</li>`).join('')}</ol>` : '';
+ const overview = [
+  ['Objetivo', details.goal],
+  ['Resultado', details.result],
+ ].filter(([,text]) => text);
+ const sections = [
+  ['resumen', 'Resumen', overview.length ? `
+   <div class="case-overview">${overview.map(([label,text]) => `<div><h4>${label}</h4><p>${escape(text)}</p></div>`).join('')}</div>` : ''],
+  ['capturas', 'Capturas', figures ? `
+   <div class="case-gallery" data-gallery-size="${details.gallery.length}">${figures}</div>` : ''],
+  ['funcionamiento', 'Cómo funciona', [
+   flow,
+   highlights,
+   technicalFigures ? `<h4>Diagramas del proyecto</h4><div class="case-gallery case-diagrams">${technicalFigures}</div>` : '',
+   details.scope ? `<div class="case-scope"><h4>Alcance</h4><p>${escape(details.scope)}</p></div>` : '',
+  ].join('')],
+  ['documentacion', 'Documentación', `
+   ${details.tryIt ? `<p>${escape(details.tryIt)}</p>` : ''}
+   ${reportUrl ? `<details class="case-report">
+    <summary>${escape(details.report.title)}</summary>
+    <p>${escape(details.report.description)}</p>
+    <object data="${reportUrl}" type="application/pdf" aria-label="${escape(details.report.title)}">
+     <p>${repositoryLink('Abrir el PDF completo', details.report.file)}</p>
+    </object>
+    ${repositoryLink('Abrir el PDF completo', details.report.file)}
+   </details>` : ''}
+   <ul class="case-docs">${documentation.map(doc => `<li>${repositoryLink(doc.label, doc.url)}</li>`).join('')}</ul>`],
+ ].filter(([, ,body]) => body);
 
  return `
   <article class="repository-case">
-   ${details.context ? `<p class="case-context">${escape(details.context)}</p>` : ''}
-   <h2 id="${titleId}">${escape(details.title || entry.name)}</h2>
-   <p class="profile-page-intro">${escape(entry.description)}</p>
-   ${tags(details.technology ? {tags:details.technology} : entry)}
-   <div class="repository-actions">
-    ${repositoryLink('Abrir demo', details.demo, 'case-demo')}
-    ${repositoryLink('Ver repositorio en GitHub', entry.repositoryUrl)}
-   </div>
-   ${hasOverview ? `<div class="case-overview">
-    ${details.goal ? `<section><h3>Qué buscaba resolver</h3><p>${escape(details.goal)}</p></section>` : ''}
-    ${details.result ? `<section><h3>Qué se consiguió</h3><p>${escape(details.result)}</p></section>` : ''}
-   </div>` : ''}
-   ${figures ? `<section class="case-section">
-    <h3>Capturas</h3><div class="case-gallery" data-gallery-size="${details.gallery.length}">${figures}</div>
-   </section>` : ''}
-   ${details.highlights?.length ? `<section class="case-section">
-    <h3>Qué incluye</h3>
-    <dl class="case-highlights">${details.highlights.map(item => `<div><dt>${escape(item.title)}</dt><dd>${escape(item.description)}</dd></div>`).join('')}</dl>
-   </section>` : ''}
-   ${details.diagram?.length ? `<section class="case-section">
-    <h3>Cómo funciona</h3>
-    <ol class="case-flow">${details.diagram.map(step => `<li>${escape(step)}</li>`).join('')}</ol>
-   </section>` : ''}
-   ${technicalFigures ? `<section class="case-section">
-    <h3>Diagramas del proyecto</h3><div class="case-gallery">${technicalFigures}</div>
-   </section>` : ''}
-   ${details.scope ? `<section class="case-section">
-    <h3>Alcance</h3><p>${escape(details.scope)}</p>
-   </section>` : ''}
+   <header class="case-hero">
+    ${cover ? `<img class="case-cover" src="${cover}" alt="">` : ''}
+    <div class="case-introduction">
+     ${details.context ? `<p class="case-context">${escape(details.context)}</p>` : ''}
+     <h2 id="${titleId}">${escape(details.title || entry.name)}</h2>
+     <p class="case-lead">${escape(entry.description)}</p>
+     ${tags(details.technology ? {tags:details.technology} : entry)}
+     <div class="repository-actions">
+      ${repositoryLink('Abrir demo', details.demo, 'case-demo')}
+      ${repositoryLink('Ver repositorio en GitHub', entry.repositoryUrl)}
+     </div>
+    </div>
+   </header>
+   <nav class="case-navigation" aria-label="Contenido del proyecto">
+    ${sections.map(([id,label]) => `<button type="button" data-case-jump="${id}">${label}</button>`).join('')}
+   </nav>
+   ${sections.map(([id,label,body]) => `
+    <section class="case-section" data-case-section="${id}" aria-labelledby="${titleId}-${id}">
+     <h3 id="${titleId}-${id}" tabindex="-1">${label}</h3>
+     ${body}
+    </section>`).join('')}
    ${petFacts[entry.id] ? `<details class="case-trivia">
     <summary>Una curiosidad de Ticon aka Triton</summary><p>${escape(petFacts[entry.id].text)}</p>
    </details>` : ''}
-   <section class="case-section">
-    <h3>Documentación</h3>
-    ${reportUrl ? `<details class="case-report">
-     <summary>Leer: ${escape(details.report.title)}</summary>
-     <p>${escape(details.report.description)}</p>
-     <object data="${reportUrl}" type="application/pdf" aria-label="${escape(details.report.title)}">
-      <p>${repositoryLink('Abrir el PDF completo', details.report.file)}</p>
-     </object>
-     ${repositoryLink('Abrir el PDF completo', details.report.file)}
-    </details>` : ''}
-    ${details.tryIt ? `<p>${escape(details.tryIt)}</p>` : ''}
-    <ul class="case-docs">${documentation.map(doc => `<li>${repositoryLink(doc.label, doc.url)}</li>`).join('')}</ul>
-   </section>
   </article>`;
 }
+
+document.addEventListener('click', event => {
+ const jump = event.target.closest('[data-case-jump]');
+ if (!jump) return;
+
+ const section = jump.closest('.repository-case').querySelector(`[data-case-section="${jump.dataset.caseJump}"]`);
+ section.querySelector('h3').focus({preventScroll:true});
+ section.scrollIntoView({
+  behavior: reducedMotion.matches ? 'instant' : 'smooth',
+  block: 'start'
+ });
+});
 
 const routeInput = $('#route-input');
 const routeError = $('#route-error');
@@ -477,8 +502,21 @@ function updateMobileSection() {
 
 function syncRoute() {
  const params = new URLSearchParams(location.hash.slice(1));
- const mode = params.get('mode') === 'cli' ? 'cli' : 'friendly';
- const page = profilePages.find(entry => entry.id === params.get('page'));
+ const requestedMode = params.get('mode');
+ const requestedPage = params.get('page');
+ const requestedProject = params.get('project');
+ const requestedDirectory = params.get('dir');
+ const mode = requestedMode === 'cli' ? 'cli' : 'friendly';
+ const page = profilePages.find(entry => entry.id === requestedPage);
+ const invalidHash = location.hash.length > 1 && location.hash !== '#workspace'
+  && !['mode', 'page', 'project', 'dir', 'tab'].some(key => params.has(key));
+ if (invalidHash || (requestedMode && !['friendly', 'cli'].includes(requestedMode))
+     || (requestedPage && !page && !['inicio', 'portafolio'].includes(requestedPage))
+     || (requestedProject && !projects.some(project => project.id === requestedProject))
+     || (requestedDirectory && mode === 'cli' && !getFolder(requestedDirectory))) {
+  location.replace(new URL('404.html', document.baseURI));
+  return;
+ }
  const isCliRoot = mode === 'cli' && params.get('page') === 'inicio';
  if (mode === 'friendly' && params.get('page') === 'inicio') {
   params.delete('page');
@@ -505,11 +543,13 @@ function syncRoute() {
  if (mode !== 'cli') pong?.pause();
  const dialog = $('#project-dialog');
  if (project) {
-  if (dialogProject !== project.id) {
+  const projectChanged = dialogProject !== project.id;
+  if (projectChanged) {
    $('#dialog-path').textContent = '~/' + directoryPath(directory);
    $('#project-detail').innerHTML = renderRepository(project, 'dialog-title');
    dialogProject = project.id;
   }
+  if (!dialog.open || projectChanged) dialog.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
  } else if (dialog.open) {
   dialog.close();
@@ -721,9 +761,22 @@ function openTerminalTab(entry, status) {
   status.classList.remove('terminal-opening');
   addTerminalTab(entry);
   activateTerminalTab(entry.id);
+  if (reducedMotion.matches || state.mode !== 'cli') return;
+
+  const tab = getTerminalTab(entry.id);
+  const panel = document.getElementById(tab.getAttribute('aria-controls'));
+  const easing = 'cubic-bezier(.18,.71,.29,1)';
+  tab.animate([
+   {opacity:.55, transform:'translateY(5px)'},
+   {opacity:1, transform:'none'},
+  ], {duration:210, easing});
+  panel.animate([
+   {opacity:.15, transform:'translateY(16px)'},
+   {opacity:1, transform:'none'},
+  ], {duration:350, easing});
  };
- if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
- else window.setTimeout(finish, 480);
+ if (reducedMotion.matches) finish();
+ else window.setTimeout(finish, 340);
 }
 
 function closeTerminalTab(id) {

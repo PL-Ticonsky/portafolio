@@ -7,6 +7,15 @@ const left = 24;
 const right = width - left - paddleWidth;
 const center = (height - paddleHeight) / 2;
 const winningScore = 5;
+const pixelSize = 4;
+const pixelWidth = width / pixelSize;
+const pixelHeight = height / pixelSize;
+const sparkles = [
+ [13,12,0], [26,31,.56], [17,66,.19], [34,75,.8], [39,20,.35],
+ [51,56,.08], [64,11,.64], [67,77,.43], [92,14,.29], [95,65,.7],
+ [108,31,.18], [114,76,.46], [132,21,.73], [139,59,.3], [146,75,.9],
+];
+const pointMarkers = '<i></i>'.repeat(winningScore);
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const movePaddle = (position, movement) => clamp(position + movement, 0, height - paddleHeight);
@@ -17,14 +26,21 @@ export function mountPong(target, titleId) {
   <div class="pong-game">
    <h2 id="${titleId}">Pong<span>.</span></h2>
    <div class="pong-score" aria-live="polite" aria-atomic="true">
-    <span>Tú <strong data-player>0</strong></span>
-    <span>CPU <strong data-cpu>0</strong></span>
+    <div class="pong-side">
+     <span>Tú <strong data-player>0</strong></span>
+     <span class="pong-pips" aria-hidden="true">${pointMarkers}</span>
+    </div>
+    <span class="pong-goal">Meta <strong>${winningScore}</strong></span>
+    <div class="pong-side">
+     <span>CPU <strong data-cpu>0</strong></span>
+     <span class="pong-pips" aria-hidden="true">${pointMarkers}</span>
+    </div>
    </div>
-   <canvas class="pong-court" width="${width}" height="${height}" tabindex="0" aria-label="Cancha de Pong" aria-describedby="pong-controls">Cancha de Pong</canvas>
+   <canvas class="pong-court" width="${pixelWidth}" height="${pixelHeight}" tabindex="0" aria-label="Cancha de Pong" aria-describedby="pong-controls">Cancha de Pong</canvas>
    <div class="pong-actions">
     <button class="primary" type="button" data-pong-toggle>Jugar</button>
     <button class="secondary" type="button" data-pong-reset>Reiniciar</button>
-    <span class="pong-status" role="status">Primero a ${winningScore} puntos.</span>
+    <span class="pong-status" role="status">Pulsa Jugar para empezar.</span>
    </div>
    <p id="pong-controls">Mueve la paleta con ↑ y ↓ o W y S. En pantalla táctil, arrastra sobre la cancha. Pulsa espacio para pausar.</p>
   </div>`;
@@ -32,6 +48,8 @@ export function mountPong(target, titleId) {
  const ctx = court.getContext('2d');
  const toggle = target.querySelector('[data-pong-toggle]');
  const score = [target.querySelector('[data-player]'), target.querySelector('[data-cpu]')];
+ const markers = Array.from(target.querySelectorAll('.pong-pips'), meter => [...meter.children]);
+ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
  const status = target.querySelector('.pong-status');
  const keys = new Set();
  const listeners = new AbortController();
@@ -41,7 +59,9 @@ export function mountPong(target, titleId) {
  let ball;
  let running = false;
  let finished = false;
- let frame;
+ let frame = 0;
+ let visible = false;
+ let lastPaint = 0;
  let lastTime;
  let pointer;
 
@@ -50,36 +70,83 @@ export function mountPong(target, titleId) {
   ball = {x:width / 2, y:height / 2, vx:direction * 285 * Math.cos(angle), vy:285 * Math.sin(angle)};
  }
 
- function draw() {
-  ctx.fillStyle = '#11111b';
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#242538';
-  for (let y = 16; y < height; y += 16) {
-   for (let x = 16; x < width; x += 16) ctx.fillRect(x, y, 2, 2);
+ function draw(time = reducedMotion.matches ? 0 : lastPaint) {
+  function pixel(color, x, y, w = 1, h = 1) {
+   ctx.fillStyle = color;
+   ctx.fillRect(x, y, w, h);
   }
-  ctx.strokeStyle = '#45475a';
-  ctx.beginPath();
-  ctx.arc(width / 2, height / 2, 38, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([4, 6]);
-  ctx.beginPath();
-  ctx.moveTo(width / 2, 0);
-  ctx.lineTo(width / 2, height);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#fab387';
-  ctx.fillRect(left, player, paddleWidth, paddleHeight);
-  ctx.fillStyle = '#b4befe';
-  ctx.fillRect(right, cpu, paddleWidth, paddleHeight);
-  ctx.fillStyle = '#cdd6f4';
-  ctx.fillRect(ball.x - radius, ball.y - radius, radius * 2, radius * 2);
+  pixel('#101427', 0, 0, pixelWidth, pixelHeight);
+  pixel('#151c35', 4, 4, 152, 82);
+  for (let y = 9; y < 86; y += 8) {
+   for (let x = 8; x < 156; x += 8) pixel('#293751', x, y);
+  }
+
+  for (const [x, y, offset] of sparkles) {
+   const phase = (time / 2600 + offset) % 1;
+   const bright = phase < .18;
+   pixel(bright ? '#a7e6d8' : '#57768e', x, y);
+   if (bright) {
+    pixel('#4b9f9d', x - 2, y, 2, 1);
+    pixel('#4b9f9d', x + 1, y, 2, 1);
+    pixel('#4b9f9d', x, y - 2, 1, 2);
+    pixel('#4b9f9d', x, y + 1, 1, 2);
+   }
+  }
+
+  for (const y of [3, 86]) {
+   pixel('#39516e', 4, y, 152);
+   pixel('#e79b83', 4, y, 16);
+   pixel('#73d3cd', 140, y, 16);
+  }
+  for (let y = 8; y < 85; y += 5) pixel('#49637d', 79, y, 2, 2);
+  for (let y = -10; y <= 10; y++) {
+   const offset = 10 - Math.abs(y);
+   pixel('#39516e', 79 - offset, 45 + y);
+   pixel('#39516e', 80 + offset, 45 + y);
+  }
+
+  function paddle(x, position, base, highlight) {
+   const top = Math.round(position / pixelSize);
+   const size = Math.round(paddleHeight / pixelSize);
+   pixel(base, x, top, paddleWidth / pixelSize, size);
+   pixel(highlight, x, top + 1, 1, size - 2);
+   pixel(highlight, x + 1, top + 1);
+  }
+  paddle(left / pixelSize, player, '#df806e', '#ffd09d');
+  paddle(right / pixelSize, cpu, '#55b7be', '#a8efe1');
+  const ballX = Math.round((ball.x - radius) / pixelSize);
+  const ballY = Math.round((ball.y - radius) / pixelSize);
+  pixel('#fff3cf', ballX, ballY, radius * 2 / pixelSize, radius * 2 / pixelSize);
+  pixel('#e6ac75', ballX + 2, ballY + 2);
+ }
+
+ function updateScore() {
+  for (const [side, value] of points.entries()) {
+   score[side].textContent = value;
+   markers[side].forEach((marker, i) => marker.classList.toggle('earned', i < value));
+  }
+ }
+
+ function queueFrame() {
+  if (!frame && (running || (visible && !document.hidden && !reducedMotion.matches))) {
+   frame = requestAnimationFrame(animate);
+  }
+ }
+
+ function animate(time) {
+  frame = 0;
+  if (running) tick(time);
+  if (running || time - lastPaint >= 75) {
+   lastPaint = time;
+   draw(reducedMotion.matches ? 0 : time);
+  }
+  queueFrame();
  }
 
  function pause() {
   keys.clear();
   if (!running) return;
   running = false;
-  cancelAnimationFrame(frame);
   toggle.textContent = 'Continuar';
   status.textContent = 'En pausa.';
  }
@@ -99,7 +166,7 @@ export function mountPong(target, titleId) {
 
  function awardPoint(index) {
   points[index] += 1;
-  score[index].textContent = points[index];
+  updateScore();
   serve(index === 0 ? -1 : 1);
   if (points[index] !== winningScore) return;
   pause();
@@ -126,19 +193,17 @@ export function mountPong(target, titleId) {
   hitPaddle(previousX);
   if (ball.x < -radius) awardPoint(1);
   if (ball.x > width + radius) awardPoint(0);
-  draw();
-  if (running) frame = requestAnimationFrame(tick);
  }
 
  function reset() {
   pause();
   points = [0, 0];
-  for (const element of score) element.textContent = '0';
+  updateScore();
   finished = false;
   player = cpu = center;
   serve(1);
   toggle.textContent = 'Jugar';
-  status.textContent = `Primero a ${winningScore} puntos.`;
+  status.textContent = 'Pulsa Jugar para empezar.';
   draw();
  }
 
@@ -153,7 +218,7 @@ export function mountPong(target, titleId) {
   toggle.textContent = 'Pausar';
   status.textContent = 'En juego.';
   court.focus({preventScroll:true});
-  frame = requestAnimationFrame(tick);
+  queueFrame();
  }
 
  function dragPaddle(event) {
@@ -189,12 +254,24 @@ export function mountPong(target, titleId) {
  court.addEventListener('lostpointercapture', () => { pointer = undefined; });
  document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
+  else queueFrame();
  }, {signal:listeners.signal});
  window.addEventListener('blur', pause, {signal:listeners.signal});
+ const visibility = new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  queueFrame();
+ });
+ visibility.observe(court);
+ reducedMotion.addEventListener('change', () => {
+  draw();
+  queueFrame();
+ }, {signal:listeners.signal});
  reset();
 
  return {pause, destroy() {
   pause();
+  cancelAnimationFrame(frame);
+  visibility.disconnect();
   listeners.abort();
  }};
 }

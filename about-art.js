@@ -1,4 +1,4 @@
-import {registerPixelArt} from './pixel-art.js?v=1';
+import {registerPixelArt} from './pixel-art.js?v=3';
 
 const columns = 54;
 const sectionRows = 128;
@@ -10,6 +10,12 @@ const green = '#a6e3a1';
 const jade = '#94e2d5';
 const lime = '#c8edac';
 const moss = '#76b98d';
+const lightInk = {
+  [green]: '#2e662e',
+  [jade]: '#267161',
+  [lime]: '#976312',
+  [moss]: '#426c24',
+};
 const dots = new Map();
 
 function dot(x, y, size, alpha, color) {
@@ -109,13 +115,15 @@ for (let y = 3; y < rows - 3; y += .35) {
   if (y > 16) dot(x + 1, y, 2, .4, jade);
 }
 
-registerPixelArt('about-sparks', columns * step, rows * step, (ctx, time) => {
+registerPixelArt('about-sparks', columns * step, rows * step, (ctx, time, isLightTheme) => {
   const wave = time === null ? rows + 12 : rows + 12 - (time % cycle) / cycle * (rows + 24);
   for (const {x, y, size, alpha, color} of dots.values()) {
     const light = Math.max(0, 1 - Math.abs(y - wave) / 11);
-    ctx.fillStyle = light > .62 ? lime : color;
-    ctx.globalAlpha = Math.min(1, alpha + light * .52);
-    const offset = Math.floor((step - size) / 2);
-    ctx.fillRect(x * step + offset, y * step + offset, size, size);
+    const ink = light > .62 ? lime : color;
+    const pixelSize = isLightTheme && size > 1 ? size + 1 : size;
+    ctx.fillStyle = isLightTheme ? lightInk[ink] : ink;
+    ctx.globalAlpha = Math.min(1, alpha * (isLightTheme ? 1.27 : 1) + light * .52);
+    const offset = Math.floor((step - pixelSize) / 2);
+    ctx.fillRect(x * step + offset, y * step + offset, pixelSize, pixelSize);
   }
 });

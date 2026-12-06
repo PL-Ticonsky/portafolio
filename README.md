@@ -7,7 +7,7 @@ Frontend independiente y local: panel personal, catálogo Friendly y terminal CL
 Requiere Python 3. Desde esta carpeta:
 
 ```sh
-python3 -m http.server 5173 --bind 127.0.0.1
+python3 dev-server.py
 ```
 
 Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run dev`. Detener con Ctrl+C. Usar HTTP local (los módulos JavaScript no se cargan abriendo index.html directamente).
