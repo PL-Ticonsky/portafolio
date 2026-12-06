@@ -1,4 +1,4 @@
-import {profilePages} from './profile.js?v=certificados-2';
+import {profilePages} from './profile.js?v=fotos-perfil-3';
 import {githubProjects} from './github-projects.js';
 
 export const projects = githubProjects;

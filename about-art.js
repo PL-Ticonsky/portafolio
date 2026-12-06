@@ -1,9 +1,11 @@
 import {registerPixelArt} from './pixel-art.js?v=1';
 
-const columns = 46;
-const rows = 134;
+const columns = 54;
+const sectionRows = 128;
+const sections = 5;
+const rows = sectionRows * sections + 6;
 const step = 5;
-const cycle = 8200;
+const cycle = 26000;
 const green = '#a6e3a1';
 const jade = '#94e2d5';
 const lime = '#c8edac';
@@ -19,7 +21,7 @@ function dot(x, y, size, alpha, color) {
 }
 
 function stemX(y) {
-  return 23 + 4.8 * Math.sin((y - 7) * .083) + 1.8 * Math.sin(y * .15);
+  return columns / 2 + 7 * Math.sin((y - 7) * .064) + 2.3 * Math.sin(y * .15);
 }
 
 function curve([start, control, end], size, opacity, color) {
@@ -65,34 +67,47 @@ function leaf(y, direction, tipX, tipY, breadth) {
   dot(tipX, tipY, 3, .8, lime);
 }
 
-for (const [y, direction, bend] of [[29, -1, 13], [49, 1, 11], [68, -1, 15], [89, 1, 14], [112, -1, 12]]) {
-  const x = stemX(y);
-  const root = [x, y];
-  const turn = [x + direction * bend * .72, y + 2];
-  const tip = [x + direction * (bend - 3), y - 6];
-  curve([root, [x + direction * bend * .35, y + 9], turn], 2, .51, moss);
-  curve([turn, [x + direction * (bend + 3), y - 4], tip], 2, .46, jade);
-  dot(tip[0], tip[1], 2, .72, lime);
-}
+const tendrils = [[29, -1, 13], [49, 1, 11], [68, -1, 15], [89, 1, 14], [112, -1, 12]];
+const leaves = [
+  [15, 1, 43, 6, 5], [28, -1, 6, 19, 6],
+  [43, 1, 50, 31, 7], [58, -1, 7, 43, 6.7],
+  [74, 1, 50, 62, 7.2], [90, -1, 4, 77, 7],
+  [107, 1, 48, 93, 7.1], [123, -1, 8, 112, 6.3],
+];
+const sparks = [
+  [10, 5], [38, 15], [5, 23], [15, 22], [39, 36], [4, 47], [35, 52],
+  [42, 61], [9, 72], [14, 80], [38, 86], [2, 97], [15, 106], [44, 112],
+  [30, 120], [7, 126],
+];
 
-for (const data of [
-  [15, 1, 36, 4, 3.3], [26, -1, 8, 11, 4.2], [37, 1, 42, 23, 5],
-  [50, -1, 4, 31, 5.7], [64, 1, 43, 46, 5.2], [77, -1, 5, 60, 5.2],
-  [91, 1, 42, 73, 5.7], [102, -1, 4, 86, 5.8], [116, 1, 42, 99, 5.5],
-  [126, -1, 8, 110, 4.9],
-]) leaf(...data);
+for (let section = 0; section < sections; section++) {
+  const offset = section * sectionRows;
+  const side = section % 2 === 0 ? 1 : -1;
+
+  for (const [row, direction, bend] of tendrils) {
+    const y = row + offset;
+    const x = stemX(y);
+    const reach = direction * side * bend;
+    const root = [x, y];
+    const turn = [x + reach * .72, y + 2];
+    const tip = [x + reach - direction * side * 3, y - 6];
+    curve([root, [x + reach * .35, y + 9], turn], 2, .51, moss);
+    curve([turn, [x + reach + direction * side * 3, y - 4], tip], 2, .46, jade);
+    dot(tip[0], tip[1], 2, .72, lime);
+  }
+
+  for (const [y, direction, tipX, tipY, breadth] of leaves) {
+    const x = side === 1 ? tipX : columns - 1 - tipX;
+    leaf(y + offset, direction * side, x, tipY + offset, breadth);
+  }
+  for (const [x, y] of sparks) dot(x + 4, y + offset, 1, .49, lime);
+}
 
 for (let y = 3; y < rows - 3; y += .35) {
   const x = stemX(y);
   dot(x, y, y < 16 ? 2 : 3, .76, green);
   if (y > 16) dot(x + 1, y, 2, .4, jade);
 }
-
-for (const [x, y] of [
-  [10, 5], [38, 15], [5, 23], [15, 22], [39, 36], [4, 47], [35, 52],
-  [42, 61], [9, 72], [14, 80], [38, 86], [2, 97], [15, 106], [44, 112],
-  [30, 120], [7, 126], [36, 130],
-]) dot(x, y, 1, .49, lime);
 
 registerPixelArt('about-sparks', columns * step, rows * step, (ctx, time) => {
   const wave = time === null ? rows + 12 : rows + 12 - (time % cycle) / cycle * (rows + 24);

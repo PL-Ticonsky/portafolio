@@ -12,37 +12,23 @@ const storageKey = 'ticonsky.profile.mode';
 
 function readPreference() {
   try {
-    const stored = localStorage.getItem(storageKey);
-    return stored === 'auto' || stored === 'fixed' ? stored : '';
+    return localStorage.getItem(storageKey) === 'fixed';
   } catch {
-    return '';
+    return false;
   }
 }
 
-let choice = readPreference();
-const preferredMode = () => choice || (narrow.matches ? 'auto' : 'fixed');
-let mode = preferredMode();
-let closeTimer = 0;
-let keyboardOpened = false;
+let open = readPreference();
 
-function isOpen() {
-  return toggle.getAttribute('aria-expanded') === 'true';
-}
-
-function insideProfile(target) {
-  return toggle.contains(target) || drawer.contains(target);
-}
-
-function setProfile(open, restoreFocus = false) {
-  clearTimeout(closeTimer);
-  closeTimer = 0;
-  const modalOpen = mode === 'auto' && narrow.matches && open;
+function setProfile(next, restoreFocus = false) {
+  open = next;
+  const modalOpen = narrow.matches && open;
   const toggleHost = modalOpen ? drawer : routeBar;
   if (toggle.parentElement !== toggleHost) {
-    restoreFocus ||= document.activeElement === toggle;
+    restoreFocus ||= drawer.contains(document.activeElement) || document.activeElement === toggle;
     toggleHost.prepend(toggle);
   }
-  shell.dataset.profileMode = mode;
+
   shell.dataset.profile = open ? 'open' : 'closed';
   shell.toggleAttribute('data-profile-modal', modalOpen);
   panel.inert = !open;
@@ -51,11 +37,10 @@ function setProfile(open, restoreFocus = false) {
   skip.inert = modalOpen;
   scrim.hidden = !modalOpen;
   toggle.setAttribute('aria-expanded', open);
-  const label = mode === 'fixed'
-    ? 'Perfil fijo: activar ocultación automática'
-    : open ? 'Perfil automático: fijar panel' : 'Mostrar perfil automático';
+  const label = open ? 'Ocultar perfil' : 'Mostrar perfil';
   toggle.setAttribute('aria-label', label);
   toggle.title = label;
+
   if (modalOpen) {
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
@@ -65,86 +50,38 @@ function setProfile(open, restoreFocus = false) {
     drawer.removeAttribute('aria-modal');
     drawer.removeAttribute('aria-label');
   }
-  if (!open) keyboardOpened = false;
-  if (restoreFocus) toggle.focus({preventScroll:true});
+  if (restoreFocus || modalOpen) toggle.focus({preventScroll:true});
 }
 
-function changeMode(next, open, {focus = false, keyboard = false} = {}) {
-  choice = next;
-  mode = next;
-  keyboardOpened = keyboard;
+function toggleProfile(next) {
   try {
-    localStorage.setItem(storageKey, next);
+    localStorage.setItem(storageKey, next ? 'fixed' : 'auto');
   } catch {
     // Keep the choice for the rest of the current page.
   }
-  setProfile(open, focus);
+  setProfile(next, true);
 }
 
-function autoOpen() {
-  return mode === 'auto' && isOpen();
-}
-
-function hasDialog() {
-  return Boolean(document.querySelector('dialog[open]'));
-}
-
-toggle.addEventListener('click', event => {
-  if (mode === 'fixed') {
-    changeMode('auto', true, {focus:true, keyboard:event.detail === 0});
-  } else if (isOpen()) {
-    changeMode('fixed', true, {focus:true});
-  } else {
-    keyboardOpened = event.detail === 0;
-    setProfile(true, narrow.matches || keyboardOpened);
-  }
-});
-scrim.addEventListener('click', () => setProfile(false, true));
-
-document.addEventListener('pointermove', event => {
-  if (!autoOpen() || narrow.matches || event.pointerType !== 'mouse') return;
-  if (insideProfile(event.target)) {
-    clearTimeout(closeTimer);
-    closeTimer = 0;
-  } else if (!closeTimer && !keyboardOpened && !hasDialog()) {
-    closeTimer = window.setTimeout(() => {
-      closeTimer = 0;
-      if (autoOpen() && !hasDialog()) setProfile(false, panel.contains(document.activeElement));
-    }, 650);
-  }
-}, {passive:true});
-
-document.addEventListener('pointerdown', event => {
-  if (autoOpen() && !insideProfile(event.target) && !narrow.matches && !hasDialog()) {
-    setProfile(false);
-  }
-});
+toggle.addEventListener('click', () => toggleProfile(!open));
+scrim.addEventListener('click', () => toggleProfile(false));
 
 panel.addEventListener('click', event => {
-  if (autoOpen() && event.target.closest('a') && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
-    setProfile(false, panel.contains(document.activeElement));
+  if (narrow.matches && event.target.closest('a[href^="#"]') &&
+      !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+    toggleProfile(false);
   }
-});
-
-document.addEventListener('focusin', event => {
-  if (autoOpen() && !narrow.matches && !insideProfile(event.target) && !hasDialog()) setProfile(false);
 });
 
 document.addEventListener('keydown', event => {
-  if (event.defaultPrevented || !autoOpen() || hasDialog()) return;
+  if (event.defaultPrevented || !open || !narrow.matches || document.querySelector('dialog[open]')) return;
   if (event.key === 'Escape') {
     event.preventDefault();
-    setProfile(false, insideProfile(document.activeElement));
+    toggleProfile(false);
     return;
   }
   if (event.key !== 'Tab') return;
-  if (insideProfile(document.activeElement)) {
-    keyboardOpened = true;
-    clearTimeout(closeTimer);
-    closeTimer = 0;
-  }
-  if (!narrow.matches) return;
-  const controls = Array.from(drawer.querySelectorAll('a[href], button:not([disabled])'));
+  const controls = Array.from(drawer.querySelectorAll('a[href], button:not([disabled])'))
+    .filter(control => !control.closest('[hidden]'));
   const last = controls.at(-1);
   if (event.shiftKey && document.activeElement === toggle) {
     event.preventDefault();
@@ -155,8 +92,5 @@ document.addEventListener('keydown', event => {
   }
 });
 
-narrow.addEventListener('change', () => {
-  mode = preferredMode();
-  setProfile(mode === 'fixed', insideProfile(document.activeElement));
-});
-setProfile(mode === 'fixed');
+narrow.addEventListener('change', () => setProfile(open));
+setProfile(open);

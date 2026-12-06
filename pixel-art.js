@@ -1,4 +1,4 @@
-export function registerPixelArt(name, width, height, paint) {
+export function registerPixelArt(name, width, height, paint, { responsive = false } = {}) {
   customElements.define(name, class extends HTMLElement {
     #stop;
 
@@ -17,7 +17,7 @@ export function registerPixelArt(name, width, height, paint) {
       let lastPaint = -Infinity;
 
       function draw(time) {
-        ctx.clearRect(0, 0, width, height);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         paint(ctx, time);
         ctx.globalAlpha = 1;
       }
@@ -42,11 +42,21 @@ export function registerPixelArt(name, width, height, paint) {
         update();
       });
 
+      let resize;
+      if (responsive) {
+        resize = new ResizeObserver(([{contentRect}]) => {
+          canvas.width = Math.max(1, Math.round(contentRect.width));
+          canvas.height = Math.max(1, Math.round(contentRect.height));
+          draw(reducedMotion.matches || start === undefined ? null : lastPaint - start);
+        });
+        resize.observe(this);
+      }
       draw(null);
       observer.observe(this);
       reducedMotion.addEventListener('change', update);
       this.#stop = () => {
         observer.disconnect();
+        resize?.disconnect();
         reducedMotion.removeEventListener('change', update);
         cancelAnimationFrame(frame);
       };

@@ -1,10 +1,10 @@
-import './contact-art.js?v=enredadera-1';
-import './about-art.js?v=6';
+import './contact-art.js?v=destellos-1';
+import './about-art.js?v=8';
 import {mountPong} from './pong.js?v=1';
 import {petFacts} from './pet-facts.js';
 import {projectCases} from './project-cases.js?v=caratulas-pixel-1';
-import {projects,resolveDirectory,listFolders,getFolder} from './projects.js?v=certificados-2';
-import {profilePages,credentials,contactLinks} from './profile.js?v=certificados-2';
+import {projects,resolveDirectory,listFolders,getFolder} from './projects.js?v=fotos-perfil-3';
+import {profilePages,credentials,contactLinks,aboutStories} from './profile.js?v=fotos-perfil-3';
 const $=s=>document.querySelector(s);
 const modeSwitch = $('#mode-switch');
 const terminalCommands = ['ls', 'tree', 'cd', 'pwd', 'help', 'clear', 'run', 'game'];
@@ -269,23 +269,24 @@ function repositoryLink(label, value, className = '') {
   : '';
 }
 
+function renderFigures(items = []) {
+ return items.map(item => {
+  const src = resourceUrl(item.src);
+  if (!src) return '';
+  return `<figure>
+   <a href="${src}" target="_blank" rel="noopener noreferrer" data-gallery-image aria-label="Ampliar: ${escape(item.alt)}">
+    <img src="${src}" alt="${escape(item.alt)}" loading="lazy">
+   </a>
+   <figcaption>${escape(item.caption)}</figcaption>
+  </figure>`;
+ }).join('');
+}
+
 function renderRepository(entry, titleId) {
  const details = projectCases[entry.id] ?? {};
  const readme = `${entry.repositoryUrl}/blob/${details.branch || 'main'}/README.md`;
  const documentation = [{label:'README del proyecto', url:readme}, ...(details.docs || [])];
  const hasOverview = details.goal || details.result;
- function renderFigures(items = []) {
-  return items.map(item => {
-   const src = resourceUrl(item.src);
-   if (!src) return '';
-   return `<figure>
-    <a href="${src}" target="_blank" rel="noopener noreferrer" data-gallery-image aria-label="Ampliar: ${escape(item.alt)}">
-     <img src="${src}" alt="${escape(item.alt)}" loading="lazy">
-    </a>
-    <figcaption>${escape(item.caption)}</figcaption>
-   </figure>`;
-  }).join('');
- }
  const figures = renderFigures(details.gallery);
  const technicalFigures = renderFigures(details.technicalGallery);
  const reportUrl = resourceUrl(details.report?.file);
@@ -572,9 +573,21 @@ function renderProfilePage(page, mode, target = $('#profile-page'), titleId = 'p
   ${body}`;
  let layout = content;
  if (isContact) {
-  layout = `<div class="contact-hero"><contact-sword class="contact-sword" aria-hidden="true"></contact-sword>${content}</div>`;
+  layout = `<div class="contact-hero">
+   <contact-sparks class="contact-sparks" aria-hidden="true"></contact-sparks>
+   <contact-sword class="contact-sword" aria-hidden="true"></contact-sword>${content}</div>`;
  } else if (page.id === 'sobre-mi') {
-  layout = `<div class="about-page">${content}<about-sparks class="about-sparks" aria-hidden="true"></about-sparks></div>`;
+  const stories = aboutStories.map(story => `
+   <div class="about-story">
+    ${story.title ? `<h3>${escape(story.title)}</h3>` : ''}
+    ${story.description ? `<p>${escape(story.description)}</p>` : ''}
+    <div class="case-gallery">${renderFigures([story])}</div>
+   </div>`).join('');
+  layout = `<div class="about-page">
+   ${content}
+   <div class="about-stories">${stories}</div>
+   <about-sparks class="about-sparks" aria-hidden="true"></about-sparks>
+  </div>`;
  }
  target.innerHTML = returnLink + layout;
 }

@@ -96,9 +96,18 @@ const palo = document.querySelector('#palo-sleep');
 const bubble = document.querySelector('#palo-bubble');
 const message = document.querySelector('#palo-message');
 const comments = [
+  '¿Sabías que la A.I. automatizó todo el trabajo por el que he estudiado?',
+  'Tengo 3 años, soy un adulto gatuno.',
+  '¿Qué pasará cuando llegue el RSI?',
   'Miau. En la carpeta Sobre mí hay sitio para una foto mía, ¿verdad?',
+  'Ticonsky tiene +550 kg de total.',
+  '¿Si quitan RSA ya no tendré galletas? :c',
   'En la terminal, tree muestra las carpetas. Le digo mi rascador favorito.',
-  'Si buscas un descanso, en la terminal puedes escribir game. Yo sigo durmiendo.'
+  '¿Cuándo saldrá el próximo modelo?… Ojalá nunca.',
+  'Triton es mi mejor amigo.',
+  'Sin rentabilidad pero con reemplazabilidad.',
+  'Si buscas un descanso, en la terminal puedes escribir game. Yo sigo durmiendo.',
+  'Ticonsky puede ser reemplazado :0',
 ];
 let commentIndex = 0;
 

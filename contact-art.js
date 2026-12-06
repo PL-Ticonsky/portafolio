@@ -1,4 +1,4 @@
-import {registerPixelArt} from './pixel-art.js?v=1';
+import {registerPixelArt} from './pixel-art.js?v=2';
 
 const cells = 73;
 const step = 4;
@@ -84,3 +84,25 @@ registerPixelArt('contact-sword', cells * step, cells * step, (ctx, time) => {
     ctx.fillRect(col * step + 1, row * step + 1, size, size);
   }
 });
+
+registerPixelArt('contact-sparks', 1, 1, (ctx, time) => {
+  const {width, height} = ctx.canvas;
+  const spacing = 9;
+  const farthest = Math.hypot(width / 2, height / 2);
+  const waveRadius = time === null ? -60 : (time % cycle) / cycle * (farthest + 120) - 60;
+  for (let row = 0; row * spacing < height; row++) {
+    for (let col = 0; col * spacing < width; col++) {
+      const x = col * spacing + 3;
+      const y = row * spacing + 3;
+      const pattern = ((col * 1973 ^ row * 9277) * 26699) >>> 0;
+      const accent = pattern % 17 === 0;
+      const radius = Math.hypot(x - width / 2, y - height / 2);
+      const wave = Math.max(0, 1 - Math.abs(waveRadius - radius) / 55);
+      const flicker = time === null ? 0 : Math.max(0, Math.sin(time / 430 + pattern % 29));
+      ctx.fillStyle = accent ? colors.teal : colors.blue;
+      ctx.globalAlpha = accent ? .16 + wave * (.15 + flicker * .31) : .075 + wave * (.08 + flicker * .13);
+      const size = accent && wave > .35 ? 2 : 1;
+      ctx.fillRect(x, y, size, size);
+    }
+  }
+}, {responsive: true});
