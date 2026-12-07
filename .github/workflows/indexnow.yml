@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: indexnow-production
   cancel-in-progress: false
@@ -76,15 +77,53 @@ jobs:
             core.setOutput('fingerprint', fingerprint);
             core.setOutput('sha', sha);
             fs.mkdirSync('.indexnow-receipt', {recursive: true});
-      - name: Restore successful submission receipt
+      - name: Check previous accepted submissions
         if: steps.production.outputs.fingerprint != ''
         id: receipt
-        uses: actions/cache/restore@v4
+        uses: actions/github-script@v7
+        env:
+          CONTENT_FINGERPRINT: ${{ steps.production.outputs.fingerprint }}
         with:
-          path: .indexnow-receipt
-          key: indexnow-production-v1-${{ steps.production.outputs.fingerprint }}
+          script: |
+            const crypto = require('node:crypto');
+            const repo = context.repo;
+            const fingerprints = new Map();
+            let complete = false;
+            for (let page = 1; page <= 10; page++) {
+              const {data} = await github.rest.actions.listWorkflowRuns({
+                ...repo, workflow_id: 'indexnow.yml', status: 'success', per_page: 100, page
+              });
+              for (const run of data.workflow_runs) {
+                if (run.id === context.runId || run.head_branch !== 'main') continue;
+                if (!fingerprints.has(run.head_sha)) {
+                  const {data: tree} = await github.rest.git.getTree({
+                    ...repo, tree_sha: run.head_sha, recursive: '1'
+                  });
+                  if (tree.truncated) throw new Error('Incomplete previous tree');
+                  const files = tree.tree.filter(f => f.type === 'blob' &&
+                    (f.path === 'index.html' || f.path === 'robots.txt' || f.path === 'sitemap.xml' ||
+                     /^[^/]+\.(js|css)$/.test(f.path) || f.path.startsWith('assets/')));
+                  files.sort((a,b) => a.path.localeCompare(b.path));
+                  fingerprints.set(run.head_sha, crypto.createHash('sha256')
+                    .update(JSON.stringify(files.map(f => [f.path, f.sha]))).digest('hex'));
+                }
+                if (fingerprints.get(run.head_sha) !== process.env.CONTENT_FINGERPRINT) continue;
+                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                  ...repo, run_id: run.id, per_page: 100
+                });
+                if (jobs.some(job => job.steps?.some(step =>
+                    step.name === 'Submit once and record HTTP result' && step.conclusion === 'success'))) {
+                  core.info('Accepted submission already exists: ' + run.html_url + '. No POST sent.');
+                  core.setOutput('duplicate', 'true');
+                  await core.summary.addRaw('Unchanged content: prior accepted submission ' + run.html_url + '. No POST sent.').write();
+                  return;
+                }
+              }
+              if (data.workflow_runs.length < 100) { complete = true; break; }
+            }
+            if (!complete) throw new Error('Submission history exceeds scan limit; refusing an unverified duplicate');
       - name: Submit once and record HTTP result
-        if: steps.production.outputs.fingerprint != '' && steps.receipt.outputs.cache-hit != 'true'
+        if: steps.production.outputs.fingerprint != '' && steps.receipt.outputs.duplicate != 'true'
         uses: actions/github-script@v7
         env:
           PRODUCTION_SHA: ${{ steps.production.outputs.sha }}
@@ -115,12 +154,6 @@ jobs:
               sha: process.env.PRODUCTION_SHA, fingerprint: process.env.CONTENT_FINGERPRINT,
               status: response.status, submittedAt: new Date().toISOString()
             }, null, 2));
-      - name: Save successful receipt
-        if: success() && steps.production.outputs.fingerprint != '' && steps.receipt.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .indexnow-receipt
-          key: indexnow-production-v1-${{ steps.production.outputs.fingerprint }}
       - name: Already submitted
-        if: steps.receipt.outputs.cache-hit == 'true'
-        run: echo 'Unchanged indexable content; successful receipt already exists. No POST sent.'
+        if: steps.receipt.outputs.duplicate == 'true'
+        run: echo 'Unchanged indexable content; accepted submission already exists. No POST sent.'
