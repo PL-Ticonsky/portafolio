@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 const shell = document.querySelector('.shell');
 const drawer = document.querySelector('#profile-drawer');
 const panel = document.querySelector('#profile-panel');
@@ -38,14 +39,14 @@ function setProfile(next, restoreFocus = false) {
   skip.inert = modalOpen;
   scrim.hidden = !modalOpen;
   toggle.setAttribute('aria-expanded', open);
-  const label = mobile.matches ? (open ? 'Cerrar menú' : 'Abrir menú') : (open ? 'Ocultar perfil' : 'Mostrar perfil');
+  const label = t(mobile.matches ? (open ? 'Cerrar menú' : 'Abrir menú') : (open ? 'Ocultar perfil' : 'Mostrar perfil'));
   toggle.setAttribute('aria-label', label);
   toggle.title = label;
 
   if (modalOpen) {
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
-    drawer.setAttribute('aria-label', mobile.matches ? 'Menú de Ticonsky' : 'Perfil de Ticonsky');
+    drawer.setAttribute('aria-label', t(mobile.matches ? 'Menú de Ticonsky' : 'Perfil de Ticonsky'));
   } else {
     drawer.removeAttribute('role');
     drawer.removeAttribute('aria-modal');

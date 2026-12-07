@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {drawTicon} from './pet-sprites.js?v=1';
 import { petFacts } from './pet-facts.js';
 
@@ -20,8 +21,8 @@ function tellFact(preferContext = false) {
   const id = preferContext && Object.hasOwn(petFacts, project) ? project : factIds[nextIndex];
   const fact = petFacts[id];
   lastFact = id;
-  factTitle.textContent = fact.title;
-  factText.textContent = fact.text;
+  factTitle.textContent = t(fact.title);
+  factText.textContent = t(fact.text);
   bubble.hidden = false;
   sprite.setAttribute('aria-expanded', 'true');
 }

@@ -9,6 +9,7 @@ export const githubProjects = [
     "tags": [
       "PLpgSQL"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/transporte-manincs"
   },
   {
@@ -20,6 +21,7 @@ export const githubProjects = [
     "tags": [
       "Python"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/careerOS"
   },
   {
@@ -31,6 +33,7 @@ export const githubProjects = [
     "tags": [
       "JavaScript"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/Laboratorio-de-Grafos-y-Busquedas"
   },
   {
@@ -42,6 +45,7 @@ export const githubProjects = [
     "tags": [
       "JavaScript"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/Scriptorium"
   },
   {
@@ -53,6 +57,7 @@ export const githubProjects = [
     "tags": [
       "TypeScript"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/Barber-API"
   },
   {
@@ -64,6 +69,7 @@ export const githubProjects = [
     "tags": [
       "C++"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/museum-heist"
   },
   {
@@ -75,6 +81,7 @@ export const githubProjects = [
     "tags": [
       "TypeScript"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/publicidad-web"
   },
   {
@@ -86,6 +93,7 @@ export const githubProjects = [
     "tags": [
       "Astro"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/SembraAlas"
   },
   {
@@ -97,6 +105,7 @@ export const githubProjects = [
     "tags": [
       "TeX"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/Simulador-de-memoria"
   },
   {
@@ -108,6 +117,7 @@ export const githubProjects = [
     "tags": [
       "TypeScript"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/Pulso"
   },
   {
@@ -119,6 +129,7 @@ export const githubProjects = [
     "tags": [
       "Python"
     ],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/Gestion-academica"
   },
   {
@@ -128,6 +139,7 @@ export const githubProjects = [
     "type": "REPOSITORIO PÚBLICO",
     "description": "Repositorio de presentación del portafolio de Josué Urrego, estudiante de Ingeniería de Sistemas.",
     "tags": [],
+    "localizedReadmes": true,
     "repositoryUrl": "https://github.com/PL-Ticonsky/portafolio"
   }
 ];

@@ -1,6 +1,8 @@
 # Ticonsky Portfolio
 
-Frontend independiente y local: panel personal, catálogo Friendly y terminal CLI simulada. HTML, CSS y JavaScript nativos; sin instalación de dependencias, backend, almacenamiento, analítica ni llamadas a servicios externos. No se ha publicado el sitio ni desplegado ninguna demo.
+**Español** · [English](README.en.md) · [简体中文](README.zh-Hans.md)
+
+Portafolio de Josué Urrego López (Ticonsky) con un panel personal, un catálogo Friendly y una terminal CLI simulada. El sitio está hecho en HTML, CSS y JavaScript nativos. [Ver el portafolio publicado](https://www.ticonsky.dev/).
 
 ## Ejecutar
 
@@ -21,7 +23,8 @@ Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run
 - La terminal sugiere comandos, proyectos y secciones mientras escribes. Tab acepta la sugerencia visible o avanza el foco si no hay una. Las flechas arriba/abajo recorren los comandos previos. `/` enfoca la búsqueda fuera de campos y diálogos.
 - En CLI, `ls` lista carpetas dentro de la terminal y `cd` muestra el resumen y tecnologías del proyecto. Cambiar de modo conserva selección, búsqueda e historial durante la sesión.
 - La URL guarda el modo y la ficha de Friendly, por ejemplo `/#mode=friendly&project=pulso`.
-- Los datos de búsqueda e historial se reinician al recargar. No hay persistencia ni ejecución de shell.
+- El selector de la cabecera permite elegir español, inglés o chino simplificado. La elección se guarda en el navegador. Para compartir un idioma, usa `?lang=en` o `?lang=zh-Hans` antes de la ruta.
+- La búsqueda y el historial se reinician al recargar la página, incluido el cambio de idioma. Los comandos de la terminal son simulados.
 
 ## Contenido pendiente de personalizar
 
@@ -64,6 +67,7 @@ Las pruebas de rutas cubren catálogo, rutas relativas/absolutas y rechazo de ru
 - `styles.css`: tokens, fuentes, composición y adaptación responsive.
 - `projects.js`: catálogo y resolución pura de rutas virtuales.
 - `app.js`: navegación, búsqueda, estados y comandos simulados.
+- `i18n.js` y `translations.js`: selección de idioma y traducciones del contenido.
 - `assets/fonts/`, `licenses/`: tipografías locales y textos de licencia.
 - `tests/`: pruebas de navegación virtual.
 

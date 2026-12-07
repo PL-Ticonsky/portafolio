@@ -1394,3 +1394,30 @@ body:has(.shell[data-profile-modal], #palo-sleep[aria-expanded="true"], #pet-spr
     25% { opacity: 1; transform: translateY(-.12em); }
   }
 }
+
+#language-switch {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 5px;
+  border: 1px solid var(--surface1);
+  border-radius: 7px;
+  background: var(--mantle);
+  color: var(--text);
+  font: inherit;
+  font-size: .75rem;
+}
+
+#language-switch:hover { border-color: var(--peach); }
+#language-switch:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: 2px;
+}
+
+:lang(zh-Hans) .pixel-cloud {
+  font-family: 'Pixelify Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+}
+
+@media (max-width: 380px) {
+  .workspace-top .mobile-wordmark { visibility: hidden; }
+  .workspace-top .workspace-controls { grid-column: 2 / 4; }
+}

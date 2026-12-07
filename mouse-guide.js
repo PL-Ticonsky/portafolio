@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 const storageKey = 'ticonsky.mouseGuide.arrowSeen';
 
 function startMouseGuide() {
@@ -111,11 +112,11 @@ function startMouseGuide() {
   function showStop() {
     const before = sprite.getBoundingClientRect();
     const stop = stops[index];
-    title.textContent = stop.title;
-    message.textContent = stop.message;
+    title.textContent = t(stop.title);
+    message.textContent = t(stop.message);
     const last = index === stops.length - 1;
     next.firstElementChild.hidden = last;
-    next.lastElementChild.textContent = last ? 'Listo' : 'Siguiente pista';
+    next.lastElementChild.textContent = t(last ? 'Listo' : 'Siguiente pista');
     guide.hidden = false;
     travel?.cancel();
     position();

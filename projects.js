@@ -1,5 +1,5 @@
 import {profilePages} from './profile.js?v=fotos-perfil-3';
-import {githubProjects} from './github-projects.js';
+import {githubProjects} from './github-projects.js?v=language-1';
 
 export const projects = githubProjects;
 const portfolio = {id:'portafolio', name:'Portafolio', description:'Mis proyectos públicos, con sus fichas y documentación.'};

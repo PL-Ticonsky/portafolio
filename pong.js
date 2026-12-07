@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 const width = 640;
 const height = 360;
 const paddleWidth = 12;
@@ -27,22 +28,22 @@ export function mountPong(target, titleId) {
    <h2 id="${titleId}">Pong<span>.</span></h2>
    <div class="pong-score" aria-live="polite" aria-atomic="true">
     <div class="pong-side">
-     <span>Tú <strong data-player>0</strong></span>
+     <span>${t("Tú")} <strong data-player>0</strong></span>
      <span class="pong-pips" aria-hidden="true">${pointMarkers}</span>
     </div>
-    <span class="pong-goal">Meta <strong>${winningScore}</strong></span>
+    <span class="pong-goal">${t("Meta")} <strong>${winningScore}</strong></span>
     <div class="pong-side">
      <span>CPU <strong data-cpu>0</strong></span>
      <span class="pong-pips" aria-hidden="true">${pointMarkers}</span>
     </div>
    </div>
-   <canvas class="pong-court" width="${pixelWidth}" height="${pixelHeight}" tabindex="0" aria-label="Cancha de Pong" aria-describedby="pong-controls">Cancha de Pong</canvas>
+   <canvas class="pong-court" width="${pixelWidth}" height="${pixelHeight}" tabindex="0" aria-label="${t("Cancha de Pong")}" aria-describedby="pong-controls">${t("Cancha de Pong")}</canvas>
    <div class="pong-actions">
-    <button class="primary" type="button" data-pong-toggle>Jugar</button>
-    <button class="secondary" type="button" data-pong-reset>Reiniciar</button>
-    <span class="pong-status" role="status">Pulsa Jugar para empezar.</span>
+    <button class="primary" type="button" data-pong-toggle>${t("Jugar")}</button>
+    <button class="secondary" type="button" data-pong-reset>${t("Reiniciar")}</button>
+    <span class="pong-status" role="status">${t("Pulsa Jugar para empezar.")}</span>
    </div>
-   <p id="pong-controls">Mueve la paleta con ↑ y ↓ o W y S. En pantalla táctil, arrastra sobre la cancha. Pulsa espacio para pausar.</p>
+   <p id="pong-controls">${t("Mueve la paleta con ↑ y ↓ o W y S. En pantalla táctil, arrastra sobre la cancha. Pulsa espacio para pausar.")}</p>
   </div>`;
  const court = target.querySelector('canvas');
  const ctx = court.getContext('2d');
@@ -147,8 +148,8 @@ export function mountPong(target, titleId) {
   keys.clear();
   if (!running) return;
   running = false;
-  toggle.textContent = 'Continuar';
-  status.textContent = 'En pausa.';
+  toggle.textContent = t('Continuar');
+  status.textContent = t('En pausa.');
  }
 
  function hitPaddle(previousX) {
@@ -171,8 +172,8 @@ export function mountPong(target, titleId) {
   if (points[index] !== winningScore) return;
   pause();
   finished = true;
-  toggle.textContent = 'Volver a jugar';
-  status.textContent = index === 0 ? 'Ganaste la partida.' : 'La CPU ganó la partida.';
+  toggle.textContent = t('Volver a jugar');
+  status.textContent = t(index === 0 ? 'Ganaste la partida.' : 'La CPU ganó la partida.');
  }
 
  function tick(time) {
@@ -202,8 +203,8 @@ export function mountPong(target, titleId) {
   finished = false;
   player = cpu = center;
   serve(1);
-  toggle.textContent = 'Jugar';
-  status.textContent = 'Pulsa Jugar para empezar.';
+  toggle.textContent = t('Jugar');
+  status.textContent = t('Pulsa Jugar para empezar.');
   draw();
  }
 
@@ -215,8 +216,8 @@ export function mountPong(target, titleId) {
   if (finished) reset();
   running = true;
   lastTime = undefined;
-  toggle.textContent = 'Pausar';
-  status.textContent = 'En juego.';
+  toggle.textContent = t('Pausar');
+  status.textContent = t('En juego.');
   court.focus({preventScroll:true});
   queueFrame();
  }

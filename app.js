@@ -1,9 +1,10 @@
+import {language, t} from './i18n.js';
 import './contact-art.js?v=tinta-1';
 import './about-art.js?v=tinta-1';
-import {mountPong} from './pong.js?v=pixel-1';
+import {mountPong} from './pong.js?v=language-1';
 import {petFacts} from './pet-facts.js';
 import {projectCases} from './project-cases.js?v=caratulas-2';
-import {projects,resolveDirectory,listFolders,getFolder} from './projects.js?v=fotos-perfil-3';
+import {projects,resolveDirectory,listFolders,getFolder} from './projects.js?v=language-1';
 import {profilePages,credentials,contactLinks,aboutStories} from './profile.js?v=fotos-perfil-3';
 const $=s=>document.querySelector(s);
 const modeSwitch = $('#mode-switch');
@@ -15,6 +16,17 @@ const workspaceHeader = $('.workspace-top');
 const mobileMenu = $('#mobile-menu-links');
 let continuous = false;
 let scrollFrame = 0;
+const terminalHelp = [
+ ['ls', 'Listar la carpeta actual'],
+ ['tree', 'Ver la estructura de ticonsky'],
+ ['cd <ruta>', 'Entrar en una carpeta'],
+ ['cd ..', 'Subir un nivel'],
+ ['pwd', 'Mostrar la ruta actual'],
+ ['run [ruta]', 'Abrir una ficha en una pestaña'],
+ ['game', 'Jugar Pong'],
+ ['clear', 'Limpiar el historial visible'],
+ ['help', 'Mostrar esta ayuda'],
+];
 const terminalCommands = ['ls', 'tree', 'cd', 'pwd', 'help', 'clear', 'run', 'game'];
 const pongEntry = {id:'pong', name:'Pong'};
 const state={mode:'friendly',query:'',directory:'portafolio',history:[],historyIndex:0,draft:''};
@@ -25,33 +37,33 @@ function catalogCover(details) {
 }
 
 function renderCatalog() {
- const query = state.query.trim().toLocaleLowerCase('es');
+ const query = state.query.trim().toLocaleLowerCase(language);
  const matches = projects.map(project => {
   const details = projectCases[project.id];
   return {project, details, cover:catalogCover(details)};
  }).filter(({project, details}) => {
-  const searchText = [project.name, details?.title, project.description, ...project.tags, ...(details?.technology || [])];
-  return searchText.join(' ').toLocaleLowerCase('es').includes(query);
+  const searchText = [project.name, details?.title, t(details?.title), project.description, t(project.description), ...project.tags, ...(details?.technology || [])];
+  return searchText.join(' ').toLocaleLowerCase(language).includes(query);
  }).sort((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)));
- $('#result-count').textContent = `${matches.length} ${matches.length === 1 ? 'proyecto' : 'proyectos'}`;
+ $('#result-count').textContent = t(matches.length === 1 ? '{count} proyecto' : '{count} proyectos', {count: matches.length});
  $('#catalog').innerHTML = matches.length ? matches.map(({project, details, cover}) => {
-  const title = details?.title || project.name;
+  const title = t(details?.title || project.name);
   return `
-   <button class="project-card" data-project="${project.id}" aria-label="Ver proyecto ${escape(title)}">
+   <button class="project-card" data-project="${project.id}" aria-label="${escape(t('Ver proyecto {title}', {title}))}">
     ${cover ? `<img class="project-cover" src="${cover}" alt="" loading="lazy">` : ''}
     <div class="card-copy">
-     <h3>${escape(title)}</h3><p>${escape(project.description)}</p>
+     <h3>${escape(title)}</h3><p>${escape(t(project.description))}</p>
      ${tags(details?.technology ? {tags:details.technology} : project)}
      <div class="card-bottom">
-      ${details?.demo ? '<span>Demo disponible</span>' : ''}
+      ${details?.demo ? `<span>${t('Demo disponible')}</span>` : ''}
       <span class="card-arrow" aria-hidden="true">&gt;&gt;</span>
      </div>
     </div>
    </button>`;
  }).join('') : `
-  <div class="empty"><h3>No encontramos ese proyecto.</h3>
-   <p>Prueba otra palabra o vuelve a ver el catálogo completo.</p>
-   <button class="secondary" id="reset-search">Restablecer búsqueda</button>
+  <div class="empty"><h3>${t('No encontramos ese proyecto.')}</h3>
+   <p>${t('Prueba otra palabra o vuelve a ver el catálogo completo.')}</p>
+   <button class="secondary" id="reset-search">${t('Restablecer búsqueda')}</button>
   </div>`;
 }
 $('#search').addEventListener('input',e=>{state.query=e.target.value;renderCatalog()});
@@ -76,7 +88,7 @@ function setMode(mode) {
  state.mode = mode;
  $('#workspace').dataset.mode = mode;
  modeSwitch.setAttribute('aria-checked', isCli);
- modeSwitch.title = isCli ? 'Cambiar a Friendly' : 'Cambiar a CLI';
+ modeSwitch.title = t(isCli ? 'Cambiar a Friendly' : 'Cambiar a CLI');
  $('#mode-switch-label').textContent = isCli ? 'CLI' : 'Friendly';
  if (isCli) loadTerminalBackdrop();
 }
@@ -126,7 +138,7 @@ function terminalTree(directory = '', indent = '') {
 }
 function append(command,output,error=false){const line=document.createElement('div');line.className='terminal-entry';line.innerHTML=`<span class="input-line">${escape($('#prompt').textContent)} ${escape(command)}</span><span class="output ${error?'error':''}">${output}</span>`;$('#terminal-output').append(line);return line}
 function openingMessage(entry) {
- return `<span class="terminal-opening">Abriendo ${escape(entry.name)}<span class="opening-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></span>`;
+ return `<span class="terminal-opening">${escape(t('Abriendo {name}', {name: t(entry.name)}))}<span class="opening-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></span>`;
 }
 
 function execute(raw){
@@ -134,25 +146,28 @@ function execute(raw){
  state.history.push(raw);state.historyIndex=state.history.length;state.draft='';
  const [command,...args]=raw.split(/\s+/);const arg=args.join(' ');let output='',error=false,after;
  if(command==='clear'&&!args.length){$('#terminal-output').replaceChildren();$('#command').value='';return}
- if(command==='help'&&!args.length)output='ls                  Listar la carpeta actual\ntree                Ver la estructura de ticonsky\ncd &lt;ruta&gt;           Entrar en una carpeta\ncd ..               Subir un nivel\npwd                 Mostrar la ruta actual\nrun [ruta]          Abrir una ficha en una pestaña\ngame                Jugar Pong\nclear               Limpiar el historial visible\nhelp                Mostrar esta ayuda\n\nTab acepta la sugerencia. ↑ y ↓ recorren el historial.';
+ if(command==='help'&&!args.length)output = escape(terminalHelp.map(([command, description]) => {
+  const label = language === 'es' ? command : command.replace('ruta', 'path');
+  return label.padEnd(20) + t(description);
+ }).join('\n') + '\n\n' + t('Tab acepta la sugerencia. ↑ y ↓ recorren el historial.'));
  else if(command==='pwd'&&!args.length)output=escape('/'+directoryPath(state.directory));
  else if (command === 'tree' && !args.length) output = '<button data-terminal-folder="ticonsky">ticonsky/</button>\n' + terminalTree();
  else if (command === 'ls' && !args.length) {
   const children = listFolders(state.directory);
   output = children.length
    ? children.map(child => folderButton([state.directory, child.id].filter(Boolean).join('/'))).join('\n')
-   : 'Escribe run para abrir la ficha.';
+   : t('Escribe run para abrir la ficha.');
  }
  else if (command === 'cd' && args.length <= 1) {
   const directory = resolveDirectory(arg, state.directory);
   if (directory === null) {
-   output = 'Carpeta no encontrada. Usa tree para ver las rutas.';
+   output = t('Carpeta no encontrada. Usa tree para ver las rutas.');
    error = true;
   } else {
    const entry = getFolder(directory);
    output = listFolders(directory).length
-    ? 'Escribe ls para listar las carpetas.'
-    : [entry.name, entry.description, entry.tags?.join(' · '), 'Escribe run para abrir la ficha.'].filter(Boolean).map(escape).join('\n');
+    ? t('Escribe ls para listar las carpetas.')
+    : [t(entry.name), t(entry.description), entry.tags?.join(' · '), t('Escribe run para abrir la ficha.')].filter(Boolean).map(escape).join('\n');
    after = () => goToDirectory(directory);
   }
  }
@@ -170,11 +185,11 @@ function execute(raw){
     openTerminalTab(entry, line.querySelector('.terminal-opening'));
    };
   } else {
-   output = 'Entra en una carpeta con cd o usa run seguido de su ruta.';
+   output = t('Entra en una carpeta con cd o usa run seguido de su ruta.');
    error = true;
   }
  }
- else{output=terminalCommands.includes(command)?'Argumentos no válidos. Consulta help.':`Comando no disponible: ${escape(command)}. Escribe help.`;error=true}
+ else{output=terminalCommands.includes(command)?t('Argumentos no válidos. Consulta help.'):escape(t('Comando no disponible: {command}. Escribe help.', {command}));error=true}
  const line = append(raw,output,error);if(after)after(line);$('#command').value='';
  const body = $('.terminal-body');
  if (compact.matches && !body.closest('[hidden]')) commandInput.scrollIntoView({block:'nearest'});
@@ -278,7 +293,7 @@ let dialogProject = '';
 function repositoryLink(label, value, className = '') {
  const url = resourceUrl(value);
  return url
-  ? `<a class="${className}" href="${url}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`
+  ? `<a class="${className}" href="${url}" target="_blank" rel="noopener noreferrer">${escape(t(label))}</a>`
   : '';
 }
 
@@ -287,47 +302,48 @@ function renderFigures(items = []) {
   const src = resourceUrl(item.src);
   if (!src) return '';
   return `<figure>
-   <a href="${src}" target="_blank" rel="noopener noreferrer" data-gallery-image aria-label="Ampliar: ${escape(item.alt)}">
-    <img src="${src}" alt="${escape(item.alt)}" loading="lazy">
+   <a href="${src}" target="_blank" rel="noopener noreferrer" data-gallery-image aria-label="${escape(t('Ampliar: {image}', {image: t(item.alt)}))}">
+    <img src="${src}" alt="${escape(t(item.alt))}" loading="lazy">
    </a>
-   <figcaption>${escape(item.caption)}</figcaption>
+   <figcaption>${escape(t(item.caption))}</figcaption>
   </figure>`;
  }).join('');
 }
 
 function renderRepository(entry, titleId) {
  const details = projectCases[entry.id] ?? {};
- const readme = `${entry.repositoryUrl}/blob/${details.branch || 'main'}/README.md`;
+ const readmeFile = entry.localizedReadmes && language !== 'es' ? `README.${language}.md` : 'README.md';
+ const readme = `${entry.repositoryUrl}/blob/${details.branch || 'main'}/${readmeFile}`;
  const documentation = [{label:'README del proyecto', url:readme}, ...(details.docs || [])];
  const cover = catalogCover(details);
  const figures = renderFigures(details.gallery);
  const technicalFigures = renderFigures(details.technicalGallery);
  const reportUrl = resourceUrl(details.report?.file);
  const highlights = details.highlights?.length ? `
-  <dl class="case-highlights">${details.highlights.map(item => `<div><dt>${escape(item.title)}</dt><dd>${escape(item.description)}</dd></div>`).join('')}</dl>` : '';
+  <dl class="case-highlights">${details.highlights.map(item => `<div><dt>${escape(t(item.title))}</dt><dd>${escape(t(item.description))}</dd></div>`).join('')}</dl>` : '';
  const flow = details.diagram?.length ? `
-  <ol class="case-flow">${details.diagram.map(step => `<li>${escape(step)}</li>`).join('')}</ol>` : '';
+  <ol class="case-flow">${details.diagram.map(step => `<li>${escape(t(step))}</li>`).join('')}</ol>` : '';
  const overview = [
   ['Objetivo', details.goal],
   ['Resultado', details.result],
  ].filter(([,text]) => text);
  const sections = [
   ['resumen', 'Resumen', overview.length ? `
-   <div class="case-overview">${overview.map(([label,text]) => `<div><h4>${label}</h4><p>${escape(text)}</p></div>`).join('')}</div>` : ''],
+   <div class="case-overview">${overview.map(([label,text]) => `<div><h4>${t(label)}</h4><p>${escape(t(text))}</p></div>`).join('')}</div>` : ''],
   ['capturas', 'Capturas', figures ? `
    <div class="case-gallery" data-gallery-size="${details.gallery.length}">${figures}</div>` : ''],
   ['funcionamiento', 'Cómo funciona', [
    flow,
    highlights,
-   technicalFigures ? `<h4>Diagramas del proyecto</h4><div class="case-gallery case-diagrams">${technicalFigures}</div>` : '',
-   details.scope ? `<div class="case-scope"><h4>Alcance</h4><p>${escape(details.scope)}</p></div>` : '',
+   technicalFigures ? `<h4>${t('Diagramas del proyecto')}</h4><div class="case-gallery case-diagrams">${technicalFigures}</div>` : '',
+   details.scope ? `<div class="case-scope"><h4>${t('Alcance')}</h4><p>${escape(t(details.scope))}</p></div>` : '',
   ].join('')],
   ['documentacion', 'Documentación', `
-   ${details.tryIt ? `<p>${escape(details.tryIt)}</p>` : ''}
+   ${details.tryIt ? `<p>${escape(t(details.tryIt))}</p>` : ''}
    ${reportUrl ? `<details class="case-report">
-    <summary>${escape(details.report.title)}</summary>
-    <p>${escape(details.report.description)}</p>
-    <object data="${reportUrl}" type="application/pdf" aria-label="${escape(details.report.title)}">
+    <summary>${escape(t(details.report.title))}</summary>
+    <p>${escape(t(details.report.description))}</p>
+    <object data="${reportUrl}" type="application/pdf" aria-label="${escape(t(details.report.title))}">
      <p>${repositoryLink('Abrir el PDF completo', details.report.file)}</p>
     </object>
     ${repositoryLink('Abrir el PDF completo', details.report.file)}
@@ -340,9 +356,9 @@ function renderRepository(entry, titleId) {
    <header class="case-hero">
     ${cover ? `<img class="case-cover" src="${cover}" alt="">` : ''}
     <div class="case-introduction">
-     ${details.context ? `<p class="case-context">${escape(details.context)}</p>` : ''}
-     <h2 id="${titleId}">${escape(details.title || entry.name)}</h2>
-     <p class="case-lead">${escape(entry.description)}</p>
+     ${details.context ? `<p class="case-context">${escape(t(details.context))}</p>` : ''}
+     <h2 id="${titleId}">${escape(t(details.title || entry.name))}</h2>
+     <p class="case-lead">${escape(t(entry.description))}</p>
      ${tags(details.technology ? {tags:details.technology} : entry)}
      <div class="repository-actions">
       ${repositoryLink('Abrir demo', details.demo, 'case-demo')}
@@ -350,16 +366,16 @@ function renderRepository(entry, titleId) {
      </div>
     </div>
    </header>
-   <nav class="case-navigation" aria-label="Contenido del proyecto">
-    ${sections.map(([id,label]) => `<button type="button" data-case-jump="${id}">${label}</button>`).join('')}
+   <nav class="case-navigation" aria-label="${t('Contenido del proyecto')}">
+    ${sections.map(([id,label]) => `<button type="button" data-case-jump="${id}">${t(label)}</button>`).join('')}
    </nav>
    ${sections.map(([id,label,body]) => `
     <section class="case-section" data-case-section="${id}" aria-labelledby="${titleId}-${id}">
-     <h3 id="${titleId}-${id}" tabindex="-1">${label}</h3>
+     <h3 id="${titleId}-${id}" tabindex="-1">${t(label)}</h3>
      ${body}
     </section>`).join('')}
    ${petFacts[entry.id] ? `<details class="case-trivia">
-    <summary>Una curiosidad de Ticon aka Triton</summary><p>${escape(petFacts[entry.id].text)}</p>
+    <summary>${t('Una curiosidad de Ticon aka Triton')}</summary><p>${escape(t(petFacts[entry.id].text))}</p>
    </details>` : ''}
   </article>`;
 }
@@ -432,7 +448,7 @@ $('#workspace-route').addEventListener('submit', event => {
  if (directory === null) {
   routeInput.setAttribute('aria-invalid', 'true');
   routeError.hidden = false;
-  routeError.textContent = 'Carpeta no encontrada.';
+  routeError.textContent = t('Carpeta no encontrada.');
   return;
  }
  activateTerminalTab('shell');
@@ -616,22 +632,23 @@ function renderCredentials(type, title) {
  const items = credentials.filter(entry => entry.type === type);
  if (!items.length) return '';
  const heading = title ? 'h4' : 'h3';
- return `<div class="credential-group">${title ? `<h3>${title}</h3>` : ''}
+ return `<div class="credential-group">${title ? `<h3>${t(title)}</h3>` : ''}
   <ul class="credential-grid">${items.map(entry => {
-   const name = escape(entry.title);
-   const metadata = [entry.issuer, entry.date, entry.hours ? `${entry.hours} horas` : ''].filter(Boolean).map(escape).join(' · ');
+   const titleText = t(entry.title);
+   const name = escape(titleText);
+   const metadata = [entry.issuer, t(entry.date), entry.hours ? t('{count} horas', {count: entry.hours}) : ''].filter(Boolean).map(escape).join(' · ');
    const preview = resourceUrl(entry.preview);
    return `<li class="credential-card">
     ${preview ? `<figure class="credential-preview">
-     <a href="${preview}" data-gallery-image aria-label="Ampliar vista previa de ${name}">
-      <img src="${preview}" alt="Diploma de ${name}" width="1000" height="773" loading="lazy">
+     <a href="${preview}" data-gallery-image aria-label="${escape(t('Ampliar vista previa de {name}', {name: titleText}))}">
+      <img src="${preview}" alt="${escape(t('Diploma de {name}', {name: titleText}))}" width="1000" height="773" loading="lazy">
      </a>
      <figcaption hidden>${name}</figcaption>
     </figure>` : ''}
     <div class="credential-copy">
      <${heading}>${name}</${heading}>
      ${metadata ? `<p class="record-meta">${metadata}</p>` : ''}
-     ${entry.description ? `<p>${escape(entry.description)}</p>` : ''}
+     ${entry.description ? `<p>${escape(t(entry.description))}</p>` : ''}
     </div>
    </li>`;
   }).join('')}</ul>
@@ -641,7 +658,7 @@ function renderCredentials(type, title) {
 function renderContactLinks() {
  return contactLinks.map(({label, href}) => {
   const external = href.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : '';
-  return `<li><a href="${escape(href)}"${external}>${escape(label)}</a></li>`;
+  return `<li><a href="${escape(href)}"${external}>${escape(t(label))}</a></li>`;
  }).join('');
 }
 
@@ -650,16 +667,16 @@ function renderProfilePage(page, mode, target = $('#profile-page'), titleId = 'p
  const body = isContact ? `<ul class="contact-links">${renderContactLinks()}</ul>`
   : page.id === 'certificaciones'
    ? (renderCredentials('course') + renderCredentials('official', 'Certificados oficiales') ||
-      '<p class="profile-empty">Aún no hay certificados publicados.</p>')
+      `<p class="profile-empty">${t('Aún no hay certificados publicados.')}</p>`)
    : '';
- const returnLabel = mode === 'cli' ? 'Volver a la terminal' : 'Volver a proyectos';
+ const returnLabel = t(mode === 'cli' ? 'Volver a la terminal' : 'Volver a proyectos');
  const returnLink = target.id === 'profile-page'
   ? `<a class="profile-return return-control" href="#mode=${mode}" aria-label="${returnLabel}" title="${returnLabel}">&lt;&lt;</a>`
   : '';
  const intro = page.intro || (page.description ? [page.description] : []);
  const content = `
-  <h2 id="${titleId}" tabindex="-1">${page.name}<span>.</span></h2>
-  ${intro.length ? `<div class="profile-page-intro">${intro.map(paragraph => `<p>${escape(paragraph)}</p>`).join('')}</div>` : ''}
+  <h2 id="${titleId}" tabindex="-1">${escape(t(page.name))}<span>.</span></h2>
+  ${intro.length ? `<div class="profile-page-intro">${intro.map(paragraph => `<p>${escape(t(paragraph))}</p>`).join('')}</div>` : ''}
   ${body}`;
  let layout = content;
  if (isContact) {
@@ -669,8 +686,8 @@ function renderProfilePage(page, mode, target = $('#profile-page'), titleId = 'p
  } else if (page.id === 'sobre-mi') {
   const stories = aboutStories.map(story => `
    <div class="about-story">
-    ${story.title ? `<h3>${escape(story.title)}</h3>` : ''}
-    ${story.description ? `<p>${escape(story.description)}</p>` : ''}
+    ${story.title ? `<h3>${escape(t(story.title))}</h3>` : ''}
+    ${story.description ? `<p>${escape(t(story.description))}</p>` : ''}
     <div class="case-gallery">${renderFigures([story])}</div>
    </div>`).join('');
   layout = `<div class="about-page">
@@ -719,7 +736,7 @@ function addTerminalTab(entry) {
  tab.type = 'button';
  tab.id = 'terminal-tab-' + entry.id;
  tab.dataset.terminalTab = entry.id;
- tab.textContent = entry.name;
+ tab.textContent = t(entry.name);
  tab.setAttribute('role', 'tab');
  tab.setAttribute('aria-controls', 'terminal-panel-' + entry.id);
  tab.setAttribute('aria-selected', 'false');
@@ -737,7 +754,7 @@ function addTerminalTab(entry) {
  close.className = 'terminal-close return-control';
  close.dataset.closeTerminalTab = entry.id;
  close.textContent = '<<';
- close.title = 'Cerrar pestaña ' + entry.name;
+ close.title = t('Cerrar pestaña {name}', {name: t(entry.name)});
  close.setAttribute('aria-label', close.title);
  panel.append(close);
 
@@ -757,7 +774,7 @@ function addTerminalTab(entry) {
 
 function openTerminalTab(entry, status) {
  const finish = () => {
-  status.textContent = `Abierto: ${entry.name}`;
+  status.textContent = t('Abierto: {name}', {name: t(entry.name)});
   status.classList.remove('terminal-opening');
   addTerminalTab(entry);
   activateTerminalTab(entry.id);
@@ -823,7 +840,7 @@ terminalTabPanels.addEventListener('click', event => {
 
 $('#profile-contact-links').innerHTML = renderContactLinks();
 $('#profile-nav').innerHTML = profilePages.filter(page => page.id !== 'conversemos').map(page =>
- `<a data-profile-link="${page.id}" href="#mode=friendly&page=${page.id}">${page.name}</a>`
+ `<a data-profile-link="${page.id}" href="#mode=friendly&page=${page.id}">${escape(t(page.name))}</a>`
 ).join('');
 mobileMenu.replaceChildren(...Array.from($('#workspace-nav').children, link => link.cloneNode(true)));
 document.addEventListener('click', event => {
