@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 import {drawPalo} from './pet-sprites.js?v=1';
 
 const layers = document.querySelectorAll('#palo-sleep canvas');
@@ -24,7 +25,7 @@ const comments = [
 let commentIndex = 0;
 
 function speak() {
-  message.textContent = comments[commentIndex];
+  message.textContent = t(comments[commentIndex]);
   commentIndex = (commentIndex + 1) % comments.length;
   bubble.hidden = false;
   palo.setAttribute('aria-expanded', 'true');

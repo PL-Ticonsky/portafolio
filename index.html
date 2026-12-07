@@ -69,7 +69,7 @@
   ]
 }
 </script>
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="theme.js?v=404-1"></script><link rel="stylesheet" href="styles.css?v=fichas-espacio-1"><script type="module" src="app.js?v=pong-pixel-1"></script><script type="module" src="pet.js?v=sprites-1"></script><script type="module" src="palo.js?v=sprites-1"></script><script type="module" src="profile-drawer.js?v=movil-1"></script><script type="module" src="mouse-guide.js?v=4"></script><script type="module" src="background-music.js?v=2"></script><script defer src="vercel-observability.js"></script></head>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="theme.js?v=language-1"></script><link rel="stylesheet" href="styles.css?v=language-1"><script type="module" src="app.js?v=language-1"></script><script type="module" src="pet.js?v=language-1"></script><script type="module" src="palo.js?v=language-1"></script><script type="module" src="profile-drawer.js?v=language-1"></script><script type="module" src="mouse-guide.js?v=language-1"></script><script type="module" src="background-music.js?v=language-1"></script><script defer src="vercel-observability.js"></script></head>
 <body>
 <a class="skip" href="#workspace">Saltar a proyectos</a>
 <aside id="mouse-guide" class="pixel-cloud" aria-label="Guía del portafolio" hidden>
@@ -130,11 +130,16 @@
   <a data-profile-link="conversemos" href="#mode=friendly&amp;page=conversemos">conversemos</a>
 </nav>
 <div class="workspace-controls">
+<select id="language-switch" aria-label="Idioma" title="Idioma" hidden>
+  <option value="es" lang="es">Español</option>
+  <option value="en" lang="en">English</option>
+  <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+</select>
 <button type="button" class="mode-switch" id="mode-switch" role="switch" aria-label="Modo CLI" aria-checked="false" title="Cambiar a CLI">
   <span id="mode-switch-label" aria-hidden="true">Friendly</span>
   <span class="mode-switch-track" aria-hidden="true"></span>
 </button>
-<button id="theme-switch" type="button" aria-label="Tema claro" aria-pressed="false" title="Cambiar a tema claro">
+<button id="theme-switch" type="button" aria-label="Tema claro" aria-pressed="false" title="Cambiar a tema claro" data-light-title="Cambiar a tema claro" data-dark-title="Cambiar a tema oscuro">
   <span aria-hidden="true">☾</span>
 </button>
 <button id="music-switch" type="button" aria-label="Música de fondo" aria-pressed="false" title="Reproducir música de fondo">
