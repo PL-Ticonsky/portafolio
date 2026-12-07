@@ -1,0 +1,126 @@
+name: IndexNow after production
+on:
+  status:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.context == 'Vercel' && github.event.state == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify main, Vercel and canonical production contents
+        id: production
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const crypto = require('node:crypto');
+            const fs = require('node:fs');
+            const repo = context.repo;
+            const origin = 'https://www.ticonsky.dev';
+            const key = '9abe1251cfd5443da852d678b405c5a2';
+            const {data: branch} = await github.rest.repos.getBranch({...repo, branch: 'main'});
+            const sha = branch.commit.sha;
+            if (context.eventName === 'workflow_dispatch' && context.ref !== 'refs/heads/main') {
+              throw new Error('Manual runs must use main');
+            }
+            if (context.eventName === 'status' && context.payload.sha !== sha) {
+              core.info('Ignoring a preview branch or superseded main commit');
+              return;
+            }
+            const {data: status} = await github.rest.repos.getCombinedStatusForRef({...repo, ref: sha});
+            const vercel = status.statuses.find(s => s.context === 'Vercel');
+            if (!vercel || vercel.state !== 'success' ||
+                !vercel.target_url?.startsWith('https://vercel.com/sembr-alas/portafolio/')) {
+              throw new Error('Current main has no successful deployment from the expected Vercel project');
+            }
+            const {data: commit} = await github.rest.git.getCommit({...repo, commit_sha: sha});
+            const {data: tree} = await github.rest.git.getTree({...repo, tree_sha: commit.tree.sha, recursive: '1'});
+            if (tree.truncated) throw new Error('Incomplete tree; refusing submission');
+            // This static portfolio has one indexable URL. Its runtime data and assets
+            // affect that URL. Docs, tests, workflows and the key do not change it.
+            const files = tree.tree.filter(f => f.type === 'blob' &&
+              (f.path === 'index.html' || f.path === 'robots.txt' || f.path === 'sitemap.xml' ||
+               /^[^/]+\.(js|css)$/.test(f.path) || f.path.startsWith('assets/')));
+            if (!files.some(f => f.path === 'index.html')) throw new Error('Missing index.html');
+            files.sort((a,b) => a.path.localeCompare(b.path));
+            const fingerprint = crypto.createHash('sha256')
+              .update(JSON.stringify(files.map(f => [f.path, f.sha]))).digest('hex');
+            async function readProduction(path) {
+              const response = await fetch(origin + '/' + path.split('/').map(encodeURIComponent).join('/'),
+                {redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(30000)});
+              if (response.status !== 200) throw new Error(path + ': HTTP ' + response.status);
+              return Buffer.from(await response.arrayBuffer());
+            }
+            const keyBytes = await readProduction(key + '.txt');
+            if (![key, key + '\n'].includes(keyBytes.toString('utf8'))) throw new Error('Incorrect production key');
+            core.info('Production key: HTTP 200, exact key (optional final LF)');
+            // Compare actual bytes with Git blob hashes, so a success for a preview
+            // or a lagging domain cannot send URLs before production has this content.
+            let cursor = 0;
+            await Promise.all(Array.from({length: 6}, async () => {
+              while (cursor < files.length) {
+                const file = files[cursor++];
+                const bytes = await readProduction(file.path);
+                const actual = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+                if (actual !== file.sha) throw new Error('Production differs from main: ' + file.path);
+              }
+            }));
+            const {data: latest} = await github.rest.repos.getBranch({...repo, branch: 'main'});
+            if (latest.commit.sha !== sha) throw new Error('Main changed during verification; wait for its deployment');
+            core.info('Verified canonical production against ' + sha + ' (' + files.length + ' files)');
+            core.setOutput('fingerprint', fingerprint);
+            core.setOutput('sha', sha);
+            fs.mkdirSync('.indexnow-receipt', {recursive: true});
+      - name: Restore successful submission receipt
+        if: steps.production.outputs.fingerprint != ''
+        id: receipt
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-receipt
+          key: indexnow-production-v1-${{ steps.production.outputs.fingerprint }}
+      - name: Submit once and record HTTP result
+        if: steps.production.outputs.fingerprint != '' && steps.receipt.outputs.cache-hit != 'true'
+        uses: actions/github-script@v7
+        env:
+          PRODUCTION_SHA: ${{ steps.production.outputs.sha }}
+          CONTENT_FINGERPRINT: ${{ steps.production.outputs.fingerprint }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const key = '9abe1251cfd5443da852d678b405c5a2';
+            const {data: branch} = await github.rest.repos.getBranch({...context.repo, branch: 'main'});
+            if (branch.commit.sha !== process.env.PRODUCTION_SHA) throw new Error('Main moved; refusing stale submission');
+            // No POST retries: ambiguous timeouts must be inspected before a manual retry.
+            const response = await fetch('https://api.indexnow.org/indexnow', {
+              method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000),
+              headers: {'Content-Type': 'application/json; charset=utf-8'},
+              body: JSON.stringify({
+                host: 'www.ticonsky.dev', key,
+                keyLocation: 'https://www.ticonsky.dev/' + key + '.txt',
+                urlList: ['https://www.ticonsky.dev/']
+              })
+            });
+            const body = (await response.text()).slice(0, 2000);
+            core.info('IndexNow HTTP ' + response.status + ': ' + body);
+            await core.summary.addHeading('IndexNow production')
+              .addRaw('Commit: ' + process.env.PRODUCTION_SHA + '\n\nHTTP: ' + response.status +
+                '\n\n200/202 means receipt or pending key validation; it does not confirm indexing.').write();
+            if (![200, 202].includes(response.status)) throw new Error('IndexNow rejected submission: HTTP ' + response.status);
+            fs.writeFileSync('.indexnow-receipt/result.json', JSON.stringify({
+              sha: process.env.PRODUCTION_SHA, fingerprint: process.env.CONTENT_FINGERPRINT,
+              status: response.status, submittedAt: new Date().toISOString()
+            }, null, 2));
+      - name: Save successful receipt
+        if: success() && steps.production.outputs.fingerprint != '' && steps.receipt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-receipt
+          key: indexnow-production-v1-${{ steps.production.outputs.fingerprint }}
+      - name: Already submitted
+        if: steps.receipt.outputs.cache-hit == 'true'
+        run: echo 'Unchanged indexable content; successful receipt already exists. No POST sent.'
