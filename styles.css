@@ -178,7 +178,7 @@
   display: grid;
   align-items: center;
   gap: clamp(16px, 3vw, 36px);
-  margin-bottom: 22px;
+  margin-bottom: clamp(28px, 4vw, 42px);
 }
 .case-cover {
   display: block;
@@ -253,29 +253,29 @@
 .case-navigation button:hover { background: var(--surface); color: var(--peach); }
 
 .case-section {
-  margin-top: 28px;
-  padding-bottom: 24px;
+  margin-top: clamp(32px, 4vw, 50px);
+  padding-bottom: clamp(26px, 3.5vw, 42px);
   border-bottom: 1px solid var(--line);
   scroll-margin-top: 76px;
 }
-.case-section h3 { margin: 0 0 14px; font-size: 1.32rem; }
-.case-section h4 { margin: 0 0 6px; font-size: .94rem; }
-.case-section > h4 { margin-top: 18px; }
-.case-section p { color: var(--muted); line-height: 1.65; }
-.case-overview, .case-gallery, .case-flow {
+.case-section h3 { margin: 0 0 20px; font-size: 1.4rem; }
+.case-section h4 { margin: 0 0 8px; font-size: 1.05rem; }
+.case-section > h4 { margin-top: clamp(27px, 4vw, 40px); }
+.case-section p {
+  max-width: 68ch;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.case-overview > div + div { margin-top: 24px; }
+.case-overview h4 { color: var(--peach); }
+.case-overview p, .case-scope p { margin: 0; }
+.case-scope { margin-top: clamp(27px, 4vw, 40px); }
+.case-gallery {
   display: grid;
   grid-template-columns: 1fr;
   gap: 14px;
 }
-.case-overview > div, .case-flow li, .case-scope {
-  padding: 14px;
-  background: var(--mantle);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-.case-overview h4 { color: var(--peach); }
-.case-overview p, .case-scope p { margin: 0; }
-.case-scope { margin-top: 16px; }
+.repository-case .case-gallery { gap: clamp(16px, 2.5vw, 24px); }
 .case-gallery figure { margin: 0; min-width: 0; }
 .case-gallery figure:only-child { grid-column: 1 / -1; }
 .case-gallery img {
@@ -299,22 +299,24 @@
 }
 .repository-case .case-gallery figcaption { line-height: 1.5; }
 .case-flow {
+  display: grid;
+  gap: 12px;
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding-inline-start: 1.6rem;
 }
-.case-flow li { font-size: .875rem; line-height: 1.55; }
+.case-flow li { padding-inline-start: 5px; line-height: 1.65; }
+.case-flow li::marker { color: var(--peach); font: 600 .9rem 'JetBrains Mono', monospace; }
 .case-docs { margin: 0; padding-left: 18px; line-height: 1.9; }
+.case-docs li + li { margin-top: 5px; }
 .case-docs a { text-underline-offset: 3px; }
 .case-highlights {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-  gap: 12px;
-  margin: 16px 0 0;
+  gap: 22px;
+  margin: 0;
 }
-.case-highlights > div { padding: 8px 12px; border-left: 2px solid var(--surface1); }
-.case-highlights dt { font-weight: 600; margin-bottom: 6px; }
-.case-highlights dd { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.case-flow + .case-highlights { margin-top: clamp(27px, 4vw, 40px); }
+.case-highlights dt { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.case-highlights dd { max-width: 68ch; margin: 0; color: var(--muted); line-height: 1.75; }
 
 @media (min-width: 541px) {
   .case-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -322,19 +324,8 @@
 @container project-case (min-width: 570px) {
   .case-hero { grid-template-columns: 1fr 1.12fr; }
   .case-introduction:only-child { grid-column: 1 / -1; }
-  .case-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .case-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.case-flow li { position: relative; }
-.case-flow li + li::before {
-  position: absolute;
-  content: '→' / '';
-  color: var(--peach);
-  inset-inline-start: -14px;
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-}
 .case-report {
   padding: 12px;
   margin-bottom: 16px;
@@ -344,14 +335,6 @@
 .case-report summary { cursor: pointer; color: var(--blue); }
 .case-report p { margin: 10px 0; }
 .case-report object { display: block; width: 100%; height: clamp(260px, 60dvh, 620px); margin-bottom: 10px; }
-@container project-case (max-width: 569px) {
-  .case-flow li + li::before {
-    content: '↓' / '';
-    inset-inline-start: 12px;
-    inset-block-start: -15px;
-    transform: none;
-  }
-}
 
 .project-cover {
   display: block;
