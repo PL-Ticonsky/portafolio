@@ -1,0 +1,31 @@
+name: Production availability
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-availability
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check canonical HTTPS page
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No redirects: a moved canonical URL should be investigated.
+          status=$(curl --silent --show-error --retry 2 --retry-delay 10 \
+            --connect-timeout 10 --max-time 30 --proto '=https' \
+            --output /tmp/portfolio.html --write-out '%{http_code}' \
+            https://www.ticonsky.dev/)
+          test "$status" = 200
+          python3 - <<'PY'
+          from pathlib import Path
+          body = Path('/tmp/portfolio.html').read_text()
+          assert '<title>Ticonsky |' in body, 'Unexpected production page'
+          assert 'https://www.ticonsky.dev/' in body, 'Canonical URL missing'
+          PY
