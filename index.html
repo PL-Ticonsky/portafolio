@@ -69,7 +69,7 @@
   ]
 }
 </script>
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="src/ui/theme.js?v=language-1"></script><link rel="stylesheet" href="src/styles.css?v=language-1"><script type="module" src="src/app.js?v=language-1"></script><script type="module" src="src/pets/pet.js?v=language-1"></script><script type="module" src="src/pets/palo.js?v=language-1"></script><script type="module" src="src/profile/profile-drawer.js?v=language-1"></script><script type="module" src="src/ui/mouse-guide.js?v=language-1"></script><script type="module" src="src/ui/background-music.js?v=language-1"></script><script defer src="src/vercel-observability.js"></script></head>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="src/ui/theme.js?v=language-1"></script><link rel="stylesheet" href="src/styles.css?v=pixel-menu-1"><script type="module" src="src/app.js?v=pixel-menu-1"></script><script type="module" src="src/pets/pet.js?v=language-1"></script><script type="module" src="src/pets/palo.js?v=language-1"></script><script type="module" src="src/profile/profile-drawer.js?v=language-1"></script><script type="module" src="src/ui/mouse-guide.js?v=language-1"></script><script type="module" src="src/ui/background-music.js?v=language-1"></script><script defer src="src/vercel-observability.js"></script></head>
 <body>
 <a class="skip" href="#workspace">Saltar a proyectos</a>
 <aside id="mouse-guide" class="pixel-cloud" aria-label="Guía del portafolio" hidden>
@@ -130,11 +130,14 @@
   <a data-profile-link="conversemos" href="#mode=friendly&amp;page=conversemos">conversemos</a>
 </nav>
 <div class="workspace-controls">
-<select id="language-switch" aria-label="Idioma" title="Idioma" hidden>
-  <option value="es" lang="es">Español</option>
-  <option value="en" lang="en">English</option>
-  <option value="zh-Hans" lang="zh-Hans">简体中文</option>
-</select>
+<details id="language-menu" hidden>
+  <summary id="language-switch" title="Idioma"><span lang="es">Español</span></summary>
+  <ul class="language-options">
+    <li><a href="?lang=es" lang="es">Español</a></li>
+    <li><a href="?lang=en" lang="en">English</a></li>
+    <li><a href="?lang=zh-Hans" lang="zh-Hans">简体中文</a></li>
+  </ul>
+</details>
 <button type="button" class="mode-switch" id="mode-switch" role="switch" aria-label="Modo CLI" aria-checked="false" title="Cambiar a CLI">
   <span id="mode-switch-label" aria-hidden="true">Friendly</span>
   <span class="mode-switch-track" aria-hidden="true"></span>

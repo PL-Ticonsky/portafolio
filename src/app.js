@@ -56,7 +56,7 @@ function renderCatalog() {
      ${tags(details?.technology ? {tags:details.technology} : project)}
      <div class="card-bottom">
       ${details?.demo ? `<span>${t('Demo disponible')}</span>` : ''}
-      <span class="card-arrow" aria-hidden="true">&gt;&gt;</span>
+      <span class="card-arrow" aria-hidden="true">&gt;&gt;&gt;</span>
      </div>
     </div>
    </button>`;

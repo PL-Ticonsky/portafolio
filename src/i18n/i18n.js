@@ -31,7 +31,7 @@ function translatePage() {
 
  // Only the initial HTML is walked. Interactive content uses t() at render time.
  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-  acceptNode: node => node.parentElement.closest('select, script, style, noscript, [aria-hidden="true"]')
+  acceptNode: node => node.parentElement.closest('#language-menu, script, style, noscript, [aria-hidden="true"]')
    ? NodeFilter.FILTER_REJECT
    : NodeFilter.FILTER_ACCEPT
  });
@@ -56,21 +56,70 @@ function translatePage() {
 
 translatePage();
 
-const selector = document.querySelector('#language-switch');
-if (selector) {
- selector.value = language;
- selector.hidden = false;
- selector.addEventListener('change', () => {
-  if (!languages.includes(selector.value)) return;
+const menu = document.querySelector('#language-menu');
+if (menu) {
+ const trigger = menu.querySelector('summary');
+ const label = trigger.firstElementChild;
+ const choices = [...menu.querySelectorAll('a[lang]')];
+ const selected = choices.find(choice => choice.lang === language);
+ label.lang = language;
+ label.textContent = selected.textContent;
+ trigger.setAttribute('aria-label', `${t('Idioma')} · ${label.textContent}`);
+ selected.setAttribute('aria-current', 'true');
+ menu.hidden = false;
+
+ function updateLanguageLinks() {
   const url = new URL(location.href);
-  url.searchParams.set('lang', selector.value);
+  for (const choice of choices) {
+   url.searchParams.set('lang', choice.lang);
+   choice.href = url.href;
+  }
+ }
+
+ menu.addEventListener('toggle', () => {
+  if (menu.open) updateLanguageLinks();
+ });
+ window.addEventListener('hashchange', updateLanguageLinks);
+
+ menu.addEventListener('click', event => {
+  const choice = event.target.closest('a[lang]');
+  if (!choice || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  if (choice === selected) {
+   event.preventDefault();
+   menu.open = false;
+   trigger.focus();
+   return;
+  }
+  updateLanguageLinks();
   try {
-   localStorage.setItem(storageKey, selector.value);
+   localStorage.setItem(storageKey, choice.lang);
   } catch {
    // The next page reads the language from the URL.
   }
-  location.assign(url);
  });
+
+ menu.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.open) {
+   event.preventDefault();
+   menu.open = false;
+   trigger.focus();
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+   event.preventDefault();
+   menu.open = true;
+   const index = choices.indexOf(document.activeElement);
+   const direction = event.key === 'ArrowDown' ? 1 : -1;
+   const next = (index + direction + choices.length) % choices.length;
+   (index < 0 ? selected : choices[next]).focus();
+  }
+ });
+
+ menu.addEventListener('focusout', event => {
+  if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+ });
+ document.addEventListener('pointerdown', event => {
+  if (menu.open && !menu.contains(event.target)) menu.open = false;
+ });
+ updateLanguageLinks();
 }
 
 const home = document.querySelector('.not-found-message a');
