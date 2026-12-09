@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Verify main, Vercel and canonical production contents
         id: production
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const crypto = require('node:crypto');
@@ -80,7 +80,7 @@ jobs:
       - name: Check previous accepted submissions
         if: steps.production.outputs.fingerprint != ''
         id: receipt
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           CONTENT_FINGERPRINT: ${{ steps.production.outputs.fingerprint }}
         with:
@@ -125,7 +125,7 @@ jobs:
             if (!complete) throw new Error('Submission history exceeds scan limit; refusing an unverified duplicate');
       - name: Submit once and record HTTP result
         if: steps.production.outputs.fingerprint != '' && steps.receipt.outputs.duplicate != 'true'
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PRODUCTION_SHA: ${{ steps.production.outputs.sha }}
           CONTENT_FINGERPRINT: ${{ steps.production.outputs.fingerprint }}
