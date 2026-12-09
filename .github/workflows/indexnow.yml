@@ -46,7 +46,7 @@ jobs:
             // affect that URL. Docs, tests, workflows and the key do not change it.
             const files = tree.tree.filter(f => f.type === 'blob' &&
               (f.path === 'index.html' || f.path === 'robots.txt' || f.path === 'sitemap.xml' ||
-               /^[^/]+\.(js|css)$/.test(f.path) || f.path.startsWith('assets/')));
+               f.path.startsWith('src/') || /^[^/]+\.(js|css)$/.test(f.path) || f.path.startsWith('assets/')));
             if (!files.some(f => f.path === 'index.html')) throw new Error('Missing index.html');
             files.sort((a,b) => a.path.localeCompare(b.path));
             const fingerprint = crypto.createHash('sha256')
@@ -100,9 +100,10 @@ jobs:
                     ...repo, tree_sha: run.head_sha, recursive: '1'
                   });
                   if (tree.truncated) throw new Error('Incomplete previous tree');
+                  // Older deployments used root-level JavaScript and CSS.
                   const files = tree.tree.filter(f => f.type === 'blob' &&
                     (f.path === 'index.html' || f.path === 'robots.txt' || f.path === 'sitemap.xml' ||
-                     /^[^/]+\.(js|css)$/.test(f.path) || f.path.startsWith('assets/')));
+                     f.path.startsWith('src/') || /^[^/]+\.(js|css)$/.test(f.path) || f.path.startsWith('assets/')));
                   files.sort((a,b) => a.path.localeCompare(b.path));
                   fingerprints.set(run.head_sha, crypto.createHash('sha256')
                     .update(JSON.stringify(files.map(f => [f.path, f.sha]))).digest('hex'));

@@ -9,7 +9,7 @@ The personal portfolio of Josué Urrego López (Ticonsky), a software developer 
 With Python 3 installed, run the development server from the repository root:
 
 ```sh
-python3 dev-server.py
+python3 scripts/dev-server.py
 ```
 
 Open [localhost:5173](http://127.0.0.1:5173/). `npm run dev` starts the same server. Use the HTTP address so the browser can load JavaScript modules.
@@ -22,10 +22,10 @@ Open [localhost:5173](http://127.0.0.1:5173/). `npm run dev` starts the same ser
 
 ## Structure and maintenance
 
-- `github-projects.js` lists the public repositories. `project-cases.js` defines the detailed cases shared by Friendly and CLI.
-- `profile.js` holds the profile and certificates. `projects.js` resolves virtual terminal paths.
-- `i18n.js` resolves the language and exposes the translation helper. `translations.js` contains English and Simplified Chinese translations for the Spanish source text.
-- The fonts are bundled under `assets/fonts/`. See [licenses](licenses/) for the font and palette notices. The [verification guide](VALIDATION.md) covers interactive and responsive checks.
+- `src/projects/github-projects.js` lists the public repositories. `src/projects/project-cases.js` defines the detailed cases shared by Friendly and CLI.
+- `src/profile/profile.js` holds the profile and certificates. `src/projects/projects.js` resolves virtual terminal paths.
+- `src/i18n/i18n.js` resolves the language and exposes the translation helper. `src/i18n/translations.js` contains English and Simplified Chinese translations for the Spanish source text.
+- The fonts are bundled under `assets/fonts/`. See [licenses](licenses/) for the font and palette notices. The [verification guide](docs/VALIDATION.md) covers interactive and responsive checks.
 
 ## Validate changes
 

@@ -1,4 +1,4 @@
-import {t} from './i18n.js';
+import {t} from '../i18n/i18n.js';
 const shell = document.querySelector('.shell');
 const drawer = document.querySelector('#profile-drawer');
 const panel = document.querySelector('#profile-panel');

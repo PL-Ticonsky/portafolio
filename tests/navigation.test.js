@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {projects, listFolders, getFolder, resolveDirectory} from '../projects.js';
+import {projects, listFolders, getFolder, resolveDirectory} from '../src/projects/projects.js';
 
 test('el catálogo cuelga de portafolio y comparte el árbol con las secciones', () => {
  assert.deepEqual(listFolders('').map(folder => folder.id), ['portafolio', 'sobre-mi', 'certificaciones', 'conversemos']);

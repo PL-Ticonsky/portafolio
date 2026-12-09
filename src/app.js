@@ -1,11 +1,11 @@
-import {language, t} from './i18n.js';
-import './contact-art.js?v=tinta-1';
-import './about-art.js?v=tinta-1';
+import {language, t} from './i18n/i18n.js';
+import './art/contact-art.js?v=tinta-1';
+import './art/about-art.js?v=tinta-1';
 import {mountPong} from './pong.js?v=language-1';
-import {petFacts} from './pet-facts.js';
-import {projectCases} from './project-cases.js?v=caratulas-2';
-import {projects,resolveDirectory,listFolders,getFolder} from './projects.js?v=language-1';
-import {profilePages,credentials,contactLinks,aboutStories} from './profile.js?v=fotos-perfil-3';
+import {petFacts} from './pets/pet-facts.js';
+import {projectCases} from './projects/project-cases.js?v=caratulas-2';
+import {projects,resolveDirectory,listFolders,getFolder} from './projects/projects.js?v=language-1';
+import {profilePages,credentials,contactLinks,aboutStories} from './profile/profile.js?v=fotos-perfil-3';
 const $=s=>document.querySelector(s);
 const modeSwitch = $('#mode-switch');
 const compact = matchMedia('(max-width: 850px)');

@@ -1,6 +1,6 @@
 # Vercel measurement for the static portfolio
 
-The HTML loads `vercel-observability.js`, which initializes the official queues and defers the same-origin scripts `/_vercel/insights/script.js` and `/_vercel/speed-insights/script.js`. No packages or build step are added. Existing collectors are not inserted twice. Only HTTPS on `www.ticonsky.dev` loads them; localhost, file URLs, previews and GitHub Pages do not send measurements.
+The HTML loads [`src/vercel-observability.js`](../src/vercel-observability.js), which initializes the official queues and defers the same-origin scripts `/_vercel/insights/script.js` and `/_vercel/speed-insights/script.js`. No packages or build step are added. Existing collectors are not inserted twice. Only HTTPS on `www.ticonsky.dev` loads them; localhost, file URLs, previews and GitHub Pages do not send measurements.
 
 Both beforeSend hooks reduce measurement URLs to the canonical origin and `/`: query strings, hashes, unknown paths and Friendly/CLI state are excluded. Custom analytics events are rejected. No form fields, terminal commands, user identifiers or custom properties are added. The 404 document is unchanged and does not load measurement scripts. Vercel still processes ordinary network metadata and aggregate device, location and referral information; this is not zero data collection. Web Analytics uses a request-derived hash instead of third-party cookies and discards visitor session identification after 24 hours.
 

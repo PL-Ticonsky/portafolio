@@ -1,4 +1,4 @@
-import {t} from './i18n.js';
+import {t} from '../i18n/i18n.js';
 import {drawTicon} from './pet-sprites.js?v=1';
 import { petFacts } from './pet-facts.js';
 

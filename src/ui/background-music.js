@@ -1,4 +1,4 @@
-import {t} from './i18n.js';
+import {t} from '../i18n/i18n.js';
 const music = document.querySelector('#background-music');
 const toggle = document.querySelector('#music-switch');
 const note = toggle.querySelector('span');

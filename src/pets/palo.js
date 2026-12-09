@@ -1,4 +1,4 @@
-import {t} from './i18n.js';
+import {t} from '../i18n/i18n.js';
 import {drawPalo} from './pet-sprites.js?v=1';
 
 const layers = document.querySelectorAll('#palo-sleep canvas');

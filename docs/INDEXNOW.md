@@ -6,9 +6,9 @@ Public verification file: /9abe1251cfd5443da852d678b405c5a2.txt (UTF-8 key with 
 
 ## Production automation
 
-.github/workflows/indexnow.yml listens to the existing Vercel commit status (context Vercel, success), not push. The integration was observed publishing this status for e83dffc, b556af7 and 7d8b2a8.
+[`.github/workflows/indexnow.yml`](../.github/workflows/indexnow.yml) listens to the existing Vercel commit status (context Vercel, success), not push. The integration was observed publishing this status for e83dffc, b556af7 and 7d8b2a8.
 
-Only the current main commit with a successful status from the expected Vercel project is eligible. The workflow verifies HTTP 200 and the public key on the canonical domain, then compares all static runtime files and assets to main using Git blob hashes. A preview, an old commit, a domain still serving old bytes, a redirect or an HTTP error cannot pass these checks. It sends only the indexable homepage, never a preview URL.
+Only the current main commit with a successful status from the expected Vercel project is eligible. The workflow verifies HTTP 200 and the public key on the canonical domain, then compares the static runtime files in `src/` and `assets/`, along with the homepage, robots file and sitemap, to main using Git blob hashes. A preview, an old commit, a domain still serving old bytes, a redirect or an HTTP error cannot pass these checks. It sends only the indexable homepage, never a preview URL.
 
 A content fingerprint excludes docs, workflows, tests and the key. Before POST, the workflow reads successful runs and confirms an accepted submission step for the same content fingerprint. This requires only actions: read and does not depend on writable caches. Deduplication depends on retained Actions history; deleting or expiring that history can permit another submission. The scan is bounded to 1,000 successful runs and fails safely if that limit is reached. Runs are serialized. No IndexNow POST retries are made, including on ambiguous timeouts. Inspect logs before retrying.
 

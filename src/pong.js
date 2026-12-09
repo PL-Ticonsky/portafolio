@@ -1,4 +1,4 @@
-import {t} from './i18n.js';
+import {t} from './i18n/i18n.js';
 const width = 640;
 const height = 360;
 const paddleWidth = 12;

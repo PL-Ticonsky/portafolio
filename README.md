@@ -9,7 +9,7 @@ Portafolio de Josué Urrego López (Ticonsky) con un panel personal, un catálog
 Requiere Python 3. Desde esta carpeta:
 
 ```sh
-python3 dev-server.py
+python3 scripts/dev-server.py
 ```
 
 Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run dev`. Detener con Ctrl+C. Usar HTTP local (los módulos JavaScript no se cargan abriendo index.html directamente).
@@ -28,7 +28,7 @@ Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run
 
 ## Contenido pendiente de personalizar
 
-El catálogo comparte los proyectos de `github-projects.js` y usa `projects.js` para resolver las rutas de la terminal. Los datos de contacto y la información personal y académica se pueden completar en el perfil.
+El catálogo comparte los proyectos de `src/projects/github-projects.js` y usa `src/projects/projects.js` para resolver las rutas de la terminal. Los datos de contacto y la información personal y académica se pueden completar en el perfil.
 
 `run` abre la ficha del repositorio en una pestaña interna.
 
@@ -59,23 +59,27 @@ npm run check
 npm test
 ```
 
-Las pruebas de rutas cubren catálogo, rutas relativas/absolutas y rechazo de rutas inexistentes. Ver `VALIDATION.md` para las comprobaciones interactivas y responsive. No se necesita compilar: los archivos actuales constituyen la app completa.
+Las pruebas de rutas cubren catálogo, rutas relativas/absolutas y rechazo de rutas inexistentes. Ver [la guía de validación](docs/VALIDATION.md) para las comprobaciones interactivas y responsive. No se necesita compilar: los archivos actuales constituyen la app completa.
 
 ## Estructura
 
-- `index.html`: panel personal, catálogo, terminal y diálogos accesibles.
-- `styles.css`: tokens, fuentes, composición y adaptación responsive.
-- `projects.js`: catálogo y resolución pura de rutas virtuales.
-- `app.js`: navegación, búsqueda, estados y comandos simulados.
-- `i18n.js` y `translations.js`: selección de idioma y traducciones del contenido.
-- `assets/fonts/`, `licenses/`: tipografías locales y textos de licencia.
-- `tests/`: pruebas de navegación virtual.
+- `index.html` y `404.html` contienen la portada y la página de error. Los archivos de rastreo y verificación también están en la raíz.
+- `src/app.js` conecta Friendly y CLI. `src/styles.css` contiene los estilos.
+- `src/projects/` contiene el catálogo, las fichas y las rutas virtuales de la terminal.
+- `src/profile/` contiene los datos del perfil y su panel lateral.
+- `src/art/` y `src/pets/` contienen las ilustraciones y las mascotas.
+- `src/ui/` contiene el tema, la guía inicial y el control de música.
+- `src/i18n/` contiene la selección de idioma y las traducciones.
+- `assets/` contiene los recursos públicos y `licenses/` los avisos de licencia.
+- `scripts/` contiene el servidor local y `tests/` las pruebas de navegación.
+- `docs/` reúne las [notas de validación](docs/VALIDATION.md), [seguridad y mantenimiento](docs/SECURITY-MAINTENANCE.md), [IndexNow](docs/INDEXNOW.md) y [analítica de Vercel](docs/VERCEL-ANALYTICS.md).
+- `.github/workflows/` contiene los flujos de disponibilidad e IndexNow.
 
 ## Sobre mí y Certificaciones
 
 En CLI, edita la ruta en la barra, pulsa Tab para completar la sugerencia y Enter para abrir la carpeta. El botón Friendly abre el catálogo de proyectos. En CLI, `tree` muestra el árbol, `ls` lista la carpeta actual y `cd` cambia de carpeta. Abre una ficha con `run ticonsky/sobre-mi`, `run ticonsky/certificaciones` o `run` desde su carpeta. La pestaña Terminal conserva los comandos y su historial. Puedes cambiar de pestaña con las flechas o cerrarla con Supr.
 
-Edita `profile.js` para añadir contenido:
+Edita `src/profile/profile.js` para añadir contenido:
 
 - `intro`: personaliza los párrafos de Sobre mí.
 - `credentials`: usa `type: 'course'` para cursos y `type: 'official'` para certificados oficiales. Indica `title`, `issuer` y, si los tienes, `date`, `hours` y `description`. Guarda la vista previa como imagen en `assets/certifications/` y apunta a ella con `preview`. Los registros se muestran en el orden en que los añadas.
@@ -84,14 +88,14 @@ Los enlaces se muestran al añadir sus direcciones. Las listas vacías indican q
 
 ## Repositorios públicos de GitHub
 
-`github-projects.js` contiene el catálogo local de proyectos públicos de [PL-Ticonsky](https://github.com/PL-Ticonsky). El repositorio que funciona como perfil de GitHub se excluye de la lista de proyectos. Cada ficha enlaza al repositorio y muestra su descripción y lenguaje principal cuando están disponibles.
+`src/projects/github-projects.js` contiene el catálogo local de proyectos públicos de [PL-Ticonsky](https://github.com/PL-Ticonsky). El repositorio que funciona como perfil de GitHub se excluye de la lista de proyectos. Cada ficha enlaza al repositorio y muestra su descripción y lenguaje principal cuando están disponibles.
 
 En la carpeta `ticonsky/portafolio`, usa `ls` para ver los proyectos y `run pulso` para abrir su ficha dentro de la terminal. Los enlaces de GitHub abren el repositorio cuando se pulsan. Para incorporar un nuevo repositorio, actualiza la lista local con sus metadatos públicos.
 
 ## Fichas ampliadas
 
-`project-cases.js` reúne los objetivos, resultados, capturas, diagramas, manuales y enlaces de demo de cada caso. La ficha de Friendly y la pestaña de CLI leen los mismos datos. Los proyectos sin ficha ampliada muestran su descripción y ofrecen el enlace a su README. Para añadir un caso, usa el identificador de `github-projects.js`. Añade un enlace de demo solo si ya está publicado y funciona.
+`src/projects/project-cases.js` reúne los objetivos, resultados, capturas, diagramas, manuales y enlaces de demo de cada caso. La ficha de Friendly y la pestaña de CLI leen los mismos datos. Los proyectos sin ficha ampliada muestran su descripción y ofrecen el enlace a su README. Para añadir un caso, usa el identificador de `src/projects/github-projects.js`. Añade un enlace de demo solo si ya está publicado y funciona.
 
 Las capturas de MemLab y del Laboratorio de Grafos vienen de sus README. En `assets/project-cases/` se conservan las licencias de origen junto a las capturas (MIT y GPL v3, respectivamente). Los manuales y las demos están enlazados a su fuente.
 
-Las capturas de CareerOS se tomaron en una copia local con vacantes y candidaturas ficticias. Las de Cóndor SGA provienen de una instancia local con una base de prueba y una cuenta creada para la galería. En Friendly, el campo `cover` de `project-cases.js` define la carátula gráfica de la tarjeta. Las capturas de cada proyecto están en `gallery` dentro de su ficha. Las imágenes se pueden ampliar en Friendly y dentro de la terminal.
+Las capturas de CareerOS se tomaron en una copia local con vacantes y candidaturas ficticias. Las de Cóndor SGA provienen de una instancia local con una base de prueba y una cuenta creada para la galería. En Friendly, el campo `cover` de `src/projects/project-cases.js` define la carátula gráfica de la tarjeta. Las capturas de cada proyecto están en `gallery` dentro de su ficha. Las imágenes se pueden ampliar en Friendly y dentro de la terminal.

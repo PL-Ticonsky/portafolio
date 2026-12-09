@@ -9,7 +9,7 @@
 安装 Python 3 后，从仓库根目录启动开发服务器：
 
 ```sh
-python3 dev-server.py
+python3 scripts/dev-server.py
 ```
 
 打开 [localhost:5173](http://127.0.0.1:5173/)。也可使用 `npm run dev` 启动同一个服务器。通过 HTTP 地址打开，以便浏览器加载 JavaScript 模块。
@@ -22,10 +22,10 @@ python3 dev-server.py
 
 ## 结构与维护
 
-- `github-projects.js` 列出公开仓库，`project-cases.js` 定义 Friendly 和 CLI 共用的项目详情。
-- `profile.js` 保存个人资料与证书，`projects.js` 解析虚拟终端路径。
-- `i18n.js` 确定语言并提供翻译函数。`translations.js` 保存西班牙语原文对应的英语和简体中文翻译。
-- 字体随站点保存在 `assets/fonts/`。字体与配色的许可说明见[许可证目录](licenses/)。[验证指南](VALIDATION.md)介绍交互与响应式检查。
+- `src/projects/github-projects.js` 列出公开仓库，`src/projects/project-cases.js` 定义 Friendly 和 CLI 共用的项目详情。
+- `src/profile/profile.js` 保存个人资料与证书，`src/projects/projects.js` 解析虚拟终端路径。
+- `src/i18n/i18n.js` 确定语言并提供翻译函数。`src/i18n/translations.js` 保存西班牙语原文对应的英语和简体中文翻译。
+- 字体随站点保存在 `assets/fonts/`。字体与配色的许可说明见[许可证目录](licenses/)。[验证指南](docs/VALIDATION.md)介绍交互与响应式检查。
 
 ## 验证更改
 

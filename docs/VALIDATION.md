@@ -32,13 +32,13 @@ Se midieron los anchos efectivos del documento (el navegador aplica escala sobre
 
 La diferencia corresponde al espacio de la barra de desplazamiento; no se observó desbordamiento horizontal. En 325 px el diálogo tuvo 260 px de ancho útil y 260 px de contenido, sin desbordamiento interno horizontal. El contenido largo de los diálogos se desplaza verticalmente.
 
-Se revisaron visualmente Friendly de escritorio y vista previa móvil. Captura de escritorio: `screenshots/friendly-desktop.jpg`.
+Se revisaron visualmente Friendly de escritorio y vista previa móvil. Captura de escritorio: [Friendly de escritorio](screenshots/friendly-desktop.jpg).
 
 ## Comprobaciones locales
 
-`npm run check` y `npm test` completaron correctamente. Las pruebas en `tests/navigation.test.js` comprueban el catálogo compartido y la resolución/rechazo de rutas virtuales.
+`npm run check` y `npm test` completaron correctamente. Las pruebas en [`tests/navigation.test.js`](../tests/navigation.test.js) comprueban el catálogo compartido y la resolución/rechazo de rutas virtuales.
 
-Los siete recursos descargados (tres fuentes y cuatro licencias) están presentes y sus huellas se registran en `assets/SHA256SUMS`.
+Los siete recursos descargados (tres fuentes y cuatro licencias) están presentes y sus huellas se registran en [`assets/SHA256SUMS`](../assets/SHA256SUMS).
 
 ## Límites
 
