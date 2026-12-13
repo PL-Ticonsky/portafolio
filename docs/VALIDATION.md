@@ -2,7 +2,7 @@
 
 ## Reestructuración del 13 de diciembre de 2026
 
-Se ejecutaron diez pruebas con `node --test` y cuatro recorridos en Edge con `scripts/check-browser.cjs`. El script combina anchos de 390 y 1280 píxeles con movimiento normal y reducido. Comprueba mascotas, guía, proyectos guardados, búsqueda rápida, galería, lector, ampliación de Bogotá desde la portada y la terminal, cambio de iluminación, apertura de pestañas, reinicio de la terminal en la raíz incluso con el perfil fijado en Friendly, comandos, cambios de sección, apertura de la carta y conservación del borrador entre modos y controles de Pong.
+Se ejecutaron diez pruebas con `node --test` y cuatro recorridos en Edge con `scripts/check-browser.cjs`. El script combina anchos de 390 y 1280 píxeles con movimiento normal y reducido. Comprueba mascotas, guía, proyectos guardados, búsqueda rápida, galería, lector, marcos de los cuatro retratos y la vista ampliada, panorama desde la portada y el comando `bogota`, desplazamiento horizontal, cambio de iluminación, fondos de tinta, ayuda con un comando a medio escribir, apertura de pestañas, reinicio de la terminal en la raíz incluso con el perfil fijado en Friendly, comandos, cambios de sección, apertura de la carta y conservación del borrador entre modos y controles de Pong.
 
 Para repetir el recorrido en Windows, inicia `Iniciar.cmd`. Con Playwright disponible en el entorno de Node, ejecuta desde PowerShell
 
@@ -10,6 +10,8 @@ Para repetir el recorrido en Windows, inicia `Iniciar.cmd`. Con Playwright dispo
 $env:BROWSER_CHANNEL = 'msedge'
 node scripts/check-browser.cjs
 ```
+
+Además se probó el arrastre del panorama con ratón, un deslizamiento táctil simulado y la entrada y salida de pantalla completa. Tras ampliar la cola del servidor local se abrieron seis pestañas de Edge simultáneamente. Las seis cargaron la terminal, el fondo de tinta y el catálogo de doce proyectos sin solicitudes fallidas.
 
 La prueba no envía correos ni valida la entrega de mensajes. Los tamaños móviles se simulan en el navegador de escritorio.
 

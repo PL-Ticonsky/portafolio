@@ -1,3 +1,5 @@
+import {mountDistricts} from './districts.js';
+
 // A fixed pixel grid keeps the skyline crisp at every viewport size.
 const canvas = document.querySelector('#bogota');
 const ctx = canvas.getContext('2d');
@@ -106,74 +108,61 @@ function drawCity(ctx, day) {
   }));
 }
 
-// Extend the sky instead of stretching buildings on tall screens.
-const panorama = document.querySelector('#panorama');
-const terminal = document.querySelector('.terminal-screen');
-const theme = () => document.documentElement.dataset.theme === 'light';
-const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-const timeButton = document.querySelector('#sky-time');
-const fullscreen = document.querySelector('#sky-full');
-const scenes = [terminal, panorama];
-let origin;
-let closing = false;
-let fullscreenOwned = false;
-let dayView = theme();
-
-function paintScene(host) {
-  const w = host.clientWidth, h = host.clientHeight;
-  if (!w || !h || !ctx) return;
-  const day = host===panorama ? dayView : theme();
-  const city = host.querySelector('canvas.city');
-  const scale = Math.max(w/width, h/238);
-  const rows = Math.max(height, Math.ceil(h/scale));
-  city.width = width;
-  city.height = rows;
-  const extra = rows-height;
-  const pen = city.getContext('2d');
-  const gradient = pen.createLinearGradient(0,0,0,extra+1);
-  gradient.addColorStop(0,day?'#c0dbff':'#0c112a');
-  gradient.addColorStop(1,day?'#7499ec':'#282854');
-  pen.fillStyle = gradient;
-  pen.fillRect(0,0,width,extra);
-  let seed=47;
-  const rand = limit => Math.floor(((seed=seed*16807%2147483647)/2147483647)*limit);
-  for(let i=1; i<extra*(day ? .42 : 1.55); i++) {
-    const x=rand(width), y=rand(extra);
-    pen.fillStyle=day?'#ffffff61':(i%3?'#e9dbff66':'#ffe2c1cb');
-    pen.fillRect(x,y,1,1);
-    if(i%19===0) {
-      pen.fillRect(x-1,y,3,1);
-      pen.fillRect(x,y-1,1,3);
-    }
-  }
-  pen.translate(0,extra);
-  drawCity(pen,day);
-  const sceneWidth = width*scale;
-  const offset = Math.round((w-sceneWidth)*.68);
-  const inset = Math.min(0,(h-height*scale)*.45);
-  city.style.cssText = 'width:'+sceneWidth+'px;height:'+rows*scale+'px;left:'+offset+'px;bottom:'+inset+'px';
-  const life=host.querySelector('sky-life');
-  if (life.hasAttribute('day')!==day) {
-    life.toggleAttribute('day',day);
-    // Repaint even when reduced motion has suspended animation frames.
-    if (!motion.matches) host.prepend(life);
-  }
-  life.style.cssText = 'width:'+sceneWidth+'px;height:'+height*scale+'px;left:'+offset+'px;bottom:'+inset+'px';
+const panorama=document.querySelector('#panorama');
+const viewport=panorama.querySelector('.city-view');
+const left=document.querySelector('#sky-left');
+const right=document.querySelector('#sky-right');
+const theme=()=>document.documentElement.dataset.theme==='light';
+const motion=matchMedia('(prefers-reduced-motion: no-preference)');
+const timeButton=document.querySelector('#sky-time');
+const fullscreen=document.querySelector('#sky-full');
+const paintScene=mountDistricts(panorama);
+let origin,dayView,drag;
+let closing=false;
+let fullscreenOwned=false;
+let centre;
+function setBounds() {
+  if (!panorama.open) return;
+  const limit=viewport.scrollWidth-viewport.clientWidth;
+  left.hidden=right.hidden=limit<=1;
+  left.disabled=viewport.scrollLeft<=1;
+  right.disabled=viewport.scrollLeft>=limit-1;
 }
-
-const resize = new ResizeObserver(entries=>entries.forEach(entry=>paintScene(entry.target)));
-for(const host of scenes) {
-  const city=document.createElement('canvas');
-  city.className='city';
-  city.setAttribute('aria-hidden','true');
-  const life=document.createElement('sky-life');
-  life.setAttribute('aria-hidden','true');
-  host.prepend(city,life);
-  resize.observe(host);
+function recenter() {
+  if (!panorama.open) return;
+  viewport.scrollLeft=centre*viewport.scrollWidth-viewport.clientWidth/2;
+  setBounds();
 }
+new ResizeObserver(recenter).observe(viewport);
+viewport.addEventListener('scroll',()=>{
+  if (!panorama.open || !viewport.scrollWidth) return;
+  centre=(viewport.scrollLeft+viewport.clientWidth/2)/viewport.scrollWidth;
+  setBounds();
+});
+function pan(direction) {
+  viewport.scrollBy({left:direction*viewport.clientWidth*.55,behavior:motion.matches?'smooth':'instant'});
+}
+left.onclick=()=>pan(-1);
+right.onclick=()=>pan(1);
+panorama.addEventListener('keydown',e=>{
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+    e.preventDefault();
+    pan(e.key==='ArrowLeft'?-1:1);
+  }
+});
+// Touch uses the browser's native inertial scrolling.
+viewport.onpointerdown=e=>{
+  if(e.pointerType==='touch' || e.button!==0) return;
+  drag={id:e.pointerId,x:e.clientX,offset:viewport.scrollLeft};
+  viewport.setPointerCapture(e.pointerId);
+};
+viewport.onpointermove=e=>{
+  if(drag?.id===e.pointerId) viewport.scrollLeft=drag.offset+drag.x-e.clientX;
+};
+viewport.onlostpointercapture=()=>{ drag=null; };
 function refresh() {
   if (ctx) drawCity(ctx,theme());
-  paintScene(terminal);
 }
 refresh();
 new MutationObserver(refresh).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
@@ -183,19 +172,7 @@ function transition(reverse) {
   const rect=origin.getBoundingClientRect();
   const start='inset('+[rect.top,innerWidth-rect.right,innerHeight-rect.bottom,rect.left].map(n=>Math.max(0,n)+'px').join(' ')+')';
   const timing = {duration:reverse?350:620,easing:'cubic-bezier(.2,.76,.22,1)',direction:reverse?'reverse':'normal'};
-  // Fit the visible city (without its extra sky) to the source banner.
-  const source = origin===terminal ? terminal.querySelector('sky-life') : origin;
-  if (source===canvas || source.closest('.terminal-screen:not(.classic)')) {
-    const from = source.getBoundingClientRect();
-    const layer = panorama.querySelector('sky-life');
-    const to = layer.getBoundingClientRect();
-    const dx = from.left-to.left, dy = from.bottom-to.bottom;
-    for(const item of panorama.querySelectorAll('.city,sky-life')) {
-      item.style.transformOrigin = 'bottom left';
-      const transform = 'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+','+from.height/to.height+')';
-      item.animate([{transform},{transform:'none'}],timing);
-    }
-  }
+  viewport.animate([{transform:'scale(1.24)',opacity:.45},{transform:'none',opacity:1}],timing);
   return panorama.animate([{clipPath:start},{clipPath:'inset(0px 0px 0px 0px)'}],timing);
 }
 export function expandBogota(source) {
@@ -204,7 +181,9 @@ export function expandBogota(source) {
   dayView=theme();
   timeButton.textContent=dayView?'☾':'☀';
   panorama.showModal();
-  paintScene(panorama);
+  centre=viewport.clientWidth<viewport.clientHeight*.7 ? .491 : .505;
+  recenter();
+  paintScene(dayView);
   transition(false);
 }
 async function dismiss() {
@@ -223,7 +202,7 @@ window.addEventListener('hashchange',dismiss);
 timeButton.onclick=()=>{
   dayView=!dayView;
   timeButton.textContent=dayView?'☾':'☀';
-  paintScene(panorama);
+  paintScene(dayView);
   if(motion.matches) panorama.querySelector('.city').animate([{opacity:.35},{opacity:1}],{duration:460});
 };
 fullscreen.hidden=!document.fullscreenEnabled;
@@ -236,6 +215,4 @@ fullscreen.onclick=async()=>{
     else { await document.documentElement.requestFullscreen(); fullscreenOwned=true; }
   } catch { fullscreen.hidden=true; }
 };
-for(const button of document.querySelectorAll('.landscape-toggle')) {
-  button.onclick=()=>expandBogota(button.closest('.skyline') ? canvas : terminal);
-}
+document.querySelector('.skyline .landscape-toggle').onclick=()=>expandBogota(canvas);

@@ -167,21 +167,32 @@ body:has(dialog[open]) { overflow:hidden }
 }
 .portrait about-sparks canvas { width:100%; height:auto; image-rendering:pixelated }
 .portrait .case-gallery { display:block }
-.portrait figure { border:6px solid var(--mantle); background:var(--mantle); box-shadow:0 8px 32px #0002; border-radius:5px }
+/* Each corner keeps its pixel grid, only the rails stretch with the photo. */
+:is(.portrait,.pet-album) .case-gallery a, #media-image.framed {
+  --tile:2px;
+  border:calc(6 * var(--tile)) solid transparent;
+  border-image:url('../assets/photo-frame.svg') 14 / calc(14 * var(--tile)) / calc(2 * var(--tile)) stretch;
+  border-radius:0; background-clip:padding-box;
+  filter:drop-shadow(0 5px 0 #0e0d232b);
+}
+:is(.portrait,.pet-album) .case-gallery img { border-radius:0 }
+.portrait:not(.swapped) figure:last-child a,.portrait.swapped figure:first-child a { --tile:1px }
+:is(.portrait,.pet-album) .case-gallery a:hover { filter:drop-shadow(0 5px 0 #0e0d2333) brightness(1.08) }
+#media-image.framed { width:auto; max-width:calc(100% - 24px); margin:8px auto 14px; height:auto }
+.portrait figure { margin:0 }
 .portrait .case-gallery figure:first-child img { width:100%; aspect-ratio:1.04; object-fit:cover; object-position:center 32%; border:0 }
-.portrait figure:last-child { position:absolute; bottom:-9%; right:3%; width:34%; transform:rotate(6deg) }
+.portrait figure:last-child { position:absolute; bottom:-9%; right:3%; width:34%; transform:none }
 .portrait .case-gallery figure:last-child img { width:100%; aspect-ratio:1; object-fit:cover; border:0 }
 .portrait.swapped .case-gallery { display:flex; flex-direction:column-reverse }
-.portrait.swapped figure:first-child { position:absolute; bottom:-9%; right:3%; width:34%; transform:rotate(6deg); z-index:1 }
+.portrait.swapped figure:first-child { position:absolute; bottom:-9%; right:3%; width:34%; transform:none; z-index:1 }
 .portrait.swapped figure:last-child { position:static; width:100%; transform:none }
 .portrait figcaption,.pet-album figcaption,.study-preview figcaption { display:none }
-.swap-photo { position:absolute; bottom:14px; left:16px; width:46px; height:46px; color:white; background:#161721de; font-size:1.5rem; border-radius:50% }
+.swap-photo { position:absolute; bottom:24px; left:24px; width:46px; height:46px; color:white; background:#161721de; font-size:1.5rem; border-radius:50% }
 .roommates { border-top:var(--edge); margin-top:28px; padding-top:32px }
 .roommates h3 { font:600 clamp(1.65rem,3.2cqw,2.4rem) var(--display); letter-spacing:-.04em }
 .roommates h3 span { color:var(--peach) }
 .pet-album { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,4cqw,46px); margin-bottom:30px }
-.pet-album .case-gallery img { width:100%; height:auto; aspect-ratio:3/2; border:0; border-radius:5px; object-fit:contain }
-.pet-album .case-gallery a { padding:8px; background:var(--mantle); border:var(--edge); border-radius:11px }
+.pet-album .case-gallery img { width:100%; height:auto; aspect-ratio:3/2; border:0; object-fit:contain }
 .pet-bio { padding:18px 4px 0 }
 .pet-bio h4 { margin:0 0 8px; font:600 1.38rem var(--display); letter-spacing:-.035em }
 .pet-bio p { margin:0; font-size:.94rem }

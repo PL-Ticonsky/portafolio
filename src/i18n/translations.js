@@ -1,6 +1,8 @@
 export const translations = {
   "Ampliar Bogotá": ["Expand Bogotá","全屏欣赏波哥大"],
-  "Alternar Bogotá y el fondo clásico": ["Switch between Bogotá and the classic background","切换波哥大与经典背景"],
+  "Alternar entre tinta animada y clásica": ["Switch between animated and classic ink","切换动态与经典水墨背景"],
+  "Recorrer Bogotá hacia la izquierda": ["Explore Bogotá to the left","向左浏览波哥大"],
+  "Recorrer Bogotá hacia la derecha": ["Explore Bogotá to the right","向右浏览波哥大"],
   "Cambiar hora del día": ["Switch day and night","切换日夜"],
   "Pantalla completa": ["Full screen","全屏"],
   "Escribe help para ver los comandos": ["Type help to see commands","输入 help 查看命令"],

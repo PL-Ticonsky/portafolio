@@ -21,10 +21,11 @@ Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run
 - Abre la lupa o pulsa `Ctrl+K` o `Cmd+K` para saltar a una sección, buscar una tecnología, cambiar el tema o iniciar Pong. Usa las flechas y Enter para elegir.
 - La estrella guarda proyectos en este navegador. En Friendly puedes filtrarlos y en CLI puedes listarlos con `saved`. Si el navegador bloquea el almacenamiento, la selección dura hasta la siguiente recarga.
 - Usa las flechas izquierda y derecha para pasar de una ficha a otra dentro de los resultados actuales. Al ampliar una imagen, las flechas recorren su galería.
-- En **Sobre mí**, intercambia los retratos y amplía las fotos de Palo y Triton. En **Certificaciones**, selecciona un curso para ampliar o descargar su diploma.
+- En **Sobre mí**, intercambia los retratos y amplía las fotos de Palo y Triton. Las cuatro imágenes conservan sus marcos de pixel art al abrir la galería. En **Certificaciones**, selecciona un curso para ampliar o descargar su diploma.
 - En **Conversemos**, pulsa **Nuevo mensaje** debajo de los contactos. El borrador se comparte entre ambos modos en memoria. Se descarta al recargar. Abrir el correo requiere un cliente configurado y el envío lo hace el visitante.
 - La terminal inicia en la raíz virtual `~/ticonsky`. Al volver desde Friendly o recargar la página se cierran las pestañas y se limpia la salida. Usa `help` o `?` para descubrir los comandos. Prueba `cd portafolio`, `run pulso`, `find python`, `history`, `theme`, `pet palo`, `pet ticon` y `game`. Pulsa `Ctrl+L` para limpiar la salida.
-- Pulsa el paisaje de la portada o la terminal para ampliar Bogotá. También puedes escribir `bogota`. El sol o la luna cambian la iluminación del panorama sin modificar el tema del sitio. El control de pantalla completa oculta la interfaz del navegador si está disponible. Sal con Escape o ×. El comando `wallpaper` alterna entre Bogotá y el fondo clásico.
+- En la terminal, pulsa el fondo para escribir y usa `wallpaper` para alternar entre los kanji animados y la versión clásica. El botón **Ayuda** conserva el comando que estés escribiendo.
+- Pulsa el paisaje de la portada o escribe `bogota` para abrir una vista panorámica independiente. Recorre la ciudad arrastrando, deslizando el dedo o usando ← y →. El sol y la luna cambian la iluminación del panorama sin modificar el tema del sitio. El control de pantalla completa oculta la interfaz del navegador si está disponible. Sal con Escape o ×.
 
 ## Recorrido
 

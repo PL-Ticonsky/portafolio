@@ -1,6 +1,7 @@
 import {createSavedProjects} from './projects/saved.js';
 import {mountLauncher} from './ui/launcher.js';
 import {renderSection} from './profile/sections.js';
+import {loadTerminalBackdrop} from './art/ink.js';
 import {expandBogota} from './art/bogota.js';
 import './ui/gallery.js';
 import {indexProjects, filterProjects} from './projects/catalog.js';
@@ -18,7 +19,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMenu = $('#mobile-menu-links');
 const terminalHelp = [
  ['bogota', 'Ampliar Bogotá'],
- ['wallpaper', 'Alternar Bogotá y el fondo clásico'],
+ ['wallpaper', 'Alternar entre tinta animada y clásica'],
  ['ls', 'Listar la carpeta actual'],
  ['tree', 'Ver la estructura de ticonsky'],
  ['cd <ruta>', 'Entrar en una carpeta'],
@@ -136,21 +137,6 @@ $('#catalog').addEventListener('click', event => {
   $('#search').focus();
  }
 });
-function loadTerminalBackdrop() {
- const canvas = $('#terminal-backdrop');
- const src = canvas.dataset.src;
- if (!src) return;
- delete canvas.dataset.src;
- const background = new Image();
- background.onload = () => {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
- };
- background.src = src;
-}
-
 function setMode(mode) {
  const isCli = mode === 'cli';
  state.mode = mode;
@@ -160,6 +146,7 @@ function setMode(mode) {
  modeSwitch.title = t(isCli ? 'Cambiar a Friendly' : 'Cambiar a CLI');
  $('#mode-switch-label').textContent = isCli ? 'CLI' : 'Friendly';
  if (isCli) {
+  loadTerminalBackdrop();
   $('.terminal-screen').classList.remove('classic');
   for (const tab of terminalTabs.querySelectorAll('[data-terminal-tab]:not(#terminal-tab-shell)')) {
    closeTerminalTab(tab.dataset.terminalTab);
@@ -205,6 +192,7 @@ function goToDirectory(directory, mode = state.mode) {
 function selectDirectory(directory) {
  state.directory = directory;
  const path = '~/' + directoryPath(directory);
+ $('#terminal-title').textContent = path;
  $('#prompt').textContent = `${path} $`;
  renderWorkspaceRoute(directory, state.mode);
 }
@@ -230,15 +218,17 @@ function execute(raw){
  state.history.push(raw);state.historyIndex=state.history.length;state.draft='';
  const [command,...args]=raw.split(/\s+/);const arg=args.join(' ');let output='',error=false,after;
  if(command==='clear'&&!args.length){$('#terminal-output').replaceChildren();$('#command').value='';return}
- if((command==='help'||command==='?')&&!args.length)output = escape(terminalHelp.map(([command, description]) => {
-  const label = language === 'es' ? command : command.replace('ruta','path').replace('texto','query');
-  return label.padEnd(20) + t(description);
- }).join('\n') + '\n\n' + t('Tab acepta la sugerencia. ↑ y ↓ recorren el historial.'));
+ if((command==='help'||command==='?')&&!args.length) {
+  const rows = terminalHelp.map(([name,description])=>{
+   const label = language === 'es' ? name : name.replace('ruta','path').replace('texto','query');
+   return `<span>${escape(label)}</span><span>${escape(t(description))}</span>`;
+  });
+  output = `<span class="command-reference">${rows.join('')}</span>`;
+ }
  else if (command==='bogota' && !args.length) {
   after = () => expandBogota($('.terminal-screen'));
  }
  else if (command==='wallpaper' && !args.length) {
-  loadTerminalBackdrop();
   $('.terminal-screen').classList.toggle('classic');
   $('#terminal-output').replaceChildren();
   commandInput.value='';
@@ -307,7 +297,7 @@ function execute(raw){
  else{output=terminalCommands.includes(command)?t('Argumentos no válidos. Consulta help.'):escape(t('Comando no disponible: {command}. Escribe help.', {command}));error=true}
  const line = append(raw,output,error);if(after)after(line);$('#command').value='';
  const body = $('.terminal-body');
- body.scrollTop = body.scrollHeight;
+ body.scrollTop = line.querySelector('.command-reference') ? line.offsetTop-10 : body.scrollHeight;
 }
 const commandInput = $('#command');
 const ghostPrefix = $('#command-ghost-prefix');
@@ -371,10 +361,15 @@ const shade = new ResizeObserver(()=>{
 for (const block of [screenBody,promptLine,$('#terminal-output')]) shade.observe(block);
 screenBody.addEventListener('click',event=>{
  if (event.target.closest('button') || getSelection().toString()) return;
- if (event.clientY > promptLine.getBoundingClientRect().bottom+20 && !$('.terminal-screen').classList.contains('classic')) {
-  expandBogota($('.terminal-screen'));
- } else commandInput.focus({preventScroll:true});
+ commandInput.focus({preventScroll:true});
 });
+$('#terminal-help').onclick = () => {
+ const draft = commandInput.value;
+ execute('help');
+ commandInput.value = draft;
+ updateCompletion();
+ commandInput.focus({preventScroll:true});
+};
 $('#terminal-output').onclick = event => {
  const folder = event.target.closest('[data-terminal-folder]');
  if (!folder) return;

@@ -7,6 +7,7 @@ let current = 0;
 function show(index) {
   current = (index + links.length) % links.length;
   const link = links[current];
+  image.classList.toggle('framed', Boolean(link.closest('.portrait, .pet-album')));
   image.alt = link.querySelector('img').alt;
   image.src = link.href;
   document.querySelector('#media-caption').textContent = link.closest('figure').querySelector('figcaption').textContent;

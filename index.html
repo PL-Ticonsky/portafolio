@@ -208,17 +208,28 @@
 <section id="profile-page" class="profile-page" hidden aria-labelledby="profile-page-title"></section>
 
 <section id="cli" hidden aria-label="Terminal simulada">
-  <div class="terminal"><div id="terminal-tabs" role="tablist" aria-label="Pestañas de la terminal">
+  <div class="terminal">
+<div class="terminal-top"><span aria-hidden="true"><i></i><i></i><i></i></span><span>ticonsky@portfolio: <span id="terminal-title">~/ticonsky</span></span></div>
+<div id="terminal-tabs" role="tablist" aria-label="Pestañas de la terminal">
   <button type="button" role="tab" id="terminal-tab-shell" aria-controls="terminal-shell-panel" aria-selected="true" data-terminal-tab="shell">Terminal</button>
 </div>
 <div id="terminal-shell-panel" role="tabpanel" aria-labelledby="terminal-tab-shell"><div class="terminal-screen">
-  <canvas id="terminal-backdrop" width="112" height="63" data-src="assets/terminal-background.png" aria-hidden="true"></canvas>
-  <button class="landscape-toggle" type="button" title="Ampliar Bogotá" aria-label="Ampliar Bogotá"><span aria-hidden="true">⛶</span></button>
-  <div class="terminal-body"><div id="terminal-output" role="log" aria-label="Historial de terminal" aria-live="polite"></div><div id="terminal-prompt"><label for="command" id="prompt">~/ticonsky $</label><div class="command-field"><input id="command" placeholder=" " title="Escribe help para ver los comandos" aria-label="Comando de terminal" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-description="Tab acepta la sugerencia · ↑ ↓ historial"><span class="command-ghost" aria-hidden="true"><span id="command-ghost-prefix"></span><span id="command-ghost-suffix"></span></span></div></div></div></div></div><div id="terminal-tab-panels"></div></div></section>
+  <div class="ink-scene" aria-hidden="true">
+    <canvas id="terminal-backdrop" width="288" height="162" data-src="assets/terminal-background.png"></canvas>
+    <ink-wind></ink-wind>
+  </div>
+  <div class="terminal-body"><div id="terminal-output" role="log" aria-label="Historial de terminal" aria-live="polite"></div><div id="terminal-prompt"><label for="command" id="prompt">~/ticonsky $</label><div class="command-field"><input id="command" placeholder=" " title="Escribe help para ver los comandos" aria-label="Comando de terminal" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-description="Tab acepta la sugerencia · ↑ ↓ historial"><span class="command-ghost" aria-hidden="true"><span id="command-ghost-prefix"></span><span id="command-ghost-suffix"></span></span></div></div></div></div>
+  <div class="terminal-bottom"><span>Tab acepta la sugerencia · ↑ ↓ historial</span><button type="button" id="terminal-help">Ayuda</button></div>
+</div><div id="terminal-tab-panels"></div></div></section>
 <footer id="station"><a href="#mode=friendly">↑ @ticonsky</a><a id="next-section"></a></footer>
 </div>
 </main></div>
 <dialog id="panorama" aria-label="Bogotá, Colombia">
+  <div class="city-view" aria-hidden="true"><div class="districts">
+    <canvas class="city"></canvas><canvas class="traffic"></canvas>
+  </div></div>
+  <button type="button" class="pan-step" id="sky-left" aria-label="Recorrer Bogotá hacia la izquierda">←</button>
+  <button type="button" class="pan-step" id="sky-right" aria-label="Recorrer Bogotá hacia la derecha">→</button>
   <div class="panorama-tools">
     <button type="button" id="sky-time" aria-label="Cambiar hora del día">☀</button>
     <button type="button" id="sky-full" aria-label="Pantalla completa">⛶</button>

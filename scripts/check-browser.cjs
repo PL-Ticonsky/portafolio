@@ -18,14 +18,26 @@ async function exercise(browser, width, reducedMotion) {
     await page.press('#command', 'Enter');
   };
 
+  page.on('requestfailed', request => {
+    if (request.resourceType()==='script') errors.push(request.url()+' '+request.failure()?.errorText);
+  });
   await page.goto(base);
+  assert.deepEqual(errors, []);
+  await wait('#catalog .project-card');
   await page.evaluate(async () => { await document.fonts.ready; });
   async function panorama(selector) {
-    await click(selector);
+    if (selector) await click(selector);
+    else await command('bogota');
     await wait('#panorama[open]');
     const rect = await page.locator('#panorama').boundingBox();
     assert.equal(rect.width,width);
     assert.equal(rect.height,844);
+    const start = await page.locator('.city-view').evaluate(node=>node.scrollLeft);
+    assert.ok(start>0);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(x=>document.querySelector('.city-view').scrollLeft<x-40,start);
+    await click('#sky-right');
+    await page.waitForFunction(x=>document.querySelector('.city-view').scrollLeft>x-30,start);
     await click('#sky-time');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#panorama',{state:'hidden'});
@@ -66,7 +78,21 @@ async function exercise(browser, width, reducedMotion) {
   await page.evaluate(() => localStorage.setItem('ticonsky.profile.mode', 'fixed'));
   await page.reload();
   await checkRoot();
-  await panorama('.terminal-screen .landscape-toggle');
+  await wait('#terminal-backdrop');
+  await page.waitForSelector('.ink-scene .plain-ink', {state:'attached'});
+  assert.equal(await page.locator('#cli .city,#cli sky-life,#cli .landscape-toggle').count(),0);
+  await click('.terminal-body');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'command');
+  await command('wallpaper');
+  await wait('.classic .plain-ink');
+  await command('wallpaper');
+  await wait('ink-wind');
+  await page.fill('#command','find');
+  await click('#terminal-help');
+  assert.equal(await page.inputValue('#command'),'find');
+  await wait('.command-reference');
+  await panorama();
+  await command('clear');
   await command('ls');
   assert.equal(await page.locator('[data-terminal-folder]').count(),4);
   await command('cd portafolio');
@@ -84,9 +110,13 @@ async function exercise(browser, width, reducedMotion) {
   await wait('#dialog-title');
   await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="sobre-mi"]');
+  await wait('#profile-page .portrait');
+  const frames = await page.locator('#profile-page [data-gallery-image]').evaluateAll(links=>
+    links.filter(link=>getComputedStyle(link).borderImageSource.includes('photo-frame.svg')).length);
+  assert.equal(frames,4);
   await click('#profile-page .swap-photo');
   await click('#profile-page .pet-album a');
-  await wait('#media-dialog');
+  await wait('#media-image.framed');
   await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="certificaciones"]');
   await click('#profile-page [data-course="2"]');

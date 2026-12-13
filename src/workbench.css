@@ -1,31 +1,31 @@
 /* The shell starts with an empty prompt. Tabs only appear when a document opens. */
 #workspace[data-mode=cli] { display:flex; flex-direction:column; height:100dvh; min-height:0 }
-#workspace[data-mode=cli] .workspace-content { display:flex; flex:1; min-height:0; width:100%; max-width:none; padding:0; margin:0 }
+#workspace[data-mode=cli] .workspace-content { display:flex; flex:1; min-height:0; width:100%; max-width:1380px; padding:clamp(14px,2.8vh,30px) clamp(14px,3vw,40px); margin:auto }
 #workspace[data-mode=cli] .workspace-top { flex:none }
 #workspace[data-mode=cli] #workspace-nav { display:none }
 #workspace[data-mode=cli] .workspace-top { grid-template-columns:minmax(0,1fr) auto }
 #workspace[data-mode=cli] #workspace-route { max-width:none }
 #cli { flex:1; min-width:0; position:relative }
-#cli .terminal { height:100%; display:flex; flex-direction:column; border:0; border-radius:0; background:var(--base) }
+#cli .terminal { height:100%; display:flex; flex-direction:column; border:1px solid var(--surface1); border-radius:8px; background:var(--mantle); box-shadow:0 12px 34px #0002 }
 #cli #terminal-tabs { flex:none }
 #cli #terminal-tabs:not(:has(button:nth-child(2))) { display:none }
-#terminal-shell-panel { min-height:0; flex:1; display:flex }
+#terminal-shell-panel { min-height:0; flex:1; display:flex; flex-direction:column }
 #terminal-tab-panels { overflow:auto; overscroll-behavior:contain }
 #terminal-tab-panels:has(.terminal-document:not([hidden])) { flex:1 }
 #terminal-tab-panels .terminal-document { max-width:1360px; margin:auto }
-#cli .terminal-screen { flex:1; min-width:0; overflow:hidden; background:var(--base) }
+#cli .terminal-screen { flex:1; min-width:0; overflow:hidden; background:var(--crust) }
 #workspace[data-mode=cli] #cli .terminal-body {
-  position:absolute; inset:0; padding:clamp(20px,3vw,46px); font-size:clamp(.9rem,1.24vw,1.08rem);
+  position:absolute; inset:0; padding:clamp(16px,2vw,28px); font-size:clamp(.88rem,1.1vw,1rem);
   line-height:1.75; min-height:0; height:100%; max-height:none; overflow:auto;
-  color:#f4f3ff; transition:background .35s ease; pointer-events:none;
+  color:var(--text); cursor:text;
 }
 #workspace #cli .terminal-body:has(.terminal-entry) {
-  --shade:#0b0e25e0;
+  --shade:color-mix(in srgb,var(--crust) 78%,transparent);
   background:linear-gradient(var(--shade) var(--output-end), transparent calc(var(--output-end) + 130px));
   pointer-events:auto;
 }
-#cli #terminal-prompt { pointer-events:auto; cursor:text; padding-right:42px; align-items:baseline }
-#cli #prompt,.terminal-entry .input-line { color:#ffce9c }
+#cli #terminal-prompt { cursor:text; align-items:baseline }
+#cli #prompt,.terminal-entry .input-line { color:var(--peach) }
 #cli #command { color:inherit; caret-color:currentColor; font-size:1em }
 #cli #command:placeholder-shown { caret-color:transparent }
 #cli .command-field:has(input:placeholder-shown):after {
@@ -37,13 +37,52 @@
   #cli .command-field:has(input:placeholder-shown:focus):after { animation:cursor-blink 1.25s steps(1) infinite }
 }
 #cli .command-ghost { color:inherit; opacity:.65 }
-#terminal-backdrop { display:none }
-.classic :is(.city,sky-life,.landscape-toggle) { display:none!important }
-.classic #terminal-prompt { margin-right:0 }
-.classic #terminal-backdrop { display:block; width:90%; max-width:1100px; opacity:.48 }
-#cli .terminal-screen:not(.classic):after {
-  position:absolute; inset:0; content:''; pointer-events:none;
-  background:linear-gradient(#10152ed9,transparent 32%); z-index:-1;
+#cli .terminal-top { flex:none; padding:12px 16px; gap:14px }
+#cli .terminal-top i { width:9px; height:9px }
+#cli .terminal-top i:nth-child(2) { background:var(--lavender) }
+#cli .terminal-top i:last-child { background:var(--green) }
+#cli .terminal-top span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#cli .terminal-bottom { flex:none; align-items:center; background:var(--base); padding:5px 14px }
+#terminal-help { color:var(--peach); min-height:30px }
+#terminal-help:hover { text-decoration:underline }
+.ink-scene,ink-wind,ink-wind canvas {
+  display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; image-rendering:pixelated;
+}
+.ink-scene {
+  background:radial-gradient(ellipse at 50% 52%,#332634 0%,#211e30 42%,#171826 80%);
+}
+[data-theme=light] .ink-scene {
+  background:radial-gradient(ellipse at 50% 52%,#fff5ed,#faf8ff 45%,#ecefff 100%);
+}
+.ink-scene #terminal-backdrop {
+  width:min(91%,1050px,115dvh); max-height:91%; opacity:.64; left:46%;
+  filter:none; mix-blend-mode:normal;
+}
+[data-theme=light] .ink-scene #terminal-backdrop { filter:invert(1) sepia(.45) hue-rotate(190deg); opacity:.76 }
+.classic .ink-scene { background:var(--mantle) }
+.plain-ink,.classic ink-wind,.classic #terminal-backdrop { display:none }
+.classic .plain-ink {
+  display:block; position:absolute; left:46%; top:50%; transform:translate(-50%,-50%);
+  width:min(91%,960px); height:auto; max-height:86%; object-fit:contain; opacity:.29;
+}
+[data-theme=light] .classic .plain-ink { filter:invert(1) }
+.command-reference {
+  display:grid; grid-template-columns:minmax(11ch,16ch) minmax(0,1fr); column-gap:1.5ch;
+  font-size:.93em; line-height:1.62; white-space:normal;
+}
+.command-reference span:nth-child(odd) { color:var(--green) }
+@media(max-width:550px) {
+  .command-reference { grid-template-columns:11ch minmax(0,1fr); row-gap:5px; font-size:.84rem; line-height:1.5 }
+}
+@media(max-width:650px) {
+  #workspace[data-mode=cli] .workspace-content { padding:10px 8px }
+  #cli .terminal-bottom { padding:4px 8px; font-size:.69rem; gap:6px; flex-wrap:nowrap }
+  #cli .terminal-top { padding:10px; font-size:.69rem }
+  .ink-scene #terminal-backdrop { width:122% }
+}
+@media(max-height:480px) {
+  #workspace[data-mode=cli] .workspace-content { padding:4px }
+  #cli .terminal-top,#cli .terminal-bottom { display:none }
 }
 #cli #portfolio-pet:not(:has([aria-expanded=true])) { display:none }
 #cli #portfolio-pet { position:absolute; inset:auto 10px 10px auto; width:166px; height:72px }

@@ -1,4 +1,4 @@
-/* The two views share one skyline and the same animated sky. */
+/* The panoramic city is an independent scene, wider than the viewport. */
 #panorama {
   position:fixed; inset:0; width:100vw; height:100dvh; max-width:none; max-height:none;
   border:0; border-radius:0; margin:0; padding:0; overflow:hidden;
@@ -20,24 +20,29 @@
 [data-theme=light] #catalog .tags span { background:#eff0ff }
 [data-theme=light] .skyline-location span { color:#5140bb }
 [data-theme=light] #workspace-nav a[aria-current=page] { background:var(--surface); color:var(--peach) }
-[data-theme=light] #workspace #cli .terminal-body { color:#171e40 }
-[data-theme=light] #cli .terminal-screen:not(.classic):after { background:linear-gradient(#e3efffd9,transparent 32%) }
-[data-theme=light] #cli #prompt,[data-theme=light] .terminal-entry .input-line { color:#362b8e }
-[data-theme=light] #workspace #cli .terminal-body:has(.terminal-entry) { --shade:#f5f7ffea }
-[data-theme=light] #cli .terminal-screen.classic #terminal-backdrop { opacity:.24 }
 [data-theme=light] #workspace .workspace-top { background:#ffffffea }
 [data-theme=light] #workspace .workspace-top :is(#profile-toggle,#theme-switch,#music-switch,#quick-open,#mode-switch,#language-switch) { background:white }
 [data-theme=light] #workspace .workspace-top :is(#profile-toggle,#theme-switch,#music-switch,#quick-open,#mode-switch,#language-switch):hover { background:var(--surface) }
 #panorama::backdrop { background:transparent; backdrop-filter:none }
-:is(#panorama,.terminal-screen) :is(.city,sky-life) {
-  position:absolute; display:block; pointer-events:none; image-rendering:pixelated; max-width:none;
-  z-index:-2;
+.city-view {
+  position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; cursor:grab;
+  overscroll-behavior:contain; scrollbar-width:none; touch-action:pan-x pinch-zoom;
 }
+.city-view:active { cursor:grabbing }
+.districts { position:relative; width:max(100%,321.429dvh); height:100% }
+.districts canvas {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+  image-rendering:pixelated; max-width:none;
+}
+.pan-step { position:absolute; top:50%; transform:translateY(-50%); opacity:.78 }
+#sky-left { left:max(12px,env(safe-area-inset-left)) }
+#sky-right { right:max(12px,env(safe-area-inset-right)) }
+.pan-step:disabled { visibility:hidden }
 .panorama-tools {
   position:absolute; top:max(16px,env(safe-area-inset-top)); right:max(16px,env(safe-area-inset-right));
   display:flex; gap:8px;
 }
-.panorama-tools button,.landscape-toggle span {
+.pan-step,.panorama-tools button,.landscape-toggle span {
   display:grid; place-items:center; width:42px; height:42px;
   border-radius:50%; background:#13173780; color:#fff; border:1px solid #ffffff48;
   font:400 1.35rem/1 Inter,sans-serif;
@@ -46,14 +51,11 @@
 .landscape-toggle span { position:absolute; top:14px; right:14px; font-size:1.2rem; opacity:.65; transition:opacity .2s }
 .landscape-toggle:hover span,.landscape-toggle:focus-visible span { opacity:1; background:#131737cb }
 .landscape-toggle:focus-visible { outline-offset:-4px }
-.panorama-tools button:hover { background:#191c3c }
+.pan-step:hover,.panorama-tools button:hover { background:#191c3c }
 .skyline .identity { position:relative; pointer-events:none }
 .skyline .identity :is(a,button) { pointer-events:auto }
 .skyline .landscape-toggle { left:auto; width:59% }
 .skyline .landscape-toggle span { width:32px; height:32px }
-.terminal-screen .landscape-toggle { z-index:0 }
-.terminal-screen .terminal-body { z-index:1 }
-.terminal-screen:has(.terminal-entry) .landscape-toggle { z-index:2; width:46px; height:46px; left:auto }
 @container(max-width:690px) {
   .skyline .landscape-toggle { width:100%; height:36.6cqw; top:auto }
   .skyline .landscape-toggle span { top:6px; right:8px }

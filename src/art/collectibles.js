@@ -66,7 +66,6 @@ sprite('pixel-award',award);
 sprite('pixel-mail',letter);
 
 registerPixelArt('sky-life',300,110,(ctx,time,day)=>{
-  if (ctx.canvas.closest('#panorama')) day = ctx.canvas.parentElement.hasAttribute('day');
   const tick = Math.floor(time/120);
   if(!day) {
     for(let i=0;i<24;i++) {

@@ -9,6 +9,11 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 
 
+class PortfolioServer(ThreadingHTTPServer):
+    # Browsers open several parallel connections per tab for modules and images.
+    request_queue_size = 128
+
+
 class PortfolioHandler(SimpleHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         path = urlsplit(self.path).path
@@ -33,7 +38,7 @@ if __name__ == "__main__":
     parser.add_argument("--open", action="store_true", help="Open the site in a browser")
     args = parser.parse_args()
     handler = partial(PortfolioHandler, directory=ROOT)
-    with ThreadingHTTPServer((args.bind, args.port), handler) as server:
+    with PortfolioServer((args.bind, args.port), handler) as server:
         url = f"http://{args.bind}:{server.server_port}/"
         print(url, flush=True)
         if args.open:

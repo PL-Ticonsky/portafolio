@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" shape-rendering="crispEdges">
+  <defs>
+    <g id="corner">
+      <path fill="#151429" d="M0 0h10v1h3v2h-2v2h2v2h-3v2H9v1H7v3H5v-2H3v2H1v-3H0z"/>
+      <path fill="#a9604e" d="M1 1h8v1h3v2H9v3H7v2H4v3H2V9H1z"/>
+      <path fill="#ffd593" d="M1 1h8v1H2v7H1zm2 8h1v2H3zm6-6h2v1H9z"/>
+      <path fill="#513343" d="M2 2h6v6H2z"/>
+      <path fill="#151429" d="M3 3h4v4H3z"/>
+      <path fill="#618eaf" d="M4 3h2v1h1v2H6v1H4V6H3V4h1z"/>
+      <path fill="#91edd5" d="M4 3h2v2H5v1H3V4h1z"/>
+      <path fill="#fff3bd" d="M4 4h1v1H4zm3 3h1v1H7z"/>
+    </g>
+  </defs>
+  <path fill="none" stroke="#161428" stroke-width="6" d="M5 5h26v26H5z"/>
+  <path fill="none" stroke="#955847" stroke-width="4" d="M5 5h26v26H5z"/>
+  <path fill="none" stroke="#f9b475" d="M3.5 3.5h29v29h-29z"/>
+  <path fill="none" stroke="#513444" d="M4.5 4.5h27v27h-27z"/>
+  <path fill="none" stroke="#ffda9f" d="M6.5 6.5h23v23h-23z"/>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(36 0) rotate(90)"/>
+  <use href="#corner" transform="translate(36 36) rotate(180)"/>
+  <use href="#corner" transform="translate(0 36) rotate(270)"/>
+</svg>
