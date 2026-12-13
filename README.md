@@ -29,7 +29,7 @@ Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run
 
 ## Recorrido
 
-- En la portada, **Ver guía** inicia el recorrido. También puedes abrirlo con `?guia=1`.
+- En la portada, **Ver guía** inicia el recorrido del ratoncito. La primera pista ofrece **Ver la UD** para visitar la sede de Ingeniería de la calle 40. Al cerrar el panorama, la guía continúa con los proyectos. También puedes abrirla con `?guia=1`.
 - En Friendly, combina palabras en cualquier orden con un filtro por tecnología. Por ejemplo, busca `grafos busquedas` y elige JavaScript. El control de lista guarda tu vista preferida en el navegador.
 - **Copiar enlace** genera una URL de la ficha en el idioma actual y en el servidor que estés usando. Para compartirla fuera del equipo, cópiala desde el sitio publicado.
 - Recorre las capturas ampliadas con las flechas del teclado, los botones o un gesto horizontal.

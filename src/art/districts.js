@@ -1,6 +1,8 @@
 // A continuous panorama. The street and skyline share world coordinates with
 // the traffic, birds and cable car, even when the visitor pans or resizes.
 const W=1080, H=336;
+const campusX=372;
+export const campusCentre=campusX/W;
 const cable=x=>Math.round(156-(x-610)*.66+8*Math.sin(Math.PI*(x-610)/120));
 const avenue=y=>Math.round(543-(y-211)*.47);
 const lane=y=>Math.round(2+(y-211)*.25);
@@ -10,6 +12,106 @@ function brush(ctx) {
     ctx.fillStyle=color;
     ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
   };
+}
+
+// Calle 40. Draw the lettering on the pixel grid as well, so it remains
+// legible at every zoom level without relying on a loaded font.
+function drawCampus(ctx,day) {
+  ctx.save();
+  ctx.translate(campusX-60,205);
+  const box=brush(ctx);
+  const ink=day?'#283251':'#1c1936';
+  const brick=day?'#d2a476':'#ad6964';
+  const stone=day?'#ffe0ab':'#f4b574';
+  const shadow=day?'#976956':'#673951';
+  const light=day?'#fff2cf':'#ffe294';
+  const glass=day?'#6093a7':'#49406a';
+  const glint=day?'#aedce1':'#aa8aa4';
+
+  // Two brick wings with recessed windows, concrete bands and sunshades.
+  for(const [x,w,top] of [[0,34,13],[47,73,4]]) {
+    box(x,top,w,92-top,shadow);
+    box(x,top,w-6,88-top,brick);
+    box(x-1,top-2,w+2,2,ink);
+    box(x,top-2,w-6,1,stone);
+    box(x+5,top-5,15,3,shadow);
+    box(x+6,top-5,13,1,brick);
+    for(let y=top+3;y<62;y+=10) {
+      box(x,y-2,w-6,1,stone);
+      for(let k=x+4;k<x+w-12;k+=12) {
+        box(k,y,9,6,ink);
+        for(let pane=0;pane<3;pane++) {
+          const lit=(k+y+pane*3)%7<2;
+          box(k+pane*3,y+1,2,4,lit?light:glass);
+          box(k+pane*3,y+1,2,1,lit?stone:glint);
+        }
+        box(k-1,y-1,11,1,light);
+        box(k,y+6,9,1,shadow);
+      }
+    }
+  }
+  // Rounded glass stairwell, with stepped reflections on the curved face.
+  for(let i=0;i<29;i++) {
+    const curve=Math.round(5*Math.sqrt(1-((i-14)/14)**2));
+    const color=i<4 || i>24 ? ink : i<9 || i>18 ? glass : day?'#7eb3bf':'#686290';
+    box(24+i,curve-4,1,75,color);
+    box(24+i,curve-4,1,2,stone);
+    for(let y=4;y<63;y+=10) {
+      box(24+i,y+curve,1,1,ink);
+      box(24+i,y+curve+1,1,1,glint);
+    }
+    if(i%5===2) box(24+i,curve-2,1,65,glint);
+    if(i>3 && i<24) box(24+i,32-i,1,4,'#fff3cc44');
+  }
+  // Stone arcade along the street.
+  box(0,65,116,27,brick);
+  box(0,66,116,3,shadow);
+  for(const x of [3,59,70,81,92,103]) {
+    box(x,74,9,15,stone);
+    box(x+1,73,7,15,stone);
+    box(x+2,72,5,15,stone);
+    box(x+1,76,7,13,ink);
+    box(x+2,74,5,14,glass);
+    box(x+3,74,2,13,glint);
+    box(x+1,87,7,2,shadow);
+  }
+  box(18,70,36,21,ink);
+  for(let x=23;x<52;x+=6) box(x,75,5,12,glass);
+  for(let i=0;i<4;i++) box(22-i,86+i*2,30+i*2,1,stone);
+  for(const x of [15,52]) {
+    box(x,68,6,24,shadow);
+    box(x,68,4,24,stone);
+    box(x+1,68,1,24,light);
+  }
+  box(0,63,118,3,stone);
+  box(11,59,50,12,shadow);
+  box(12,58,48,11,stone);
+  box(14,57,44,2,light);
+  const letters={
+    U:[5,5,5,5,7],D:[6,5,5,5,6],C:[7,4,4,4,7],A:[2,5,7,5,5],
+    L:[4,4,4,4,7],E:[7,4,6,4,7],4:[5,5,7,1,1],0:[7,5,5,5,7],
+  };
+  [...'UD CALLE 40'].forEach((letter,index)=>{
+    letters[letter]?.forEach((row,y)=>{
+      for(let x=0;x<3;x++) if(row & (4>>x)) box(15+4*index+x,61+y,1,1,ink);
+    });
+  });
+  box(-2,92,124,4,shadow);
+  box(-2,92,124,1,stone);
+  box(-2,96,124,2,ink);
+  // Red parasol and people outside the building.
+  box(81,82,1,13,ink);
+  for(let i=0;i<5;i++) {
+    box(80-i*2,80+i,3+i*4,1,'#dc434b');
+    box(81-i,80+i,2+i,1,'#ff7861');
+  }
+  for(const x of [29,37,76,87,102]) {
+    box(x,87,2,3,ink);
+    box(x-1,89,4,4,x%3?ink:light);
+    box(x-1,93,1,2,ink);
+    box(x+1,93,1,2,ink);
+  }
+  ctx.restore();
 }
 function landscape(ctx,day) {
   let seed=138;
@@ -243,6 +345,8 @@ function landscape(ctx,day) {
       for(const n of [0,1]) rect(x,245+4*n+(19+n*4)*Math.sin(a*Math.PI),1,1,ink);
     }
   }
+  drawCampus(ctx,day);
+  for(const [x,y,r] of [[309,300,12],[428,300,9],[322,320,11],[407,317,8],[347,332,11]]) tree(x,y,r);
   // Palo on the lookout.
   rect(690,311,155,25,ink);
   rect(688,308,158,3,shade);

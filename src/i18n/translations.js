@@ -1,5 +1,8 @@
 export const translations = {
   "Ampliar Bogotá": ["Expand Bogotá","全屏欣赏波哥大"],
+  "Ver la UD": ["Visit UD","参观 UD"],
+  "Un paseo por Bogotá": ["A walk through Bogotá","漫步波哥大"],
+  "¡Te llevo a la UD de la calle 40! Abre la ciudad y mueve el ratón, desliza el dedo o usa las flechas para explorarla.": ["Let me show you UD on Calle 40! Open the city and move your mouse, swipe or use the arrow keys to explore.", "带你看看第 40 街的 UD 校区！打开城市全景后，移动鼠标、滑动屏幕或使用方向键来探索。"],
   "Alternar entre tinta animada y clásica": ["Switch between animated and classic ink","切换动态与经典水墨背景"],
   "Recorrer Bogotá hacia la izquierda": ["Explore Bogotá to the left","向左浏览波哥大"],
   "Recorrer Bogotá hacia la derecha": ["Explore Bogotá to the right","向右浏览波哥大"],

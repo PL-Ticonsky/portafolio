@@ -1,4 +1,4 @@
-import {mountDistricts} from './districts.js';
+import {mountDistricts,campusCentre} from './districts.js';
 
 // A fixed pixel grid keeps the skyline crisp at every viewport size.
 const canvas = document.querySelector('#bogota');
@@ -110,6 +110,8 @@ function drawCity(ctx, day) {
 
 const panorama=document.querySelector('#panorama');
 const viewport=panorama.querySelector('.city-view');
+const campusPin=panorama.querySelector('#campus-pin');
+campusPin.style.left=campusCentre*100+'%';
 const left=document.querySelector('#sky-left');
 const right=document.querySelector('#sky-right');
 const theme=()=>document.documentElement.dataset.theme==='light';
@@ -218,16 +220,31 @@ function transition(reverse) {
   viewport.animate([{transform:'scale(1.24)',opacity:.45},{transform:'none',opacity:1}],timing);
   return panorama.animate([{clipPath:start},{clipPath:'inset(0px 0px 0px 0px)'}],timing);
 }
-export function expandBogota(source) {
+export function expandBogota(source,{campus=false}={}) {
   if(panorama.open) return;
   origin=source;
+  campusPin.hidden=!campus;
+  if(campus) panorama.setAttribute('aria-description',campusPin.textContent.trim());
+  else panorama.removeAttribute('aria-description');
   dayView=theme();
   timeButton.textContent=dayView?'☾':'☀';
   panorama.showModal();
   centre=viewport.clientWidth<viewport.clientHeight*.7 ? .491 : .505;
   recenter();
   paintScene(dayView);
-  transition(false);
+  const opening=transition(false);
+  if(campus) {
+    const visit=()=>{
+      if (!panorama.open || closing || drag) return;
+      stopFollowing();
+      viewport.scrollTo({
+        left:campusCentre*viewport.scrollWidth-viewport.clientWidth/2,
+        behavior:motion.matches?'smooth':'instant',
+      });
+    };
+    if(opening) opening.finished.then(visit,()=>{});
+    else visit();
+  }
 }
 async function dismiss() {
   if(closing || !panorama.open) return;
@@ -259,4 +276,6 @@ fullscreen.onclick=async()=>{
     else { await document.documentElement.requestFullscreen(); fullscreenOwned=true; }
   } catch { fullscreen.hidden=true; }
 };
-document.querySelector('.skyline .landscape-toggle').onclick=()=>expandBogota(canvas);
+document.querySelector('.skyline .landscape-toggle').onclick=event=>{
+  expandBogota(canvas,{campus:event.currentTarget.hasAttribute('data-guide-campus')});
+};

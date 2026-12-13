@@ -43,6 +43,23 @@ sky-life canvas,pixel-award canvas,pixel-mail canvas { width:100%; height:100%; 
 #catalog.list-view .project-card { background:transparent; border-width:0 0 1px; border-radius:0 }
 #catalog.list-view .project-card:hover { background:var(--panel) }
 #mouse-guide-next { display:flex; align-items:center; gap:8px }
+#guide-start canvas { width:36px; height:auto; image-rendering:pixelated }
+#mouse-guide:not([hidden]) ~ .shell #guide-start canvas { visibility:hidden }
+.skyline .landscape-toggle[data-guide-campus] { outline:none }
+.skyline .landscape-toggle[data-guide-campus] span {
+  opacity:1; outline:2px dashed var(--peach); outline-offset:3px;
+}
+.guide-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center }
+#mouse-guide #guide-campus { background:#3b304b; color:#ffdfad; padding-inline:9px }
+#mouse-guide #guide-campus:hover { background:#62416a }
+#guide-campus:not([hidden]) + #mouse-guide-next { font-size:.87rem; gap:3px }
+@media(max-width:420px) {
+  #guide-start canvas { width:25px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #guide-start:hover canvas,#guide-start:focus-visible canvas { animation:guide-hop .45s steps(5) }
+  @keyframes guide-hop { 50% { transform:translate(3px,-6px) } }
+}
 #launcher {
   width:min(590px,94vw); padding:0; max-height:80dvh;
   color:var(--text); background:var(--mantle); border:1px solid var(--surface1);

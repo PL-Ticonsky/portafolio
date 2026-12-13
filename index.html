@@ -83,7 +83,10 @@
     <h2 id="mouse-guide-title"></h2>
     <p id="mouse-guide-message"></p>
   </div>
-  <button class="return-control" type="button" id="mouse-guide-next"><span aria-hidden="true">&gt;&gt;&gt; </span><span>Siguiente pista</span></button>
+  <div class="guide-actions">
+    <button class="return-control" type="button" id="guide-campus" hidden>Ver la UD</button>
+    <button class="return-control" type="button" id="mouse-guide-next"><span aria-hidden="true">&gt;&gt;&gt; </span><span>Siguiente pista</span></button>
+  </div>
 </aside>
 <div class="shell" data-profile="closed">
 <div id="profile-scrim" hidden></div>
@@ -165,7 +168,7 @@
       <div class="skyline-links">
         <a href="mailto:contact@ticonsky.dev"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Escríbeme</a>
         <a href="https://github.com/PL-Ticonsky" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-        <button type="button" id="guide-start" aria-controls="mouse-guide">Ver guía</button>
+        <button type="button" id="guide-start" aria-controls="mouse-guide"><canvas width="32" height="19" aria-hidden="true"></canvas>Ver guía</button>
       </div>
     </div>
   </header>
@@ -227,6 +230,10 @@
 <dialog id="panorama" aria-label="Bogotá, Colombia">
   <div class="city-view" aria-hidden="true"><div class="districts">
     <canvas class="city"></canvas><canvas class="traffic"></canvas>
+    <div id="campus-pin" hidden>
+      <span>UD · Calle 40</span>
+      <canvas width="32" height="19"></canvas>
+    </div>
   </div></div>
   <button type="button" class="pan-step" id="sky-left" aria-label="Recorrer Bogotá hacia la izquierda">←</button>
   <button type="button" class="pan-step" id="sky-right" aria-label="Recorrer Bogotá hacia la derecha">→</button>

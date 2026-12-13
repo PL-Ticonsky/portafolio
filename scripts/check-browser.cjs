@@ -73,12 +73,24 @@ async function exercise(browser, width, reducedMotion) {
     assert.equal(await page.inputValue('#command'),'');
   }
   await panorama('.skyline .landscape-toggle');
+  assert.equal(await page.locator('#campus-pin').getAttribute('hidden'),'');
   await click('#sky-palo');
   await wait('#palo-bubble');
   await click('#palo-close');
   await click('#profile-toggle');
   await click('#guide-start');
+  await wait('#guide-campus');
+  await click(width===390 ? '#guide-campus' : '.skyline .landscape-toggle');
+  await wait('#panorama[open] #campus-pin');
+  await page.waitForFunction(()=>{
+    const pin=document.querySelector('#campus-pin').getBoundingClientRect();
+    return Math.abs(pin.left+pin.width/2-innerWidth/2)<3;
+  });
+  await click('#sky-time');
+  await click('#sky-exit');
+  await wait('#mouse-guide-title:has-text("Portafolio")');
   for (let i = 0; i < 6; i++) await click('#mouse-guide-next');
+  assert.equal(await page.locator('#mouse-guide').isVisible(),false);
   await click('#pet-sprite');
   await click('#pet-next');
   await click('#pet-close');

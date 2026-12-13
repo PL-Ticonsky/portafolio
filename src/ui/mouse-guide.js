@@ -1,9 +1,19 @@
 import {t} from '../i18n/i18n.js';
 const trigger = document.querySelector('#guide-start');
+const skyline = document.querySelector('.skyline .landscape-toggle');
+const panorama = document.querySelector('#panorama');
+const campus = document.querySelector('#guide-campus');
+drawMouse(trigger.querySelector('canvas'));
+drawMouse(document.querySelector('#campus-pin canvas'));
 
 function startMouseGuide() {
   if (!document.querySelector('#mouse-guide').hidden) return;
   const stops = [
+    {
+      target: '.skyline .landscape-toggle',
+      title: 'Un paseo por Bogotá',
+      message: '¡Te llevo a la UD de la calle 40! Abre la ciudad y mueve el ratón, desliza el dedo o usa las flechas para explorarla.',
+    },
     {
       target: '#workspace-nav a[data-profile-link="portafolio"]',
       title: 'Portafolio',
@@ -37,6 +47,7 @@ function startMouseGuide() {
       message: 'Pulsa Friendly para cambiar a CLI y escribe help para ver los comandos. El sol o la luna de al lado cambia el tema.',
     },
   ];
+  if (!skyline.offsetWidth) stops.shift();
   const guide = document.querySelector('#mouse-guide');
   const sprite = guide.querySelector('canvas');
   const arrow = guide.querySelector('.mouse-guide-arrow');
@@ -107,6 +118,8 @@ function startMouseGuide() {
     const stop = stops[index];
     title.textContent = t(stop.title);
     message.textContent = t(stop.message);
+    campus.hidden = !skyline.matches(stop.target);
+    skyline.toggleAttribute('data-guide-campus', !campus.hidden);
     const last = index === stops.length - 1;
     next.firstElementChild.hidden = last;
     next.lastElementChild.textContent = t(last ? 'Listo' : 'Siguiente pista');
@@ -132,6 +145,7 @@ function startMouseGuide() {
     listeners.abort();
     workspaceSize.disconnect();
     guide.hidden = true;
+    skyline.removeAttribute('data-guide-campus');
     pointedControl?.removeAttribute('data-mouse-guide-target');
     if (restoreFocus) {
       const target = trigger.offsetWidth ? trigger : document.querySelector('#mode-switch');
@@ -140,6 +154,13 @@ function startMouseGuide() {
   }
 
   guide.querySelector('#mouse-guide-close').addEventListener('click', closeGuide, {signal});
+  campus.addEventListener('click', () => skyline.click(), {signal});
+  panorama.addEventListener('close', () => {
+    if (campus.hidden) return;
+    index++;
+    showStop();
+    next.focus({preventScroll:true});
+  }, {signal});
   next.addEventListener('click', () => {
     if (index === stops.length - 1) closeGuide();
     else {
@@ -158,7 +179,7 @@ function startMouseGuide() {
   });
 
   showStop();
-  next.focus({preventScroll:true});
+  (campus.hidden ? next : campus).focus({preventScroll:true});
 }
 
 function drawMouse(canvas) {
