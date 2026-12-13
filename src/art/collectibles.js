@@ -38,8 +38,19 @@ function sprite(name, rows) {
     const palette = {k:'#30334f',w:'#fff5dc',b:'#92b0f0',g:'#c77946',y:'#ffcc63',r:'#f27c86'};
     const bob = Math.round(Math.sin(time/465));
     const dx = Math.floor((40-rows[0].length)/2), dy = (24-rows.length)/2 + bob;
+    const progress = name==='pixel-mail' ? Math.max(0,Math.sin(time/530)) : 0;
+    const lift = Math.round(7*progress);
+    if (lift) {
+      ctx.fillStyle='#425181';
+      for(let y=0;y<5;y++) ctx.fillRect(dx+y*2,dy-y,21-y*4,1);
+      ctx.fillStyle='#fff7e0';
+      ctx.fillRect(dx+3,dy+1-lift,15,11);
+      ctx.fillStyle='#bb7365';
+      ctx.fillRect(dx+5,dy+3-lift,7,1);
+      ctx.fillRect(dx+5,dy+5-lift,11,1);
+    }
     rows.forEach((row,y)=>[...row].forEach((key,x)=>{
-      if (key === '.') return;
+      if (key === '.' || (lift && (key==='w'||(y===0 && x>0 && x<20)))) return;
       ctx.fillStyle = key==='y' && (x+y)===Math.floor(time/85)%45 ? palette.w : palette[key];
       ctx.fillRect(x+dx,y+dy,1,1);
     }));
@@ -55,6 +66,7 @@ sprite('pixel-award',award);
 sprite('pixel-mail',letter);
 
 registerPixelArt('sky-life',300,110,(ctx,time,day)=>{
+  if (ctx.canvas.closest('#panorama')) day = ctx.canvas.parentElement.hasAttribute('day');
   const tick = Math.floor(time/120);
   if(!day) {
     for(let i=0;i<24;i++) {
@@ -74,6 +86,20 @@ registerPixelArt('sky-life',300,110,(ctx,time,day)=>{
     }
   }
   ctx.globalAlpha=1;
+  // A cable car climbs the hillside towards the chapel.
+  const track = x => Math.round(72-(x-205)*.53 + 3*Math.sin((x-205)*Math.PI/56));
+  const ink = day?'#374675':'#2f254d';
+  ctx.fillStyle=ink;
+  for (let x=205;x<=261;x++) ctx.fillRect(x,track(x),1,1);
+  const x=207+Math.round(25*(1-Math.cos(time/7400)));
+  const y=track(x);
+  ctx.fillRect(x,y,1,3);
+  ctx.fillRect(x-3,y+3,7,5);
+  ctx.fillStyle=day?'#bf4955':'#e87a64';
+  ctx.fillRect(x-2,y+4,5,3);
+  ctx.fillStyle=day?'#daf4ff':'#ffe9a9';
+  ctx.fillRect(x-2,y+4,2,2);
+  ctx.fillRect(x+1,y+4,2,2);
   ctx.fillStyle=day?'#2c5258':'#372342';
   for(const [offset,elevation] of [[0,0],[9,4],[18,8],[14,-2],[26,1]]) {
     const x=310-(tick+offset)%250;
@@ -83,37 +109,4 @@ registerPixelArt('sky-life',300,110,(ctx,time,day)=>{
     ctx.fillRect(x-2,y-wing,2,1);
     ctx.fillRect(x+1,y-wing,2,1);
   }
-});
-
-registerPixelArt('pixel-pc',48,42,(ctx,time,day)=>{
-  function box(x,y,w,h,color) {
-    ctx.fillStyle=color;
-    ctx.fillRect(x,y,w,h);
-  }
-  const ink=day?'#31453c':'#0e1022';
-  const body=day?'#86b6ac':'#8788bc';
-  const highlight=day?'#c1e0cc':'#d4d5ff';
-  const green='#96f4b1';
-  const y=Math.round(Math.sin(time/450));
-  box(5,38,39,2,'#10122155');
-  ctx.save();
-  ctx.translate(0,y);
-  box(6,4,35,30,ink);
-  box(8,2,31,32,ink);
-  box(8,4,31,28,body);
-  box(8,4,28,26,highlight);
-  box(11,7,22,18,ink);
-  box(12,8,20,16,'#19293d');
-  for(const x of [16,26]) box(x,12,2,time%3400<110 && time!==null ? 1 : 4,green);
-  box(19,19,6,1,green);
-  box(18,18,1,1,green);
-  box(25,18,1,1,green);
-  box(12,27,9,1,body);
-  box(31,27,2,2,'#fb896d');
-  box(3,34,38,4,ink);
-  box(5,33,33,3,body);
-  for(let i=0;i<10;i++) box(6+i*3,33,2,2,highlight);
-  box(41,12,5,1,green);
-  box(43,10,1,5,green);
-  ctx.restore();
 });

@@ -15,7 +15,7 @@
   --haze: #19192b;
   --clear: #19192b00;
 }
-[data-theme="light"] .skyline { --haze: #fff9e9; --clear: #fff9e900; }
+[data-theme="light"] .skyline { --haze: #fdfbff; --clear: #fdfbff00; }
 #bogota {
   position: absolute;
   right: 0;

@@ -1,31 +1,62 @@
-/* File browser and terminal */
-#workspace[data-mode=cli] .workspace-content { max-width:1580px; padding:20px clamp(16px,2.8vw,42px) 32px }
-#cli {
-  display:grid; grid-template-columns:minmax(190px,20%) minmax(0,1fr); gap:14px;
-  --screen:clamp(430px,calc(100dvh - 128px),940px);
+/* The shell starts with an empty prompt. Tabs only appear when a document opens. */
+#workspace[data-mode=cli] { display:flex; flex-direction:column; height:100dvh; min-height:0 }
+#workspace[data-mode=cli] .workspace-content { display:flex; flex:1; min-height:0; width:100%; max-width:none; padding:0; margin:0 }
+#workspace[data-mode=cli] .workspace-top { flex:none }
+#workspace[data-mode=cli] #workspace-nav { display:none }
+#workspace[data-mode=cli] .workspace-top { grid-template-columns:minmax(0,1fr) auto }
+#workspace[data-mode=cli] #workspace-route { max-width:none }
+#cli { flex:1; min-width:0; position:relative }
+#cli .terminal { height:100%; display:flex; flex-direction:column; border:0; border-radius:0; background:var(--base) }
+#cli #terminal-tabs { flex:none }
+#cli #terminal-tabs:not(:has(button:nth-child(2))) { display:none }
+#terminal-shell-panel { min-height:0; flex:1; display:flex }
+#terminal-tab-panels { overflow:auto; overscroll-behavior:contain }
+#terminal-tab-panels:has(.terminal-document:not([hidden])) { flex:1 }
+#terminal-tab-panels .terminal-document { max-width:1360px; margin:auto }
+#cli .terminal-screen { flex:1; min-width:0; overflow:hidden; background:var(--base) }
+#workspace[data-mode=cli] #cli .terminal-body {
+  position:absolute; inset:0; padding:clamp(20px,3vw,46px); font-size:clamp(.9rem,1.24vw,1.08rem);
+  line-height:1.75; min-height:0; height:100%; max-height:none; overflow:auto;
+  color:#f4f3ff; transition:background .35s ease; pointer-events:none;
 }
-#files,.terminal { border:var(--edge); border-radius:10px; background:var(--mantle); min-width:0 }
-#files { align-self:start; display:flex; flex-direction:column; position:sticky; top:92px; height:var(--screen) }
-#file-toggle {
-  display:flex; gap:10px; padding:13px 15px; align-items:center; text-align:left;
-  color:var(--text); border-bottom:var(--edge); font:600 .92rem var(--display);
+#workspace #cli .terminal-body:has(.terminal-entry) {
+  --shade:#0b0e25e0;
+  background:linear-gradient(var(--shade) var(--output-end), transparent calc(var(--output-end) + 130px));
+  pointer-events:auto;
 }
-#file-toggle:after { content:'+'; margin-left:auto; color:var(--peach) }
-#file-toggle[aria-expanded=true]:after { content:'−' }
-#file-tree { flex:1; overflow:auto; padding:8px; scrollbar-width:thin }
-#file-tree button {
-  display:block; width:100%; text-align:left; border-radius:4px; padding:clamp(5px,.8dvh,9px) 7px;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:.74rem/1.34 var(--mono); color:var(--text);
+#cli #terminal-prompt { pointer-events:auto; cursor:text; padding-right:42px; align-items:baseline }
+#cli #prompt,.terminal-entry .input-line { color:#ffce9c }
+#cli #command { color:inherit; caret-color:currentColor; font-size:1em }
+#cli #command:placeholder-shown { caret-color:transparent }
+#cli .command-field:has(input:placeholder-shown):after {
+  content:''; position:absolute; left:0; top:18%; height:64%; width:.55em;
+  border:1px solid currentColor; pointer-events:none;
 }
-#file-tree button[data-dir*="/"] { color:var(--muted); padding-left:12px }
-#file-tree button span { color:var(--green) }
-#file-tree button:hover { color:var(--text); background:var(--surface) }
-#file-tree button[aria-current] { background:var(--wash); color:var(--peach) }
-#file-tree button:last-child { color:var(--lavender) }
-#cli .terminal { align-self:start; background:var(--panel) }
-#cli .terminal-top { background:var(--mantle); font-size:.72rem; overflow-wrap:anywhere; min-height:44px; padding-block:8px }
-.terminal-top i:nth-child(2) { background:#f4d28f }
-.terminal-top i:last-child { background:#94d9a1 }
+#cli .command-field:has(input:placeholder-shown:focus):after { background:currentColor }
+@media(prefers-reduced-motion:no-preference) {
+  #cli .command-field:has(input:placeholder-shown:focus):after { animation:cursor-blink 1.25s steps(1) infinite }
+}
+#cli .command-ghost { color:inherit; opacity:.65 }
+#terminal-backdrop { display:none }
+.classic :is(.city,sky-life,.landscape-toggle) { display:none!important }
+.classic #terminal-prompt { margin-right:0 }
+.classic #terminal-backdrop { display:block; width:90%; max-width:1100px; opacity:.48 }
+#cli .terminal-screen:not(.classic):after {
+  position:absolute; inset:0; content:''; pointer-events:none;
+  background:linear-gradient(#10152ed9,transparent 32%); z-index:-1;
+}
+#cli #portfolio-pet:not(:has([aria-expanded=true])) { display:none }
+#cli #portfolio-pet { position:absolute; inset:auto 10px 10px auto; width:166px; height:72px }
+#cli #pet-sprite { width:152px; height:64px; inset:auto 0 0 auto }
+#cli #pet-bubble { bottom:68px; right:0; --cloud-tail-x:calc(100% - 76px) }
+@media(max-width:850px) {
+  #workspace[data-mode=cli] .workspace-top { grid-template-columns:auto minmax(0,1fr) auto; row-gap:0 }
+  #workspace[data-mode=cli] .workspace-top .route-field { grid-row:2 }
+  #cli #command, #cli .command-field { font-size:16px }
+  #cli #terminal-prompt { row-gap:0 }
+  #cli .command-field { flex:1 1 8ch; min-width:6ch }
+}
+
 #cli #terminal-tabs { background:var(--mantle); padding:0 10px; scrollbar-width:thin }
 #cli #terminal-tabs button {
   color:var(--muted); border:0; border-radius:0; box-shadow:none; background:none; margin:0;
@@ -34,33 +65,6 @@
 #terminal-tab-shell::before { content:'>_ '; color:var(--green) }
 #cli #terminal-tabs button[aria-selected=true] { color:var(--peach); box-shadow:inset 0 -2px; background:var(--wash) }
 #cli #terminal-tabs button:hover { color:var(--text) }
-.terminal-screen {
-  background:radial-gradient(circle at 80% 80%,#7467ac13,transparent 60%),var(--base);
-}
-#terminal-backdrop { width:min(68%,40rem); left:auto; top:auto; right:0; bottom:0; transform:none; opacity:.11 }
-#workspace .terminal-body { height:calc(var(--screen) - 136px); padding:clamp(18px,2.6vw,46px); font-size:.87rem; line-height:1.76 }
-.boot { display:flex; align-items:center; gap:18px; margin-bottom:22px }
-pixel-pc canvas { display:block; width:100%; image-rendering:pixelated }
-pixel-pc { display:block; width:clamp(84px,9vw,134px); flex:none }
-.boot .terminal-welcome { font:600 clamp(1.7rem,3.5vw,3.8rem)/1 var(--pixel-control-font); margin:0 0 4px; color:var(--text) }
-.terminal-welcome span { color:var(--green) }
-.os-caption { color:var(--muted); font-size:.78rem }
-.swatches { display:flex; gap:3px; margin-top:10px }
-.swatches i { width:22px; height:9px; background:var(--peach) }
-.swatches i:nth-child(2) { background:var(--red) }
-.swatches i:nth-child(3) { background:var(--lavender) }
-.swatches i:nth-child(4) { background:var(--blue) }
-.swatches i:nth-child(5) { background:var(--green) }
-.swatches i:nth-child(6) { background:var(--muted) }
-#shortcuts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px }
-#shortcuts button,#cli .terminal-bottom button {
-  color:var(--green); padding:7px 12px; font:500 .78rem var(--mono);
-  border:var(--edge); border-radius:5px; background:var(--mantle); box-shadow:none;
-}
-#shortcuts button:before { content:'$ '; opacity:.7 }
-#shortcuts button:hover,#cli .terminal-bottom button:hover { border-color:var(--green) }
-#terminal-prompt { border-top:var(--edge); padding-top:14px }
-#cli .terminal-bottom { align-items:center; padding:6px 12px; background:var(--mantle) }
 .terminal-entry .output { margin-top:6px }
 .terminal-entry button[data-exec] { display:inline-block; padding-block:4px }
 #cli .terminal-document { padding:16px clamp(16px,2vw,32px) 32px; container-type:inline-size }
@@ -71,30 +75,10 @@ pixel-pc { display:block; width:clamp(84px,9vw,134px); flex:none }
 #station a { color:var(--muted); font:500 .85rem var(--mono); text-decoration:none; padding:12px 0 }
 #station #next-section { color:var(--peach); margin-left:auto }
 #station a:hover { text-decoration:underline; text-underline-offset:4px }
-:is(#files,#station) #portfolio-pet { position:relative; inset:auto; flex:none; height:68px; width:144px; margin-top:auto; align-self:end }
-:is(#files,#station) #pet-sprite { width:132px; height:auto; aspect-ratio:76/32; bottom:4px; right:5px }
-:is(#files,#station) #pet-bubble { bottom:62px; right:0; --cloud-tail-x:calc(100% - 64px) }
-#files #pet-bubble { left:0; right:auto; --cloud-tail-x:68px }
-#files #portfolio-pet { align-self:start }
-#files:has(#file-tree[hidden]) { height:auto }
-#cli:has(#file-tree[hidden]) { grid-template-columns:155px minmax(0,1fr) }
-#files:has(#file-tree[hidden]) #pet-bubble { top:100%; bottom:auto }
+#station #portfolio-pet { position:relative; inset:auto; flex:none; height:68px; width:144px; margin-top:auto; align-self:end }
+#station #pet-sprite { width:132px; height:auto; aspect-ratio:76/32; bottom:4px; right:5px }
+#station #pet-bubble { bottom:62px; right:0; --cloud-tail-x:calc(100% - 64px) }
 @media(max-width:850px) {
-  #workspace[data-mode=cli] .workspace-content { padding:10px }
-  #cli,#cli:has(#file-tree[hidden]) { grid-template-columns:minmax(0,1fr); gap:8px }
-  #files { position:relative; top:auto; height:auto; z-index:2 }
-  #file-toggle { padding-right:110px; min-height:48px }
-  #file-tree { max-height:45dvh }
-  #files #portfolio-pet { position:absolute; inset:0 2px auto auto; width:94px; height:45px }
-  #files #pet-sprite { width:90px; height:40px; bottom:0 }
-  #files #pet-bubble { top:100%; left:auto; right:0; bottom:auto; --cloud-tail-x:85% }
-  #workspace[data-mode=cli] #cli .terminal-body { height:auto; overflow:auto; min-height:310px; max-height:58dvh; padding:14px; font-size:.8rem }
-  .boot { gap:12px }
-  #shortcuts { gap:6px }
-  #shortcuts button { padding:8px }
-  #terminal-keyboard-hint { display:none }
-  .os-caption { font-size:.7rem }
-  #terminal-prompt .command-field { flex-basis:100% }
   #station { gap:10px }
   #station a { font-size:.74rem }
   #station #portfolio-pet { width:90px; height:56px }
@@ -103,8 +87,6 @@ pixel-pc { display:block; width:clamp(84px,9vw,134px); flex:none }
 @media(max-width:420px) {
   #station a:first-child { display:none }
   #station #next-section { margin-left:0; margin-right:auto }
-  pixel-pc { width:62px }
-  .boot .terminal-welcome { font-size:1.42rem }
 }
 /* Project reader */
 #project-dialog { width:min(1220px,95vw); border-radius:14px; border:var(--edge); background:var(--base); container-type:inline-size }
@@ -149,23 +131,19 @@ pixel-pc { display:block; width:clamp(84px,9vw,134px); flex:none }
   .reader-controls { gap:3px }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .terminal-welcome span { animation:cursor-blink 1.15s steps(1) infinite }
   @keyframes cursor-blink { 50% { opacity:0 } }
   #launcher[open],.credential-card:not([hidden]),.terminal-entry,#media-dialog[open] { animation:arrive .24s ease-out }
   @keyframes arrive { from { opacity:0; transform:translateY(9px) } }
-  #catalog .project-card,.swap-photo,.pet-bio canvas,.study-trail button,.letter button,.preview-case img { transition:transform .2s ease-out,background .2s,color .2s }
+  #catalog .project-card,.swap-photo,.study-trail button,.letter button,.preview-case img { transition:transform .2s ease-out,background .2s,color .2s }
   #catalog:not(.list-view) .project-card:hover,.letter button:hover { transform:translateY(-4px) }
   .swap-photo:hover { transform:rotate(12deg) }
-  .pet-bio button:hover canvas { transform:translateY(-6px) }
   .preview-case:hover img { transform:scale(1.03) }
   .study-trail button:hover { transform:translateX(4px) }
   #pet-sprite[aria-expanded=true] canvas { animation:wake .38s steps(5) }
   @keyframes wake { 50% { transform:translateY(-7px) } }
 }
 
-#files { z-index:3 }
-#file-tree button:focus-visible { outline-offset:-3px }
-#workspace .terminal-body { scroll-padding:12px }
+
 #workspace #terminal-tabs { scroll-margin-top:150px }
 .terminal-document .case-section { scroll-margin-top:175px }
 #sky-palo {
@@ -177,9 +155,6 @@ pixel-pc { display:block; width:clamp(84px,9vw,134px); flex:none }
   #sky-palo { right:27%; bottom:3cqw; height:8cqw }
 }
 @media(max-width:850px) {
-  #files #file-toggle { padding-right:112px }
-  #files #file-tree button { padding-block:12px }
-  #files #portfolio-pet #pet-bubble { max-width:calc(100vw - 28px) }
   #cli .terminal-close { position:absolute; right:12px; top:12px; z-index:1 }
   #cli .terminal-document { position:relative; padding-top:52px }
 }

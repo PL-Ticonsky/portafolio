@@ -21,9 +21,10 @@ Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run
 - Abre la lupa o pulsa `Ctrl+K` o `Cmd+K` para saltar a una sección, buscar una tecnología, cambiar el tema o iniciar Pong. Usa las flechas y Enter para elegir.
 - La estrella guarda proyectos en este navegador. En Friendly puedes filtrarlos y en CLI puedes listarlos con `saved`. Si el navegador bloquea el almacenamiento, la selección dura hasta la siguiente recarga.
 - Usa las flechas izquierda y derecha para pasar de una ficha a otra dentro de los resultados actuales. Al ampliar una imagen, las flechas recorren su galería.
-- En **Sobre mí**, intercambia los retratos y saluda a Palo y a Triton. En **Certificaciones**, selecciona un curso para ampliar o descargar su diploma.
-- En **Conversemos**, el borrador se comparte entre ambos modos en memoria. Se descarta al recargar. Abrir el correo requiere un cliente configurado y el envío lo hace el visitante.
-- El explorador de la terminal abre carpetas, fichas y Pong. Prueba `find python`, `history`, `theme`, `pet palo` o `pet ticon`. Pulsa `Ctrl+L` en el campo de comandos para limpiar la salida. La URL conserva la pestaña activa, sin historial de órdenes ni progreso de la partida.
+- En **Sobre mí**, intercambia los retratos y amplía las fotos de Palo y Triton. En **Certificaciones**, selecciona un curso para ampliar o descargar su diploma.
+- En **Conversemos**, pulsa **Nuevo mensaje** debajo de los contactos. El borrador se comparte entre ambos modos en memoria. Se descarta al recargar. Abrir el correo requiere un cliente configurado y el envío lo hace el visitante.
+- La terminal inicia en la raíz virtual `~/ticonsky`. Al volver desde Friendly o recargar la página se cierran las pestañas y se limpia la salida. Usa `help` o `?` para descubrir los comandos. Prueba `cd portafolio`, `run pulso`, `find python`, `history`, `theme`, `pet palo`, `pet ticon` y `game`. Pulsa `Ctrl+L` para limpiar la salida.
+- Pulsa el paisaje de la portada o la terminal para ampliar Bogotá. También puedes escribir `bogota`. El sol o la luna cambian la iluminación del panorama sin modificar el tema del sitio. El control de pantalla completa oculta la interfaz del navegador si está disponible. Sal con Escape o ×. El comando `wallpaper` alterna entre Bogotá y el fondo clásico.
 
 ## Recorrido
 
@@ -31,11 +32,11 @@ Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run
 - En Friendly, combina palabras en cualquier orden con un filtro por tecnología. Por ejemplo, busca `grafos busquedas` y elige JavaScript. El control de lista guarda tu vista preferida en el navegador.
 - **Copiar enlace** genera una URL de la ficha en el idioma actual y en el servidor que estés usando. Para compartirla fuera del equipo, cópiala desde el sitio publicado.
 - Recorre las capturas ampliadas con las flechas del teclado, los botones o un gesto horizontal.
-- Cada tarjeta abre la ficha del proyecto. El control `<<` sirve para regresar o cerrar una vista. Escape también cierra los diálogos. Los diálogos tienen foco contenido y devuelven el foco al cerrarse.
+- Cada tarjeta abre la ficha del proyecto. El control `×` sirve para regresar o cerrar una vista. Escape también cierra los diálogos. Los diálogos tienen foco contenido y devuelven el foco al cerrarse.
 - CLI: `ls`, `tree`, `cd`, `pwd`, `help`, `clear`, `run` y `game`. Por ejemplo, `cd ~/ticonsky/portafolio/pulso` entra a Pulso, `cd ..` sube un nivel y `cd ~` vuelve a `ticonsky`.
 - `ls` lista las subcarpetas del directorio actual. Dentro de una ficha indica cómo abrirla.
 - La terminal sugiere comandos, proyectos y secciones mientras escribes. Tab acepta la sugerencia visible o avanza el foco si no hay una. Las flechas arriba/abajo recorren los comandos previos. `/` enfoca la búsqueda fuera de campos y diálogos.
-- En CLI, `ls` lista carpetas dentro de la terminal y `cd` muestra el resumen y tecnologías del proyecto. Cambiar de modo conserva selección, búsqueda e historial durante la sesión.
+- En CLI, `ls` lista carpetas dentro de la terminal y `cd` muestra el resumen y tecnologías del proyecto. Cambiar de modo conserva la búsqueda y el historial de comandos durante la sesión.
 - La URL guarda el modo y la ficha de Friendly, por ejemplo `/#mode=friendly&project=pulso`.
 - El selector de la cabecera permite elegir español, inglés o chino simplificado. La elección se guarda en el navegador. Para compartir un idioma, usa `?lang=en` o `?lang=zh-Hans` antes de la ruta.
 - La búsqueda y el historial se reinician al recargar la página, incluido el cambio de idioma. Los comandos de la terminal son simulados.
@@ -78,7 +79,7 @@ Las pruebas cubren el catálogo, los filtros, los guardados y las rutas. La prue
 ## Estructura
 
 - `index.html` y `404.html` contienen la portada y la página de error. Los archivos de rastreo y verificación también están en la raíz.
-- `src/app.js` conecta Friendly y CLI. `src/styles.css` contiene los estilos generales y `src/catalog.css` los de portada, catálogo y galería. `src/studio.css` y `src/workbench.css` definen las secciones, el explorador y el lector de proyectos.
+- `src/app.js` conecta Friendly y CLI. `src/styles.css` contiene los estilos generales y `src/catalog.css` los de portada, catálogo y galería. `src/studio.css` y `src/workbench.css` definen las secciones, la terminal y el lector de proyectos. `src/panorama.css` controla la vista ampliada de Bogotá y los detalles del tema claro.
 - `src/projects/` contiene el catálogo, las fichas y las rutas virtuales de la terminal.
 - `src/profile/` contiene los datos del perfil y su panel lateral.
 - `src/art/` y `src/pets/` contienen las ilustraciones y las mascotas.

@@ -1,12 +1,12 @@
 import {createSavedProjects} from './projects/saved.js';
 import {mountLauncher} from './ui/launcher.js';
 import {renderSection} from './profile/sections.js';
-import './art/bogota.js';
+import {expandBogota} from './art/bogota.js';
 import './ui/gallery.js';
 import {indexProjects, filterProjects} from './projects/catalog.js';
 import {language, t} from './i18n/i18n.js';
 import './art/contact-art.js?v=tinta-1';
-import './art/about-art.js?v=tinta-1';
+import './art/about-art.js?v=3';
 import {mountPong} from './pong.js?v=2';
 import {petFacts} from './pets/pet-facts.js';
 import {projectCases} from './projects/project-cases.js?v=caratulas-2';
@@ -14,10 +14,11 @@ import {projects,resolveDirectory,listFolders,getFolder} from './projects/projec
 import {profilePages,contactLinks} from './profile/profile.js?v=fotos-perfil-3';
 const $=s=>document.querySelector(s);
 const modeSwitch = $('#mode-switch');
-const compact = matchMedia('(max-width: 850px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMenu = $('#mobile-menu-links');
 const terminalHelp = [
+ ['bogota', 'Ampliar Bogotá'],
+ ['wallpaper', 'Alternar Bogotá y el fondo clásico'],
  ['ls', 'Listar la carpeta actual'],
  ['tree', 'Ver la estructura de ticonsky'],
  ['cd <ruta>', 'Entrar en una carpeta'],
@@ -154,10 +155,21 @@ function setMode(mode) {
  const isCli = mode === 'cli';
  state.mode = mode;
  $('#workspace').dataset.mode = mode;
+ $('#workspace').dispatchEvent(new Event('modechange'));
  modeSwitch.setAttribute('aria-checked', isCli);
  modeSwitch.title = t(isCli ? 'Cambiar a Friendly' : 'Cambiar a CLI');
  $('#mode-switch-label').textContent = isCli ? 'CLI' : 'Friendly';
- if (isCli) loadTerminalBackdrop();
+ if (isCli) {
+  $('.terminal-screen').classList.remove('classic');
+  for (const tab of terminalTabs.querySelectorAll('[data-terminal-tab]:not(#terminal-tab-shell)')) {
+   closeTerminalTab(tab.dataset.terminalTab);
+  }
+  $('#terminal-output').replaceChildren();
+  commandInput.value = '';
+  state.historyIndex = state.history.length;
+  state.draft = '';
+  updateCompletion();
+ }
 }
 modeSwitch.onclick = () => {
  if (state.mode === 'cli') {
@@ -166,9 +178,7 @@ modeSwitch.onclick = () => {
    profilePages.some(item=>item.id===tab) ? tab : 'portafolio';
   goToDirectory(directory,'friendly');
  } else {
-  const page = profilePages.find(item=>item.id===state.directory);
-  if (page) launchEntry(page);
-  else goToDirectory(state.directory, 'cli');
+  goToDirectory('', 'cli');
  }
 };
 
@@ -183,7 +193,7 @@ function directoryParams(directory, mode) {
  const project = directory.includes('/') ? getFolder(directory).id : '';
  return {
   mode,
-  page:section === 'portafolio' ? '' : section,
+  page:mode==='cli' ? (directory && !project ? section : '') : section==='portafolio' ? '' : section,
   project:mode === 'friendly' ? project : '',
   dir:mode === 'cli' && project ? directory : '',
   tab:''
@@ -196,7 +206,6 @@ function selectDirectory(directory) {
  state.directory = directory;
  const path = '~/' + directoryPath(directory);
  $('#prompt').textContent = `${path} $`;
- $('#terminal-title').textContent = path;
  renderWorkspaceRoute(directory, state.mode);
 }
 function folderButton(directory) {
@@ -221,10 +230,20 @@ function execute(raw){
  state.history.push(raw);state.historyIndex=state.history.length;state.draft='';
  const [command,...args]=raw.split(/\s+/);const arg=args.join(' ');let output='',error=false,after;
  if(command==='clear'&&!args.length){$('#terminal-output').replaceChildren();$('#command').value='';return}
- if(command==='help'&&!args.length)output = escape(terminalHelp.map(([command, description]) => {
+ if((command==='help'||command==='?')&&!args.length)output = escape(terminalHelp.map(([command, description]) => {
   const label = language === 'es' ? command : command.replace('ruta','path').replace('texto','query');
   return label.padEnd(20) + t(description);
  }).join('\n') + '\n\n' + t('Tab acepta la sugerencia. ↑ y ↓ recorren el historial.'));
+ else if (command==='bogota' && !args.length) {
+  after = () => expandBogota($('.terminal-screen'));
+ }
+ else if (command==='wallpaper' && !args.length) {
+  loadTerminalBackdrop();
+  $('.terminal-screen').classList.toggle('classic');
+  $('#terminal-output').replaceChildren();
+  commandInput.value='';
+  return;
+ }
  else if(command==='pwd'&&!args.length)output=escape('/'+directoryPath(state.directory));
  else if (command === 'tree' && !args.length) output = '<button data-terminal-folder="ticonsky">ticonsky/</button>\n' + terminalTree();
  else if (command === 'ls' && !args.length) {
@@ -288,8 +307,7 @@ function execute(raw){
  else{output=terminalCommands.includes(command)?t('Argumentos no válidos. Consulta help.'):escape(t('Comando no disponible: {command}. Escribe help.', {command}));error=true}
  const line = append(raw,output,error);if(after)after(line);$('#command').value='';
  const body = $('.terminal-body');
- if (compact.matches && !body.closest('[hidden]')) commandInput.scrollIntoView({block:'nearest'});
- else body.scrollTop = body.scrollHeight;
+ body.scrollTop = body.scrollHeight;
 }
 const commandInput = $('#command');
 const ghostPrefix = $('#command-ghost-prefix');
@@ -344,10 +362,19 @@ function submitCommand() {
  commandInput.focus({ preventScroll: true });
  updateCompletion();
 }
-$('#terminal-help').onclick = () => {
- execute('help');
- $('#command').focus({ preventScroll: true });
-};
+const screenBody = $('.terminal-body');
+const promptLine = $('#terminal-prompt');
+const shade = new ResizeObserver(()=>{
+ const end = promptLine.offsetTop + promptLine.offsetHeight + 12;
+ screenBody.style.setProperty('--output-end',end+'px');
+});
+for (const block of [screenBody,promptLine,$('#terminal-output')]) shade.observe(block);
+screenBody.addEventListener('click',event=>{
+ if (event.target.closest('button') || getSelection().toString()) return;
+ if (event.clientY > promptLine.getBoundingClientRect().bottom+20 && !$('.terminal-screen').classList.contains('classic')) {
+  expandBogota($('.terminal-screen'));
+ } else commandInput.focus({preventScroll:true});
+});
 $('#terminal-output').onclick = event => {
  const folder = event.target.closest('[data-terminal-folder]');
  if (!folder) return;
@@ -592,6 +619,7 @@ routeInput.addEventListener('keydown', event => {
 });
 
 function syncRoute() {
+ document.querySelector('dialog.mail-dialog[open]')?.close();
  const params = new URLSearchParams(location.hash.slice(1));
  const requestedMode = params.get('mode');
  const requestedPage = params.get('page');
@@ -610,7 +638,12 @@ function syncRoute() {
   location.replace(missing);
   return;
  }
- const isCliRoot = mode === 'cli' && params.get('page') === 'inicio';
+ const enteringCli = mode==='cli' && state.mode!=='cli';
+ if (enteringCli) {
+  for (const key of ['page','dir','tab','project']) params.delete(key);
+  history.replaceState(history.state,'','#'+params);
+ }
+ const isCliRoot = mode==='cli' && (enteringCli || requestedPage==='inicio' || (!requestedPage && !requestedDirectory));
  if (mode === 'friendly' && params.get('page') === 'inicio') {
   params.delete('page');
   params.delete('project');
@@ -627,7 +660,7 @@ function syncRoute() {
  selectDirectory(directory);
  $('#friendly').hidden = mode !== 'friendly' || section !== 'portafolio';
  const pet = $('#portfolio-pet');
- const petHost = mode==='cli' ? $('#files') : page ? $('#station') : $('.skyline');
+ const petHost = mode==='cli' ? $('#cli') : page ? $('#station') : $('.skyline');
  $('#station').hidden = mode==='cli';
  $('#station a').onclick = event => {
   if (state.directory==='portafolio') {
@@ -680,7 +713,6 @@ function syncRoute() {
   const view = $(mode==='cli' ? '#cli' : page ? '#profile-page' : '#friendly');
   view.animate([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
  }
- if (mode==='cli') highlightFolder();
  document.title = (project ? t(projectCases[project.id]?.title || project.name) : mode==='cli' ? 'Ticonsky OS' : page ? t(page.name) : t('Proyectos')) + ' · Josué Urrego López';
  activeProfilePage = section;
 }
@@ -722,7 +754,7 @@ let activeProfilePage = '';
 function updateProfileLinks(mode, currentPage) {
  for (const link of document.querySelectorAll('[data-profile-link]')) {
   const id = link.dataset.profileLink;
-  link.href = id === 'portafolio' ? `#mode=${mode}` : `#mode=${mode}&page=${id}`;
+  link.href = id === 'portafolio' && mode==='friendly' ? `#mode=${mode}` : `#mode=${mode}&page=${id}`;
   if (id === currentPage) link.setAttribute('aria-current', 'page');
   else link.removeAttribute('aria-current');
  }
@@ -779,7 +811,6 @@ function activateTerminalTab(id) {
     const directory = profilePages.some(item=>item.id===id) ? id : 'portafolio/'+id;
     selectDirectory(directory);
     updateProfileLinks('cli',sectionFor(directory));
-    highlightFolder();
     for (const [key,value] of Object.entries(directoryParams(directory,'cli'))) {
      if (key!=='tab') value ? params.set(key,value) : params.delete(key);
     }
@@ -923,33 +954,9 @@ for (const nav of [$('#workspace-nav'), mobileMenu, $('#profile-nav')]) {
  });
 }
 
-const files = $('#file-tree');
-const fileToggle = $('#file-toggle');
-const fileNarrow = matchMedia('(max-width: 850px)');
-function expandFiles(open) {
- files.hidden = !open;
- fileToggle.setAttribute('aria-expanded',String(open));
-}
-expandFiles(!fileNarrow.matches);
-fileNarrow.addEventListener('change',()=>expandFiles(!fileNarrow.matches));
-fileToggle.onclick = () => expandFiles(files.hidden);
-files.innerHTML = `<button data-exec="cd ~/ticonsky/portafolio" data-dir="portafolio">▾ portafolio</button>
- ${entries.map(({project,details})=>`<button data-dir="portafolio/${project.id}" data-exec="run ~/ticonsky/portafolio/${project.id}">
- <span>◇</span> ${escape(t(details?.title || project.name))}</button>`).join('')}
- ${profilePages.map(page=>`<button data-dir="${page.id}" data-exec="run ~/ticonsky/${page.id}">▸ ${t(page.name)}</button>`).join('')}
- <button data-exec="game">✦ Pong</button>`;
-for (const button of files.querySelectorAll('button')) button.title=button.textContent.trim();
-$('#shortcuts').innerHTML = ['ls','tree','help','game','pet ticon'].map(cmd=>`<button type="button" data-exec="${cmd}">${cmd}</button>`).join('');
-function highlightFolder() {
- for(const el of files.querySelectorAll('[data-dir]')) {
-  if(el.dataset.dir===state.directory) el.setAttribute('aria-current','location');
-  else el.removeAttribute('aria-current');
- }
-}
 $('#cli').addEventListener('click', event => {
  const button=event.target.closest('[data-exec]');
  if(!button) return;
- if(fileNarrow.matches) expandFiles(false);
  activateTerminalTab('shell');
  execute(button.dataset.exec);
  updateCompletion();
@@ -957,7 +964,7 @@ $('#cli').addEventListener('click', event => {
 function launchEntry(entry) {
  if (state.mode!=='cli') {
   window.addEventListener('hashchange',()=>{if(state.mode==='cli') launchEntry(entry);},{once:true});
-  goToDirectory(profilePages.includes(entry) ? entry.id : 'portafolio','cli');
+  goToDirectory('','cli');
   return;
  }
  activateTerminalTab('shell');
@@ -966,7 +973,16 @@ function launchEntry(entry) {
 mountLauncher([
  {name:t('Proyectos'),group:'Friendly',run:()=>goToDirectory('portafolio','friendly')},
  ...profilePages.map(page=>({name:t(page.name),group:'@ticonsky',keywords:page.id,run:()=>state.mode==='cli'?launchEntry(page):goToDirectory(page.id)})),
- {name:'Terminal',group:'CLI',run:()=>{goToDirectory('portafolio','cli');activateTerminalTab('shell');}},
+ {name:t('Ayuda'),group:'CLI',keywords:'help ls tree',run:()=>{
+  const showHelp=()=>{activateTerminalTab('shell');execute('help');};
+  if (state.mode==='cli') showHelp();
+  else {
+   window.addEventListener('hashchange',showHelp,{once:true});
+   goToDirectory('','cli');
+  }
+ }},
+ {name:'Terminal',group:'CLI',run:()=>{activateTerminalTab('shell');goToDirectory('','cli');}},
+ {name:t('Ampliar Bogotá'),group:'Pixel art',run:()=>expandBogota($('.skyline').offsetWidth ? $('.skyline') : document.body)},
  {name:'Pong',group:'CLI',keywords:'game',run:()=>launchEntry(pongEntry)},
  {name:t('Cambiar tema'),group:'◐',run:()=>$('#theme-switch').click()},
  {name:t('Música'),group:'♫',run:()=>$('#music-switch').click()},

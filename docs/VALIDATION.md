@@ -2,7 +2,7 @@
 
 ## Reestructuración del 13 de diciembre de 2026
 
-Se ejecutaron diez pruebas con `node --test` y cuatro recorridos en Edge con `scripts/check-browser.cjs`. El script combina anchos de 390 y 1280 píxeles con movimiento normal y reducido. Comprueba mascotas, guía, proyectos guardados, búsqueda rápida, galería, lector, apertura de pestañas, recarga, comandos, cambios de sección, conservación del borrador entre modos y controles de Pong.
+Se ejecutaron diez pruebas con `node --test` y cuatro recorridos en Edge con `scripts/check-browser.cjs`. El script combina anchos de 390 y 1280 píxeles con movimiento normal y reducido. Comprueba mascotas, guía, proyectos guardados, búsqueda rápida, galería, lector, ampliación de Bogotá desde la portada y la terminal, cambio de iluminación, apertura de pestañas, reinicio de la terminal en la raíz incluso con el perfil fijado en Friendly, comandos, cambios de sección, apertura de la carta y conservación del borrador entre modos y controles de Pong.
 
 Para repetir el recorrido en Windows, inicia `Iniciar.cmd`. Con Playwright disponible en el entorno de Node, ejecuta desde PowerShell
 

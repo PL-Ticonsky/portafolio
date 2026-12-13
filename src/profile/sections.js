@@ -1,6 +1,5 @@
 import {t} from '../i18n/i18n.js';
 import {credentials, aboutStories, contactLinks} from './profile.js?v=fotos-perfil-3';
-import {drawPalo, drawTicon} from '../pets/pet-sprites.js?v=1';
 import '../art/collectibles.js';
 
 const email = contactLinks.find(link => link.href.startsWith('mailto:'));
@@ -27,15 +26,11 @@ function about(page, id, figures) {
   </div>
   <section class="roommates">
     <h3>${t('Mis compañeros de escritorio')}<span>.</span></h3>
-    <div class="pet-album">${[palo,triton].map((pet,i)=>`<article>
+    <div class="pet-album">${[palo,triton].map(pet=>`<article>
       <div class="case-gallery">${figures([pet])}</div>
       <div class="pet-bio">
         <h4>${t(pet.title)}</h4>
         <p>${t(pet.description)}</p>
-        <button data-greet="${i}" aria-label="${t(i ? 'Despierta a Ticon' : 'Saluda a Palo')}" type="button">
-          <canvas width="${i?76:60}" height="${i?32:30}" aria-hidden="true"></canvas>
-          ${t(i ? 'Despierta a Ticon' : 'Saluda a Palo')} ↗
-        </button>
       </div>
     </article>`).join('')}</div>
     <p>${t(portrait.description)}</p>
@@ -73,23 +68,29 @@ function studies(page, id, figures) {
 }
 
 function contact(page, id) {
-  return `<div class="letter-layout">
-    <div class="address-book">
-      <div class="signal" aria-hidden="true"><contact-sparks></contact-sparks><contact-sword></contact-sword></div>
-      ${heading(id,page,'Información de contacto')}
-      <ul>${contactLinks.map(({label,href})=>`<li>
-        <a href="${href}" ${href.startsWith('https:')?'target="_blank" rel="noopener noreferrer"':''}>${t(label)} <span>↗</span></a>
-        ${href===email.href?`<button type="button" data-copy-email aria-live="polite">${t('Copiar')}</button>`:''}
-      </li>`).join('')}</ul>
-    </div>
+  return `<div class="contact-hero">
+    <contact-sparks class="contact-sparks" aria-hidden="true"></contact-sparks>
+    <contact-sword class="contact-sword" aria-hidden="true"></contact-sword>
+    <h2 id="${id}" tabindex="-1">${t(page.name)}<span>.</span></h2>
+    <div class="profile-page-intro"><p>${t(page.description)}</p></div>
+    <ul class="contact-links">
+      ${contactLinks.map(({label,href})=>`<li><a href="${href}" ${href.startsWith('https:')?'target="_blank" rel="noopener noreferrer"':''}>${t(label)}</a></li>`).join('')}
+    </ul>
+    <button type="button" class="compose" aria-haspopup="dialog"><pixel-mail aria-hidden="true"></pixel-mail>${t('Nuevo mensaje')}</button>
+  </div>
+  <dialog class="mail-dialog" aria-label="${t('Nuevo mensaje')}">
     <form class="letter">
-      <header><strong>${t('Nuevo mensaje')}</strong><pixel-mail aria-hidden="true"></pixel-mail></header>
+      <header><pixel-mail aria-hidden="true"></pixel-mail><strong>${t('Nuevo mensaje')}</strong>
+        <button type="button" class="mail-close" aria-label="${t('Cerrar')}">×</button>
+      </header>
+      <div class="recipient"><a href="${email.href}">${email.label}</a>
+        <button type="button" data-copy-email aria-live="polite">${t('Copiar')}</button></div>
       <label>${t('Asunto')}<input name="subject" required maxlength="120" placeholder="${t('¿De qué quieres hablar?')}"></label>
       <label>${t('Mensaje')}<textarea name="body" required rows="6" maxlength="1000" placeholder="${t('Hola, Josué…')}"></textarea></label>
       <button type="submit">${t('Abrir mi correo')} ↗</button>
       <small>${t('Se abrirá tu aplicación de correo con el borrador. Tú decides cuándo enviarlo.')}</small>
     </form>
-  </div>`;
+  </dialog>`;
 }
 
 function mailLink(address, values) {
@@ -102,21 +103,6 @@ export function renderSection(page, target, id, figures) {
   const swap = target.querySelector('.swap-photo');
   if (swap) {
     swap.onclick = () => swap.closest('.portrait').classList.toggle('swapped');
-    for (const button of target.querySelectorAll('[data-greet]')) {
-      const dog = button.dataset.greet === '1';
-      (dog ? drawTicon : drawPalo)(button.querySelector('canvas'),0);
-      button.onclick = event => {
-        event.stopPropagation();
-        if (dog) {
-          document.querySelector('#pet-sprite').scrollIntoView({block:'end'});
-          document.querySelector('#pet-sprite').click();
-        }
-        else {
-          if (document.querySelector('#profile-panel').inert) document.querySelector('#profile-toggle').click();
-          document.querySelector('#palo-sleep').click();
-        }
-      };
-    }
   }
   for (const button of target.querySelectorAll('[data-course]')) {
     button.onclick = () => {
@@ -129,6 +115,16 @@ export function renderSection(page, target, id, figures) {
   }
   const form = target.querySelector('.letter');
   if (!form) return;
+  const dialog = form.closest('dialog');
+  const compose = target.querySelector('.compose');
+  compose.onclick = () => {
+    dialog.showModal();
+    form.elements.subject.focus({preventScroll:true});
+  };
+  form.querySelector('.mail-close').onclick = () => dialog.close();
+  dialog.onclick = event => {
+    if (event.target === dialog) dialog.close();
+  };
   function fill() {
     for (const name of Object.keys(draft)) form.elements[name].value = draft[name];
   }

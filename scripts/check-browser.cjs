@@ -19,6 +19,26 @@ async function exercise(browser, width, reducedMotion) {
   };
 
   await page.goto(base);
+  await page.evaluate(async () => { await document.fonts.ready; });
+  async function panorama(selector) {
+    await click(selector);
+    await wait('#panorama[open]');
+    const rect = await page.locator('#panorama').boundingBox();
+    assert.equal(rect.width,width);
+    assert.equal(rect.height,844);
+    await click('#sky-time');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#panorama',{state:'hidden'});
+  }
+  async function checkRoot() {
+    await wait('#command');
+    assert.equal(await page.innerText('#prompt'),'~/ticonsky $');
+    assert.equal(await page.locator('#files, #shortcuts, .terminal-document, .terminal-entry').count(),0);
+    assert.equal(await page.locator('#terminal-tabs').isVisible(),false);
+    assert.equal(await page.getAttribute('#profile-toggle','aria-expanded'),'false');
+    assert.equal(await page.inputValue('#command'),'');
+  }
+  await panorama('.skyline .landscape-toggle');
   await click('#sky-palo');
   await wait('#palo-bubble');
   await click('#palo-close');
@@ -43,9 +63,15 @@ async function exercise(browser, width, reducedMotion) {
   await click('[data-step="-1"]');
   await click('[data-launch=careeros]');
   await wait('#terminal-panel-careeros');
+  await page.evaluate(() => localStorage.setItem('ticonsky.profile.mode', 'fixed'));
   await page.reload();
-  await wait('#terminal-panel-careeros');
-  await click('#terminal-tab-shell');
+  await checkRoot();
+  await panorama('.terminal-screen .landscape-toggle');
+  await command('ls');
+  assert.equal(await page.locator('[data-terminal-folder]').count(),4);
+  await command('cd portafolio');
+  await wait('#prompt:has-text("portafolio")');
+  await command('clear');
   await command('saved');
   await wait('.terminal-entry [data-exec]');
   await command('clear');
@@ -59,20 +85,26 @@ async function exercise(browser, width, reducedMotion) {
   await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="sobre-mi"]');
   await click('#profile-page .swap-photo');
-  await click('#profile-page [data-greet="1"]');
-  await click('#pet-close');
+  await click('#profile-page .pet-album a');
+  await wait('#media-dialog');
+  await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="certificaciones"]');
   await click('#profile-page [data-course="2"]');
   await click('#profile-page .credential-card:visible [data-gallery-image]');
   await wait('#media-dialog');
   await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="conversemos"]');
+  await click('#profile-page .compose');
   await page.fill('#profile-page textarea','Testing');
+  await click('#profile-page .mail-close');
   await click('#mode-switch');
-  await wait('#terminal-panel-conversemos');
+  await checkRoot();
+  await command('run conversemos');
+  await click('#terminal-panel-conversemos .compose');
   assert.equal(await page.inputValue('#terminal-panel-conversemos textarea'),'Testing');
-  if (width<850) await click('#file-toggle');
-  await click('#file-tree [data-exec=game]');
+  await page.keyboard.press('Escape');
+  await click('#terminal-tab-shell');
+  await command('game');
   await page.selectOption('[data-speed]','145');
   await click('[data-pong-toggle]');
   await page.keyboard.press('Space');

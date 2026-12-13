@@ -1,4 +1,9 @@
 export const translations = {
+  "Ampliar Bogotá": ["Expand Bogotá","全屏欣赏波哥大"],
+  "Alternar Bogotá y el fondo clásico": ["Switch between Bogotá and the classic background","切换波哥大与经典背景"],
+  "Cambiar hora del día": ["Switch day and night","切换日夜"],
+  "Pantalla completa": ["Full screen","全屏"],
+  "Escribe help para ver los comandos": ["Type help to see commands","输入 help 查看命令"],
   "Revisé hasta debajo del teclado.": ["I even looked under the keyboard.","我连键盘底下都找过了。"],
   "¿Volvemos al portafolio o abrimos la terminal?": ["Back to the portfolio or shall we open the terminal?","回到作品集还是打开终端？"],
   "Acceso rápido": ["Quick access","快速访问"],

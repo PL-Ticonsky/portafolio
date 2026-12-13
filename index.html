@@ -69,7 +69,7 @@
   ]
 }
 </script>
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="src/ui/theme.js?v=language-1"></script><link rel="stylesheet" href="src/styles.css?v=studio-2"><link rel="stylesheet" href="src/catalog.css?v=2"><link rel="stylesheet" href="src/studio.css?v=2"><link rel="stylesheet" href="src/workbench.css?v=2"><script type="module" src="src/app.js?v=studio-2"></script><script type="module" src="src/pets/pet.js?v=2"></script><script type="module" src="src/pets/palo.js?v=2"></script><script type="module" src="src/profile/profile-drawer.js?v=language-1"></script><script type="module" src="src/ui/mouse-guide.js?v=studio-2"></script><script type="module" src="src/ui/background-music.js?v=language-1"></script><script defer src="src/vercel-observability.js"></script></head>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="src/ui/theme.js?v=3"></script><link rel="stylesheet" href="src/styles.css?v=sky-3"><link rel="stylesheet" href="src/catalog.css?v=3"><link rel="stylesheet" href="src/studio.css?v=3"><link rel="stylesheet" href="src/workbench.css?v=3"><link rel="stylesheet" href="src/panorama.css"><script type="module" src="src/app.js?v=sky-3"></script><script type="module" src="src/pets/pet.js?v=2"></script><script type="module" src="src/pets/palo.js?v=2"></script><script type="module" src="src/profile/profile-drawer.js?v=language-1"></script><script type="module" src="src/ui/mouse-guide.js?v=sky-3"></script><script type="module" src="src/ui/background-music.js?v=language-1"></script><script defer src="src/vercel-observability.js"></script></head>
 <body>
 <a class="skip" href="#workspace">Saltar a proyectos</a>
 <aside id="mouse-guide" class="pixel-cloud" aria-label="Guía del portafolio" hidden>
@@ -156,6 +156,7 @@
 <section id="friendly" aria-label="Explorador visual">
   <header class="skyline">
     <sky-life aria-hidden="true"></sky-life><canvas id="bogota" width="300" height="110" aria-hidden="true"></canvas>
+    <button class="landscape-toggle" type="button" title="Ampliar Bogotá" aria-label="Ampliar Bogotá"><span aria-hidden="true">⛶</span></button>
     <button type="button" id="sky-palo" aria-label="Saluda a Palo" title="Saluda a Palo"></button>
     <div class="identity">
       <p class="skyline-location"><span aria-hidden="true">@ticonsky</span> · Bogotá, Colombia</p>
@@ -206,24 +207,24 @@
 </section>
 <section id="profile-page" class="profile-page" hidden aria-labelledby="profile-page-title"></section>
 
-<section id="cli" hidden aria-label="Terminal simulada"><aside id="files">
-    <button id="file-toggle" type="button" aria-expanded="true" aria-controls="file-tree"><span aria-hidden="true">▤</span> Explorador</button>
-    <div id="file-tree"></div>
-  </aside>
-  <div class="terminal"><div class="terminal-top"><span><i></i><i></i><i></i></span><span>ticonsky@portfolio: <span id="terminal-title">~/ticonsky/portafolio</span></span></div><div id="terminal-tabs" role="tablist" aria-label="Pestañas de la terminal">
+<section id="cli" hidden aria-label="Terminal simulada">
+  <div class="terminal"><div id="terminal-tabs" role="tablist" aria-label="Pestañas de la terminal">
   <button type="button" role="tab" id="terminal-tab-shell" aria-controls="terminal-shell-panel" aria-selected="true" data-terminal-tab="shell">Terminal</button>
 </div>
 <div id="terminal-shell-panel" role="tabpanel" aria-labelledby="terminal-tab-shell"><div class="terminal-screen">
   <canvas id="terminal-backdrop" width="112" height="63" data-src="assets/terminal-background.png" aria-hidden="true"></canvas>
-  <div class="terminal-body"><div class="boot">
-    <pixel-pc aria-hidden="true"></pixel-pc>
-    <div><p class="terminal-welcome">Ticonsky OS<span>_</span></p>
-    <span class="os-caption">Terminal simulada</span>
-    <div class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-  </div><p class="terminal-muted">Encuentra proyectos con find python o abre una carpeta con run.</p><div id="shortcuts"></div><div id="terminal-output" role="log" aria-label="Historial de terminal" aria-live="polite"></div><div id="terminal-prompt"><label for="command" id="prompt">~/ticonsky/portafolio $</label><div class="command-field"><input id="command" aria-label="Comando de terminal" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-describedby="terminal-keyboard-hint"><span class="command-ghost" aria-hidden="true"><span id="command-ghost-prefix"></span><span id="command-ghost-suffix"></span></span></div></div></div></div><div class="terminal-bottom"><button type="button" data-exec="clear">clear</button><span id="terminal-keyboard-hint">Tab acepta la sugerencia · ↑ ↓ historial</span><button id="terminal-help">Ayuda</button></div></div><div id="terminal-tab-panels"></div></div></section>
+  <button class="landscape-toggle" type="button" title="Ampliar Bogotá" aria-label="Ampliar Bogotá"><span aria-hidden="true">⛶</span></button>
+  <div class="terminal-body"><div id="terminal-output" role="log" aria-label="Historial de terminal" aria-live="polite"></div><div id="terminal-prompt"><label for="command" id="prompt">~/ticonsky $</label><div class="command-field"><input id="command" placeholder=" " title="Escribe help para ver los comandos" aria-label="Comando de terminal" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-description="Tab acepta la sugerencia · ↑ ↓ historial"><span class="command-ghost" aria-hidden="true"><span id="command-ghost-prefix"></span><span id="command-ghost-suffix"></span></span></div></div></div></div></div><div id="terminal-tab-panels"></div></div></section>
 <footer id="station"><a href="#mode=friendly">↑ @ticonsky</a><a id="next-section"></a></footer>
 </div>
 </main></div>
+<dialog id="panorama" aria-label="Bogotá, Colombia">
+  <div class="panorama-tools">
+    <button type="button" id="sky-time" aria-label="Cambiar hora del día">☀</button>
+    <button type="button" id="sky-full" aria-label="Pantalla completa">⛶</button>
+    <button type="button" id="sky-exit" aria-label="Cerrar" autofocus>×</button>
+  </div>
+</dialog>
 <dialog id="launcher" aria-label="Acceso rápido">
   <div><input type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="action-list" placeholder="Buscar o ir a…" aria-label="Acceso rápido" autofocus autocomplete="off">
   <form method="dialog"><button aria-label="Cerrar">Esc</button></form></div>

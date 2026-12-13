@@ -12,7 +12,7 @@
 
   function applyTheme(theme) {
     root.dataset.theme = theme;
-    browserColor.content = theme === 'light' ? '#f6f7f0' : '#1e1e2e';
+    browserColor.content = theme === 'light' ? '#f5f6ff' : '#181927';
   }
 
   applyTheme(initialTheme);

@@ -1097,21 +1097,21 @@ html { font-size: clamp(100%, calc(94% + .30vw), 118.75%); }
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --base: #f6f7f0;
-  --mantle: #fffefa;
-  --crust: #e6ebe2;
-  --surface: #e1ebe3;
-  --surface1: #6e8478;
-  --muted: #4b5e55;
-  --text: #1e302a;
-  --peach: #176251;
-  --blue: #1c5e73;
-  --green: #3e641d;
-  --red: #9a3444;
-  --lavender: #526194;
-  --line: #c7d3c8;
-  --warm-link: #215e52;
-  --mode-track-cli: #b5d7c6;
+  --base: #f5f6ff;
+  --mantle: #ffffff;
+  --crust: #d9dff5;
+  --surface: #e8eaff;
+  --surface1: #9ba7cd;
+  --muted: #505d81;
+  --text: #202644;
+  --peach: #4946b8;
+  --blue: #2155ad;
+  --green: #126763;
+  --red: #ac364d;
+  --lavender: #434da4;
+  --line: #d7dcf2;
+  --warm-link: #3c399f;
+  --mode-track-cli: #c9c9ff;
 }
 [data-theme="light"] .workspace-top,
 [data-theme="light"] .profile-top { background: var(--mantle); }
@@ -1122,9 +1122,9 @@ html { font-size: clamp(100%, calc(94% + .30vw), 118.75%); }
 [data-theme="light"] .primary:hover { background: #104b40; }
 [data-theme="light"] .mode-switch[aria-checked="false"] .mode-switch-track::after { background: var(--mantle); }
 [data-theme="light"] .pixel-cloud {
-  --cloud-border: #6e8478;
-  --cloud-top: #fffefa;
-  --cloud-bottom: #dbeadd;
+  --cloud-border: #727daf;
+  --cloud-top: #fff;
+  --cloud-bottom: #e2e5ff;
   color: var(--text);
   filter: drop-shadow(0 4px 0 #233e3538);
 }
@@ -1137,19 +1137,19 @@ html { font-size: clamp(100%, calc(94% + .30vw), 118.75%); }
   opacity: .31;
 }
 [data-theme="light"] .contact-hero {
-  background: #e9f2e9;
+  background: #f6f6ff;
   border: 1px solid var(--line);
   border-radius: 8px;
-  text-shadow: 0 1px 1px #f6fbf5, 0 0 6px #f6fbf5;
+  text-shadow: 0 1px 1px #f6f6ff, 0 0 6px #f6f6ff;
 }
 [data-theme="light"] .contact-hero::after {
-  background: radial-gradient(ellipse, #f6fbf5f2 16%, #f6fbf5c0 47%, transparent 73%);
+  background: radial-gradient(ellipse, #f6f6fff2 16%, #f6f6ffc0 47%, transparent 73%);
 }
 [data-theme="light"] .contact-sword {
-  background: radial-gradient(ellipse, #45877620, transparent 70%);
+  background: radial-gradient(ellipse, #5558be20, transparent 70%);
 }
 [data-theme="light"] .about-sparks {
-  background: radial-gradient(ellipse, #85ab6e20, transparent 73%);
+  background: radial-gradient(ellipse, #9c8ac020, transparent 73%);
 }
 [data-theme="light"] .shell[data-profile="open"] #profile-panel {
   box-shadow: 10px 0 28px #233e3530;

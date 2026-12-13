@@ -20,7 +20,9 @@ function readPreference() {
   }
 }
 
-let open = !mobile.matches && readPreference();
+// A pinned profile belongs to Friendly. The CLI always starts unobstructed.
+const initialProfile = () => workspace.dataset.mode !== 'cli' && !mobile.matches && readPreference();
+let open = initialProfile();
 
 function setProfile(next, restoreFocus = false) {
   open = next;
@@ -57,7 +59,7 @@ function setProfile(next, restoreFocus = false) {
 
 function toggleProfile(next) {
   try {
-    if (!mobile.matches) localStorage.setItem(storageKey, next ? 'fixed' : 'auto');
+    if (!mobile.matches && workspace.dataset.mode !== 'cli') localStorage.setItem(storageKey, next ? 'fixed' : 'auto');
   } catch {
     // Keep the choice for the rest of the current page.
   }
@@ -109,5 +111,6 @@ drawer.addEventListener('touchend', event => {
 drawer.addEventListener('touchcancel', () => { swipeStart = undefined; }, {passive:true});
 
 narrow.addEventListener('change', () => setProfile(open));
-mobile.addEventListener('change', () => setProfile(!mobile.matches && readPreference()));
+mobile.addEventListener('change', () => setProfile(initialProfile()));
+workspace.addEventListener('modechange', () => setProfile(initialProfile()));
 setProfile(open);
