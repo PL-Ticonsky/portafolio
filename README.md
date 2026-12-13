@@ -18,7 +18,10 @@ Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run
 
 ## Recorrido
 
-- Friendly: buscar proyectos por nombre, descripción o tecnología y restablecer un resultado vacío.
+- En la portada, **Ver guía** inicia el recorrido. También puedes abrirlo con `?guia=1`.
+- En Friendly, combina palabras en cualquier orden con un filtro por tecnología. Por ejemplo, busca `grafos busquedas` y elige JavaScript. El control de lista guarda tu vista preferida en el navegador.
+- **Copiar enlace** genera una URL de la ficha en el idioma actual y en el servidor que estés usando. Para compartirla fuera del equipo, cópiala desde el sitio publicado.
+- Recorre las capturas ampliadas con las flechas del teclado, los botones o un gesto horizontal.
 - Cada tarjeta abre la ficha del proyecto. El control `<<` sirve para regresar o cerrar una vista. Escape también cierra los diálogos. Los diálogos tienen foco contenido y devuelven el foco al cerrarse.
 - CLI: `ls`, `tree`, `cd`, `pwd`, `help`, `clear`, `run` y `game`. Por ejemplo, `cd ~/ticonsky/portafolio/pulso` entra a Pulso, `cd ..` sube un nivel y `cd ~` vuelve a `ticonsky`.
 - `ls` lista las subcarpetas del directorio actual. Dentro de una ficha indica cómo abrirla.
@@ -54,11 +57,11 @@ Tokens principales: base `#1e1e2e`, mantle `#181825`, crust `#11111b`, surface0 
 
 ## Validación
 
-Con Node disponible:
+Con Node.js 22 o posterior, desde la carpeta del proyecto:
 
 ```sh
-npm run check
-npm test
+node --check src/app.js
+node --test
 ```
 
 Las pruebas de rutas cubren catálogo, rutas relativas/absolutas y rechazo de rutas inexistentes. Ver [la guía de validación](docs/VALIDATION.md) para las comprobaciones interactivas y responsive. No se necesita compilar: los archivos actuales constituyen la app completa.
@@ -66,11 +69,11 @@ Las pruebas de rutas cubren catálogo, rutas relativas/absolutas y rechazo de ru
 ## Estructura
 
 - `index.html` y `404.html` contienen la portada y la página de error. Los archivos de rastreo y verificación también están en la raíz.
-- `src/app.js` conecta Friendly y CLI. `src/styles.css` contiene los estilos.
+- `src/app.js` conecta Friendly y CLI. `src/styles.css` contiene los estilos generales y `src/catalog.css` los de portada, catálogo y galería.
 - `src/projects/` contiene el catálogo, las fichas y las rutas virtuales de la terminal.
 - `src/profile/` contiene los datos del perfil y su panel lateral.
 - `src/art/` y `src/pets/` contienen las ilustraciones y las mascotas.
-- `src/ui/` contiene el tema, la guía inicial y el control de música.
+- `src/ui/` contiene el tema, la guía opcional y el control de música.
 - `src/i18n/` contiene la selección de idioma y las traducciones.
 - `assets/` contiene los recursos públicos y `licenses/` los avisos de licencia.
 - `scripts/` contiene el servidor local y `tests/` las pruebas de navegación.

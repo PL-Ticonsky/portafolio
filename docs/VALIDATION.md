@@ -1,6 +1,18 @@
 # Validación del frontend
 
-Fecha: 21 de noviembre de 2026. Navegador integrado de Codex.
+## 13 de diciembre de 2026
+
+Validación local en Windows con Edge en modo sin interfaz y Node.js 24.
+
+- Las siete pruebas de `node --test` cubren navegación virtual, búsquedas, traducciones y filtros.
+- Se abrieron las 12 fichas y se comprobó la decodificación de sus portadas y capturas.
+- Se revisó el ancho del documento, la cabecera y el catálogo en español, inglés y chino simplificado a 320, 375, 390, 414, 600, 740, 768, 851, 1024, 1280 y 1536 píxeles. No se detectó desbordamiento horizontal.
+- A 390 y 1366 píxeles se recorrieron las seis pistas de la guía, el atajo de búsqueda, el restablecimiento de filtros, la vista de lista tras recargar, la galería circular, el cambio a CLI con `ls` y la vista ampliada de certificados.
+- La prueba de copia verificó la URL generada mediante un portapapeles simulado. Las pruebas de viewport no sustituyen una prueba táctil en un teléfono físico.
+
+## Registro anterior del 21 de noviembre de 2026
+
+Las siguientes comprobaciones corresponden al prototipo en el navegador integrado de Codex.
 
 ## Comprobaciones realizadas
 

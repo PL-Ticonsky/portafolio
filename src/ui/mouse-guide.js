@@ -1,15 +1,8 @@
 import {t} from '../i18n/i18n.js';
-const storageKey = 'ticonsky.mouseGuide.arrowSeen';
+const trigger = document.querySelector('#guide-start');
 
 function startMouseGuide() {
-  const replay = new URLSearchParams(location.search).get('guia') === '1';
-  try {
-    if (!replay && localStorage.getItem(storageKey)) return;
-    localStorage.setItem(storageKey, '1');
-  } catch {
-    // The tour works for this visit if browser storage is unavailable.
-  }
-
+  if (!document.querySelector('#mouse-guide').hidden) return;
   const stops = [
     {
       target: '#workspace-nav a[data-profile-link="portafolio"]',
@@ -36,7 +29,7 @@ function startMouseGuide() {
     {
       target: '#pet-sprite',
       title: 'Despierta a Ticon',
-      message: 'Pulsa a Ticon aka Triton, el perro de la esquina, para leer una curiosidad. La espada y la enredadera son fondos decorativos.',
+      message: 'Pulsa a Ticon aka Triton, el perro de la esquina, para leer una curiosidad.',
     },
     {
       target: '#mode-switch',
@@ -141,7 +134,7 @@ function startMouseGuide() {
     guide.hidden = true;
     pointedControl?.removeAttribute('data-mouse-guide-target');
     if (restoreFocus) {
-      const target = pointedControl || document.querySelector('#mode-switch');
+      const target = trigger.offsetWidth ? trigger : document.querySelector('#mode-switch');
       target.focus({preventScroll:true});
     }
   }
@@ -156,7 +149,7 @@ function startMouseGuide() {
   }, {signal});
   window.addEventListener('resize', schedulePosition, {signal});
   document.addEventListener('scroll', schedulePosition, {signal, capture:true, passive:true});
-  window.addEventListener('hashchange', schedulePosition, {signal});
+  window.addEventListener('hashchange', closeGuide, {signal});
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && guide.contains(document.activeElement)) closeGuide();
   }, {signal});
@@ -165,6 +158,7 @@ function startMouseGuide() {
   });
 
   showStop();
+  next.focus({preventScroll:true});
 }
 
 function drawMouse(canvas) {
@@ -201,4 +195,5 @@ function drawMouse(canvas) {
   }
 }
 
-startMouseGuide();
+trigger.addEventListener('click', startMouseGuide);
+if (new URLSearchParams(location.search).get('guia') === '1') startMouseGuide();

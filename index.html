@@ -69,7 +69,7 @@
   ]
 }
 </script>
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="src/ui/theme.js?v=language-1"></script><link rel="stylesheet" href="src/styles.css?v=pixel-menu-1"><script type="module" src="src/app.js?v=pixel-menu-1"></script><script type="module" src="src/pets/pet.js?v=language-1"></script><script type="module" src="src/pets/palo.js?v=language-1"></script><script type="module" src="src/profile/profile-drawer.js?v=language-1"></script><script type="module" src="src/ui/mouse-guide.js?v=language-1"></script><script type="module" src="src/ui/background-music.js?v=language-1"></script><script defer src="src/vercel-observability.js"></script></head>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="src/ui/theme.js?v=language-1"></script><link rel="stylesheet" href="src/styles.css?v=astra-1"><link rel="stylesheet" href="src/catalog.css?v=1"><script type="module" src="src/app.js?v=astra-1"></script><script type="module" src="src/pets/pet.js?v=language-1"></script><script type="module" src="src/pets/palo.js?v=language-1"></script><script type="module" src="src/profile/profile-drawer.js?v=language-1"></script><script type="module" src="src/ui/mouse-guide.js?v=astra-1"></script><script type="module" src="src/ui/background-music.js?v=language-1"></script><script defer src="src/vercel-observability.js"></script></head>
 <body>
 <a class="skip" href="#workspace">Saltar a proyectos</a>
 <aside id="mouse-guide" class="pixel-cloud" aria-label="Guía del portafolio" hidden>
@@ -105,7 +105,7 @@
   </div>
 </header>
 <nav id="mobile-menu-links" aria-label="Secciones"></nav>
-<div class="profile-content"><div class="hello-mark" aria-hidden="true">( <span class="hello-eye">˘</span> ▽ <span class="hello-eye">˘</span> ) <span class="hello-hand">ノ</span></div><p class="eyebrow">MI RINCÓN DE INTERNET</p><h1>Hello, world<span>!</span></h1><p class="intro">Soy <strong>Ticonsky</strong>, desarrollador de software y científico de datos.</p><p>Me gusta entender cómo funcionan las cosas. Y construir otras que sean útiles.</p><p>Este es mi espacio para conectar código, datos e ideas. A la derecha encontrarás una selección de proyectos para explorar a tu manera.</p><nav id="profile-nav" class="profile-nav" aria-label="Perfil"></nav><div class="profile-rule"></div><h2>Una colección en progreso.</h2><p>Software, experimentos con datos y pequeñas herramientas. El mismo catálogo, dos formas de recorrerlo.</p><section class="contact"><h2>Conversemos<span>.</span></h2><h3>Información de contacto</h3>
+<div class="profile-content"><div class="hello-mark" aria-hidden="true">( <span class="hello-eye">˘</span> ▽ <span class="hello-eye">˘</span> ) <span class="hello-hand">ノ</span></div><p class="eyebrow">MI RINCÓN DE INTERNET</p><div class="drawer-greeting">Hello, world<span>!</span></div><p class="intro">Soy <strong>Ticonsky</strong>, desarrollador de software y científico de datos.</p><p>Me gusta entender cómo funcionan las cosas. Y construir otras que sean útiles.</p><p>Este es mi espacio para conectar código, datos e ideas. A la derecha encontrarás una selección de proyectos para explorar a tu manera.</p><nav id="profile-nav" class="profile-nav" aria-label="Perfil"></nav><div class="profile-rule"></div><h2>Una colección en progreso.</h2><p>Software, experimentos con datos y pequeñas herramientas. El mismo catálogo, dos formas de recorrerlo.</p><section class="contact"><h2>Conversemos<span>.</span></h2><h3>Información de contacto</h3>
     <ul id="profile-contact-links" class="contact-links"><li><a href="mailto:contact@ticonsky.dev">contact@ticonsky.dev</a></li><li><a href="tel:+573184476304">+57 318 447 6304</a></li><li><a href="https://github.com/PL-Ticonsky" target="_blank" rel="noopener noreferrer">GitHub · PL-Ticonsky</a></li><li><a href="https://www.linkedin.com/in/ticonsky/" target="_blank" rel="noopener noreferrer">LinkedIn · ticonsky</a></li></ul>
 </section></div>
 <footer class="profile-footer"><span>© <span id="year">2026</span> Ticonsky</span></footer>
@@ -152,8 +152,34 @@
 </div></header>
 <audio id="background-music" src="assets/audio/monume-game.mp3" preload="none" loop></audio>
 <div class="workspace-content">
-<section id="friendly" aria-label="Explorador visual"><div class="section-heading"><div><h2 id="portfolio-title" tabindex="-1">Proyectos<span>.</span></h2></div></div><p class="section-description">Mis proyectos públicos, con sus fichas y documentación.</p>
-<div class="catalog-tools"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar un proyecto o tecnología…" aria-label="Buscar proyectos"><kbd>/</kbd></label></div><div class="catalog-meta"><span id="result-count" aria-live="polite"></span></div><div id="catalog" class="catalog"></div>
+<section id="friendly" aria-label="Explorador visual">
+  <header class="skyline">
+    <canvas id="bogota" width="300" height="110" aria-hidden="true"></canvas>
+    <div class="identity">
+      <p class="skyline-location"><span aria-hidden="true">@ticonsky</span> · Bogotá, Colombia</p>
+      <h1>Josué Urrego López<span>.</span></h1>
+      <p class="role">Desarrollador de software y científico de datos</p>
+      <div class="skyline-links">
+        <a href="mailto:contact@ticonsky.dev"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Escríbeme</a>
+        <a href="https://github.com/PL-Ticonsky" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <button type="button" id="guide-start" aria-controls="mouse-guide">Ver guía</button>
+      </div>
+    </div>
+  </header>
+  <div class="catalog-tools">
+    <div class="section-heading"><h2 id="portfolio-title" tabindex="-1">Proyectos<span>.</span></h2>
+      <span id="result-count" aria-live="polite" aria-atomic="true"></span>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="search" type="search" placeholder="Buscar…" aria-label="Buscar proyectos"><kbd>/</kbd>
+    </label>
+    <select id="technology" aria-label="Filtrar por tecnología"><option value="">Tecnologías</option></select>
+    <button type="button" id="compact-view" aria-label="Vista de lista" title="Vista de lista" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2m3 0h13M3 12h2m3 0h13M3 19h2m3 0h13"/></svg>
+    </button>
+  </div>
+  <div id="catalog" class="catalog"></div>
 <noscript>
 <section aria-labelledby="static-projects-title">
 <h3 id="static-projects-title">Proyectos de Josué Urrego · Ticonsky</h3>
@@ -187,7 +213,12 @@
 </main></div>
 <dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span id="dialog-path" class="mono"></span><button class="return-control" id="close-project" autofocus aria-label="Cerrar detalle" title="Cerrar detalle">&lt;&lt;</button></div><div id="project-detail"></div></dialog>
 <dialog id="media-dialog" aria-labelledby="media-caption">
-  <div class="dialog-top"><span id="media-caption"></span><button class="return-control" id="close-media" type="button" aria-label="Cerrar imagen" title="Cerrar imagen">&lt;&lt;</button></div>
+  <div class="dialog-top"><span id="media-caption" aria-live="polite"></span>
+    <div id="gallery-controls" hidden>
+      <button type="button" id="media-prev" aria-label="Imagen anterior">←</button>
+      <span id="media-index"></span>
+      <button type="button" id="media-next" aria-label="Imagen siguiente">→</button>
+    </div><button class="return-control" id="close-media" type="button" aria-label="Cerrar imagen" title="Cerrar imagen">&lt;&lt;</button></div>
   <img id="media-image" alt="">
 </dialog>
 <aside id="portfolio-pet" aria-label="Mascota Ticon aka Triton">
