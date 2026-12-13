@@ -121,6 +121,44 @@ let origin,dayView,drag;
 let closing=false;
 let fullscreenOwned=false;
 let centre;
+let frame, lastTick, x, y, targetX, targetY;
+
+// A small resting zone keeps the central skyline steady. Reach the outermost
+// districts just before the pointer leaves the window.
+function aim(position,size) {
+  const delta=position/size-.5;
+  return .5+Math.sign(delta)*Math.min(.5,Math.max(0,Math.abs(delta)-.035)/.85);
+}
+function stopFollowing() {
+  cancelAnimationFrame(frame);
+  frame=undefined;
+}
+function follow(now) {
+  const step=1-Math.exp(-Math.max(0,now-lastTick)/145);
+  lastTick=now;
+  x+=(targetX-x)*step;
+  y+=(targetY-y)*step;
+  if (Math.max(Math.abs(targetX-x),Math.abs(targetY-y))<.5) {
+    viewport.scrollTo(targetX,targetY);
+    frame=undefined;
+    return;
+  }
+  viewport.scrollTo(x,y);
+  frame=requestAnimationFrame(follow);
+}
+function trackMouse(event) {
+  const {clientWidth:w,clientHeight:h}=viewport;
+  targetX=aim(event.clientX,w)*(viewport.scrollWidth-w);
+  targetY=aim(event.clientY,h)*(viewport.scrollHeight-h);
+  if (frame!==undefined) return;
+  x=viewport.scrollLeft;
+  y=viewport.scrollTop;
+  lastTick=performance.now();
+  frame=requestAnimationFrame(follow);
+}
+viewport.addEventListener('pointerleave',stopFollowing);
+viewport.addEventListener('wheel',stopFollowing,{passive:true});
+motion.addEventListener('change',recenter);
 function setBounds() {
   if (!panorama.open) return;
   const limit=viewport.scrollWidth-viewport.clientWidth;
@@ -130,7 +168,9 @@ function setBounds() {
 }
 function recenter() {
   if (!panorama.open) return;
+  stopFollowing();
   viewport.scrollLeft=centre*viewport.scrollWidth-viewport.clientWidth/2;
+  viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2;
   setBounds();
 }
 new ResizeObserver(recenter).observe(viewport);
@@ -140,6 +180,7 @@ viewport.addEventListener('scroll',()=>{
   setBounds();
 });
 function pan(direction) {
+  stopFollowing();
   viewport.scrollBy({left:direction*viewport.clientWidth*.55,behavior:motion.matches?'smooth':'instant'});
 }
 left.onclick=()=>pan(-1);
@@ -153,12 +194,14 @@ panorama.addEventListener('keydown',e=>{
 });
 // Touch uses the browser's native inertial scrolling.
 viewport.onpointerdown=e=>{
+  stopFollowing();
   if(e.pointerType==='touch' || e.button!==0) return;
   drag={id:e.pointerId,x:e.clientX,offset:viewport.scrollLeft};
   viewport.setPointerCapture(e.pointerId);
 };
 viewport.onpointermove=e=>{
   if(drag?.id===e.pointerId) viewport.scrollLeft=drag.offset+drag.x-e.clientX;
+  else if(e.pointerType==='mouse' && !e.buttons && motion.matches && !closing) trackMouse(e);
 };
 viewport.onlostpointercapture=()=>{ drag=null; };
 function refresh() {
@@ -188,6 +231,7 @@ export function expandBogota(source) {
 }
 async function dismiss() {
   if(closing || !panorama.open) return;
+  stopFollowing();
   closing=true;
   if(fullscreenOwned && document.fullscreenElement) await document.exitFullscreen().catch(()=>{});
   panorama.getAnimations({subtree:true}).forEach(animation=>animation.finish());

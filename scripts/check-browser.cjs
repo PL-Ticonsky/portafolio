@@ -34,6 +34,28 @@ async function exercise(browser, width, reducedMotion) {
     assert.equal(rect.height,844);
     const start = await page.locator('.city-view').evaluate(node=>node.scrollLeft);
     assert.ok(start>0);
+    if (width===1280 && selector) {
+      const city=page.locator('.city-view');
+      await city.evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)));
+      const initialY=await city.evaluate(node=>node.scrollTop);
+      await page.mouse.move(width*.85,690);
+      if (reducedMotion==='reduce') {
+        await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+        assert.equal(await city.evaluate(node=>node.scrollLeft),start);
+      } else {
+        await page.waitForFunction(([x,y])=>{
+          const view=document.querySelector('.city-view');
+          return view.scrollLeft>x+120 && view.scrollTop>y;
+        },[start,initialY]);
+        await page.mouse.move(width*.15,160);
+        await page.waitForFunction(([x,y])=>{
+          const view=document.querySelector('.city-view');
+          return view.scrollLeft<x-120 && view.scrollTop<y;
+        },[start,initialY]);
+        await page.mouse.move(width/2,422);
+        await page.waitForFunction(x=>Math.abs(document.querySelector('.city-view').scrollLeft-x)<24,start);
+      }
+    }
     await page.keyboard.press('ArrowLeft');
     await page.waitForFunction(x=>document.querySelector('.city-view').scrollLeft<x-40,start);
     await click('#sky-right');

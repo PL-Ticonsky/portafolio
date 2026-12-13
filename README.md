@@ -25,7 +25,7 @@ Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run
 - En **Conversemos**, pulsa **Nuevo mensaje** debajo de los contactos. El borrador se comparte entre ambos modos en memoria. Se descarta al recargar. Abrir el correo requiere un cliente configurado y el envío lo hace el visitante.
 - La terminal inicia en la raíz virtual `~/ticonsky`. Al volver desde Friendly o recargar la página se cierran las pestañas y se limpia la salida. Usa `help` o `?` para descubrir los comandos. Prueba `cd portafolio`, `run pulso`, `find python`, `history`, `theme`, `pet palo`, `pet ticon` y `game`. Pulsa `Ctrl+L` para limpiar la salida.
 - En la terminal, pulsa el fondo para escribir y usa `wallpaper` para alternar entre los kanji animados y la versión clásica. El botón **Ayuda** conserva el comando que estés escribiendo.
-- Pulsa el paisaje de la portada o escribe `bogota` para abrir una vista panorámica independiente. Recorre la ciudad arrastrando, deslizando el dedo o usando ← y →. El sol y la luna cambian la iluminación del panorama sin modificar el tema del sitio. El control de pantalla completa oculta la interfaz del navegador si está disponible. Sal con Escape o ×.
+- Pulsa el paisaje de la portada o escribe `bogota` para abrir una vista panorámica independiente. Mueve el ratón para recorrer la ciudad sin hacer clic. Al volver al centro, la vista se estabiliza. También puedes arrastrar, deslizar el dedo o usar ← y →. Si prefieres movimiento reducido, el seguimiento automático se desactiva. El sol y la luna cambian la iluminación del panorama sin modificar el tema del sitio. El control de pantalla completa oculta la interfaz del navegador si está disponible. Sal con Escape o ×.
 
 ## Recorrido
 
