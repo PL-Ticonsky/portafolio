@@ -1348,6 +1348,10 @@ body:has(.shell[data-profile-modal], #palo-sleep[aria-expanded="true"], #pet-spr
 #not-found-palo { width: clamp(100px, 21vw, 212px); }
 #not-found-ticon { width: clamp(132px, 26vw, 278px); }
 .not-found-message { text-align: center; }
+.not-found-message nav { display:flex; flex-wrap:wrap; gap:12px; justify-content:center }
+.not-found-message nav a { padding:8px 16px; border:1px solid var(--surface1); text-decoration:none; background:var(--mantle); border-radius:6px }
+.not-found-message nav a:first-child { color:var(--base); background:var(--peach) }
+.not-found-message nav a:first-child:hover { color:var(--base); background:var(--text) }
 .not-found-code {
   margin: 0 0 4px;
   color: var(--peach);

@@ -25,6 +25,7 @@
     function updateControl() {
       const light = root.dataset.theme === 'light';
       toggle.setAttribute('aria-pressed', String(light));
+      toggle.setAttribute('aria-label', light ? toggle.dataset.darkTitle : toggle.dataset.lightTitle);
       toggle.title = light ? toggle.dataset.darkTitle : toggle.dataset.lightTitle;
       icon.textContent = light ? '☼' : '☾';
     }

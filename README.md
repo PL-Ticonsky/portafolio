@@ -16,6 +16,15 @@ python3 scripts/dev-server.py
 
 Abrir http://127.0.0.1:5173. Alternativamente, con Node/npm disponible: `npm run dev`. Detener con Ctrl+C. Usar HTTP local (los módulos JavaScript no se cargan abriendo index.html directamente).
 
+## Navegación y atajos
+
+- Abre la lupa o pulsa `Ctrl+K` o `Cmd+K` para saltar a una sección, buscar una tecnología, cambiar el tema o iniciar Pong. Usa las flechas y Enter para elegir.
+- La estrella guarda proyectos en este navegador. En Friendly puedes filtrarlos y en CLI puedes listarlos con `saved`. Si el navegador bloquea el almacenamiento, la selección dura hasta la siguiente recarga.
+- Usa las flechas izquierda y derecha para pasar de una ficha a otra dentro de los resultados actuales. Al ampliar una imagen, las flechas recorren su galería.
+- En **Sobre mí**, intercambia los retratos y saluda a Palo y a Triton. En **Certificaciones**, selecciona un curso para ampliar o descargar su diploma.
+- En **Conversemos**, el borrador se comparte entre ambos modos en memoria. Se descarta al recargar. Abrir el correo requiere un cliente configurado y el envío lo hace el visitante.
+- El explorador de la terminal abre carpetas, fichas y Pong. Prueba `find python`, `history`, `theme`, `pet palo` o `pet ticon`. Pulsa `Ctrl+L` en el campo de comandos para limpiar la salida. La URL conserva la pestaña activa, sin historial de órdenes ni progreso de la partida.
+
 ## Recorrido
 
 - En la portada, **Ver guía** inicia el recorrido. También puedes abrirlo con `?guia=1`.
@@ -64,12 +73,12 @@ node --check src/app.js
 node --test
 ```
 
-Las pruebas de rutas cubren catálogo, rutas relativas/absolutas y rechazo de rutas inexistentes. Ver [la guía de validación](docs/VALIDATION.md) para las comprobaciones interactivas y responsive. No se necesita compilar: los archivos actuales constituyen la app completa.
+Las pruebas cubren el catálogo, los filtros, los guardados y las rutas. La prueba opcional `node scripts/check-browser.cjs` requiere que el servidor esté activo en el puerto 5173, Playwright y Chromium disponibles. Con Edge, define `BROWSER_CHANNEL=msedge`. Ver [la guía de validación](docs/VALIDATION.md) para las comprobaciones interactivas y responsive. No se necesita compilar: los archivos actuales constituyen la app completa.
 
 ## Estructura
 
 - `index.html` y `404.html` contienen la portada y la página de error. Los archivos de rastreo y verificación también están en la raíz.
-- `src/app.js` conecta Friendly y CLI. `src/styles.css` contiene los estilos generales y `src/catalog.css` los de portada, catálogo y galería.
+- `src/app.js` conecta Friendly y CLI. `src/styles.css` contiene los estilos generales y `src/catalog.css` los de portada, catálogo y galería. `src/studio.css` y `src/workbench.css` definen las secciones, el explorador y el lector de proyectos.
 - `src/projects/` contiene el catálogo, las fichas y las rutas virtuales de la terminal.
 - `src/profile/` contiene los datos del perfil y su panel lateral.
 - `src/art/` y `src/pets/` contienen las ilustraciones y las mascotas.

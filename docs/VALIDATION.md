@@ -1,6 +1,19 @@
 # Validación del frontend
 
-## 13 de diciembre de 2026
+## Reestructuración del 13 de diciembre de 2026
+
+Se ejecutaron diez pruebas con `node --test` y cuatro recorridos en Edge con `scripts/check-browser.cjs`. El script combina anchos de 390 y 1280 píxeles con movimiento normal y reducido. Comprueba mascotas, guía, proyectos guardados, búsqueda rápida, galería, lector, apertura de pestañas, recarga, comandos, cambios de sección, conservación del borrador entre modos y controles de Pong.
+
+Para repetir el recorrido en Windows, inicia `Iniciar.cmd`. Con Playwright disponible en el entorno de Node, ejecuta desde PowerShell
+
+```powershell
+$env:BROWSER_CHANNEL = 'msedge'
+node scripts/check-browser.cjs
+```
+
+La prueba no envía correos ni valida la entrega de mensajes. Los tamaños móviles se simulan en el navegador de escritorio.
+
+## Primera revisión del 13 de diciembre de 2026
 
 Validación local en Windows con Edge en modo sin interfaz y Node.js 24.
 

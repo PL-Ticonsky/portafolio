@@ -1,0 +1,185 @@
+/* File browser and terminal */
+#workspace[data-mode=cli] .workspace-content { max-width:1580px; padding:20px clamp(16px,2.8vw,42px) 32px }
+#cli {
+  display:grid; grid-template-columns:minmax(190px,20%) minmax(0,1fr); gap:14px;
+  --screen:clamp(430px,calc(100dvh - 128px),940px);
+}
+#files,.terminal { border:var(--edge); border-radius:10px; background:var(--mantle); min-width:0 }
+#files { align-self:start; display:flex; flex-direction:column; position:sticky; top:92px; height:var(--screen) }
+#file-toggle {
+  display:flex; gap:10px; padding:13px 15px; align-items:center; text-align:left;
+  color:var(--text); border-bottom:var(--edge); font:600 .92rem var(--display);
+}
+#file-toggle:after { content:'+'; margin-left:auto; color:var(--peach) }
+#file-toggle[aria-expanded=true]:after { content:'−' }
+#file-tree { flex:1; overflow:auto; padding:8px; scrollbar-width:thin }
+#file-tree button {
+  display:block; width:100%; text-align:left; border-radius:4px; padding:clamp(5px,.8dvh,9px) 7px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:.74rem/1.34 var(--mono); color:var(--text);
+}
+#file-tree button[data-dir*="/"] { color:var(--muted); padding-left:12px }
+#file-tree button span { color:var(--green) }
+#file-tree button:hover { color:var(--text); background:var(--surface) }
+#file-tree button[aria-current] { background:var(--wash); color:var(--peach) }
+#file-tree button:last-child { color:var(--lavender) }
+#cli .terminal { align-self:start; background:var(--panel) }
+#cli .terminal-top { background:var(--mantle); font-size:.72rem; overflow-wrap:anywhere; min-height:44px; padding-block:8px }
+.terminal-top i:nth-child(2) { background:#f4d28f }
+.terminal-top i:last-child { background:#94d9a1 }
+#cli #terminal-tabs { background:var(--mantle); padding:0 10px; scrollbar-width:thin }
+#cli #terminal-tabs button {
+  color:var(--muted); border:0; border-radius:0; box-shadow:none; background:none; margin:0;
+  font:500 .76rem var(--mono); padding:12px 14px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#terminal-tab-shell::before { content:'>_ '; color:var(--green) }
+#cli #terminal-tabs button[aria-selected=true] { color:var(--peach); box-shadow:inset 0 -2px; background:var(--wash) }
+#cli #terminal-tabs button:hover { color:var(--text) }
+.terminal-screen {
+  background:radial-gradient(circle at 80% 80%,#7467ac13,transparent 60%),var(--base);
+}
+#terminal-backdrop { width:min(68%,40rem); left:auto; top:auto; right:0; bottom:0; transform:none; opacity:.11 }
+#workspace .terminal-body { height:calc(var(--screen) - 136px); padding:clamp(18px,2.6vw,46px); font-size:.87rem; line-height:1.76 }
+.boot { display:flex; align-items:center; gap:18px; margin-bottom:22px }
+pixel-pc canvas { display:block; width:100%; image-rendering:pixelated }
+pixel-pc { display:block; width:clamp(84px,9vw,134px); flex:none }
+.boot .terminal-welcome { font:600 clamp(1.7rem,3.5vw,3.8rem)/1 var(--pixel-control-font); margin:0 0 4px; color:var(--text) }
+.terminal-welcome span { color:var(--green) }
+.os-caption { color:var(--muted); font-size:.78rem }
+.swatches { display:flex; gap:3px; margin-top:10px }
+.swatches i { width:22px; height:9px; background:var(--peach) }
+.swatches i:nth-child(2) { background:var(--red) }
+.swatches i:nth-child(3) { background:var(--lavender) }
+.swatches i:nth-child(4) { background:var(--blue) }
+.swatches i:nth-child(5) { background:var(--green) }
+.swatches i:nth-child(6) { background:var(--muted) }
+#shortcuts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px }
+#shortcuts button,#cli .terminal-bottom button {
+  color:var(--green); padding:7px 12px; font:500 .78rem var(--mono);
+  border:var(--edge); border-radius:5px; background:var(--mantle); box-shadow:none;
+}
+#shortcuts button:before { content:'$ '; opacity:.7 }
+#shortcuts button:hover,#cli .terminal-bottom button:hover { border-color:var(--green) }
+#terminal-prompt { border-top:var(--edge); padding-top:14px }
+#cli .terminal-bottom { align-items:center; padding:6px 12px; background:var(--mantle) }
+.terminal-entry .output { margin-top:6px }
+.terminal-entry button[data-exec] { display:inline-block; padding-block:4px }
+#cli .terminal-document { padding:16px clamp(16px,2vw,32px) 32px; container-type:inline-size }
+#cli .terminal-close { font:1.55rem Inter,sans-serif; color:var(--text); border:var(--edge); padding:0; width:38px; height:38px }
+.arcade-top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px }
+.arcade-top select { background:var(--base); color:var(--text); padding:8px; border:var(--edge); font:inherit }
+#station { display:flex; gap:18px; align-items:center; margin-top:42px; border-top:var(--edge); min-height:88px }
+#station a { color:var(--muted); font:500 .85rem var(--mono); text-decoration:none; padding:12px 0 }
+#station #next-section { color:var(--peach); margin-left:auto }
+#station a:hover { text-decoration:underline; text-underline-offset:4px }
+:is(#files,#station) #portfolio-pet { position:relative; inset:auto; flex:none; height:68px; width:144px; margin-top:auto; align-self:end }
+:is(#files,#station) #pet-sprite { width:132px; height:auto; aspect-ratio:76/32; bottom:4px; right:5px }
+:is(#files,#station) #pet-bubble { bottom:62px; right:0; --cloud-tail-x:calc(100% - 64px) }
+#files #pet-bubble { left:0; right:auto; --cloud-tail-x:68px }
+#files #portfolio-pet { align-self:start }
+#files:has(#file-tree[hidden]) { height:auto }
+#cli:has(#file-tree[hidden]) { grid-template-columns:155px minmax(0,1fr) }
+#files:has(#file-tree[hidden]) #pet-bubble { top:100%; bottom:auto }
+@media(max-width:850px) {
+  #workspace[data-mode=cli] .workspace-content { padding:10px }
+  #cli,#cli:has(#file-tree[hidden]) { grid-template-columns:minmax(0,1fr); gap:8px }
+  #files { position:relative; top:auto; height:auto; z-index:2 }
+  #file-toggle { padding-right:110px; min-height:48px }
+  #file-tree { max-height:45dvh }
+  #files #portfolio-pet { position:absolute; inset:0 2px auto auto; width:94px; height:45px }
+  #files #pet-sprite { width:90px; height:40px; bottom:0 }
+  #files #pet-bubble { top:100%; left:auto; right:0; bottom:auto; --cloud-tail-x:85% }
+  #workspace[data-mode=cli] #cli .terminal-body { height:auto; overflow:auto; min-height:310px; max-height:58dvh; padding:14px; font-size:.8rem }
+  .boot { gap:12px }
+  #shortcuts { gap:6px }
+  #shortcuts button { padding:8px }
+  #terminal-keyboard-hint { display:none }
+  .os-caption { font-size:.7rem }
+  #terminal-prompt .command-field { flex-basis:100% }
+  #station { gap:10px }
+  #station a { font-size:.74rem }
+  #station #portfolio-pet { width:90px; height:56px }
+  #station #pet-sprite { width:92px; height:42px }
+}
+@media(max-width:420px) {
+  #station a:first-child { display:none }
+  #station #next-section { margin-left:0; margin-right:auto }
+  pixel-pc { width:62px }
+  .boot .terminal-welcome { font-size:1.42rem }
+}
+/* Project reader */
+#project-dialog { width:min(1220px,95vw); border-radius:14px; border:var(--edge); background:var(--base); container-type:inline-size }
+#project-dialog .dialog-top { min-height:58px; padding:6px 18px }
+#dialog-path { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-right:auto }
+.reader-controls { display:flex; align-items:center; gap:6px; flex:none; font:.74rem var(--mono) }
+.reader-controls button,#project-dialog #close-project { min-width:42px; height:42px; color:var(--text); font:1.25rem Inter,sans-serif; border:var(--edge); border-radius:7px }
+.reader-controls button:disabled { opacity:.4; cursor:default }
+.reader-controls button:hover,#project-dialog #close-project:hover { color:var(--peach); background:var(--surface) }
+#reading { display:block; border:0; width:100%; height:3px; position:sticky; top:58px; z-index:2; appearance:none }
+#reading::-webkit-progress-bar { background:var(--line) }
+#reading::-webkit-progress-value { background:var(--peach) }
+#reading::-moz-progress-bar { background:var(--peach) }
+.repository-case .case-hero { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:3cqw; align-items:center }
+.preview-case { background:var(--crust); padding:0; border:var(--edge); border-radius:10px; position:relative; cursor:zoom-in; overflow:hidden }
+.preview-case .case-cover { width:100%; height:auto; aspect-ratio:16/10; object-fit:contain; border:0; border-radius:0 }
+.preview-case span { position:absolute; bottom:8px; right:8px; font-size:1.3rem; width:36px; line-height:36px; background:#181927eb; color:white; border-radius:5px }
+.repository-case .case-introduction h2 { font:650 clamp(1.7rem,3.5cqw,3.2rem)/1.05 var(--display); letter-spacing:-.05em; margin:8px 0 16px }
+.repository-case .case-lead { font-size:.95rem; line-height:1.6 }
+.repository-case .repository-actions a,.repository-case .case-navigation button {
+  font:500 .83rem Inter,sans-serif; border:var(--edge); border-radius:6px; box-shadow:none; padding:11px 13px;
+}
+.repository-case .repository-actions a:not(.case-demo) { background:var(--text); color:var(--base) }
+.repository-case .case-navigation { margin-top:28px; gap:6px; padding-block:10px }
+.repository-case .case-navigation button { background:transparent; color:var(--muted); border-color:transparent }
+.repository-case .case-navigation button:hover { color:var(--peach); background:var(--wash) }
+.repository-case .case-section { scroll-margin-top:125px; margin-top:32px }
+.repository-case .case-section h3 { font:600 1.6rem var(--display); letter-spacing:-.04em }
+.case-overview { display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.case-overview>div { border-left:3px solid var(--peach); background:var(--panel); padding:20px }
+.case-overview>div+div { margin:0; border-color:var(--green) }
+.case-overview>div+div h4 { color:var(--green) }
+.case-section .case-overview p { font-size:.91rem }
+@container(max-width:800px) {
+  .repository-case .case-hero,.case-overview { grid-template-columns:minmax(0,1fr) }
+  .repository-case .case-navigation button { padding:9px 7px; font-size:.78rem }
+  .repository-case .case-hero { gap:20px }
+}
+@container(max-width:530px) {
+  #project-dialog .dialog-top { padding-inline:8px; gap:6px }
+  #dialog-path { font-size:.68rem }
+  .reader-controls { gap:3px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .terminal-welcome span { animation:cursor-blink 1.15s steps(1) infinite }
+  @keyframes cursor-blink { 50% { opacity:0 } }
+  #launcher[open],.credential-card:not([hidden]),.terminal-entry,#media-dialog[open] { animation:arrive .24s ease-out }
+  @keyframes arrive { from { opacity:0; transform:translateY(9px) } }
+  #catalog .project-card,.swap-photo,.pet-bio canvas,.study-trail button,.letter button,.preview-case img { transition:transform .2s ease-out,background .2s,color .2s }
+  #catalog:not(.list-view) .project-card:hover,.letter button:hover { transform:translateY(-4px) }
+  .swap-photo:hover { transform:rotate(12deg) }
+  .pet-bio button:hover canvas { transform:translateY(-6px) }
+  .preview-case:hover img { transform:scale(1.03) }
+  .study-trail button:hover { transform:translateX(4px) }
+  #pet-sprite[aria-expanded=true] canvas { animation:wake .38s steps(5) }
+  @keyframes wake { 50% { transform:translateY(-7px) } }
+}
+
+#files { z-index:3 }
+#file-tree button:focus-visible { outline-offset:-3px }
+#workspace .terminal-body { scroll-padding:12px }
+#workspace #terminal-tabs { scroll-margin-top:150px }
+.terminal-document .case-section { scroll-margin-top:175px }
+#sky-palo {
+  position:absolute; right:16%; bottom:12%; width:6%; height:19%; min-width:42px; min-height:42px; z-index:1;
+  cursor:pointer; background:none;
+}
+#sky-palo:hover:before { content:'♡'; color:white; position:absolute; bottom:100%; font:1.35rem var(--mono); text-shadow:0 1px 4px #322 }
+@container(max-width:690px) {
+  #sky-palo { right:27%; bottom:3cqw; height:8cqw }
+}
+@media(max-width:850px) {
+  #files #file-toggle { padding-right:112px }
+  #files #file-tree button { padding-block:12px }
+  #files #portfolio-pet #pet-bubble { max-width:calc(100vw - 28px) }
+  #cli .terminal-close { position:absolute; right:12px; top:12px; z-index:1 }
+  #cli .terminal-document { position:relative; padding-top:52px }
+}

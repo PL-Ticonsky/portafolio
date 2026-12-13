@@ -1,0 +1,104 @@
+// Optional integration checks. Run with Playwright and a local development server.
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const base = 'http://127.0.0.1:5173/';
+
+async function exercise(browser, width, reducedMotion) {
+  const page = await browser.newPage({viewport:{width,height:844}, reducedMotion});
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(response.url());
+  });
+  const click = selector => page.locator(selector).first().click();
+  const wait = selector => page.waitForSelector(selector);
+  const command = async text => {
+    await page.fill('#command', text);
+    await page.press('#command', 'Enter');
+  };
+
+  await page.goto(base);
+  await click('#sky-palo');
+  await wait('#palo-bubble');
+  await click('#palo-close');
+  await click('#profile-toggle');
+  await click('#guide-start');
+  for (let i = 0; i < 6; i++) await click('#mouse-guide-next');
+  await click('#pet-sprite');
+  await click('#pet-next');
+  await click('#pet-close');
+  await click('[data-save="careeros"]');
+  await click('#saved-only');
+  assert.equal(await page.locator('.project-card').count(), 1);
+  await click('#saved-only');
+  await page.keyboard.press('Control+k');
+  await page.fill('#launcher input','grafos');
+  await page.keyboard.press('Enter');
+  await click('#project-dialog [data-preview]');
+  await wait('#media-dialog');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.innerText('#media-index'), '3 / 3');
+  await page.keyboard.press('Escape');
+  await click('[data-step="-1"]');
+  await click('[data-launch=careeros]');
+  await wait('#terminal-panel-careeros');
+  await page.reload();
+  await wait('#terminal-panel-careeros');
+  await click('#terminal-tab-shell');
+  await command('saved');
+  await wait('.terminal-entry [data-exec]');
+  await command('clear');
+  for (const text of ['help','tree','ls','cd ..','pwd','history','theme','find grafos busquedas']) {
+    await command(text);
+  }
+  await click('#terminal-output [data-exec]');
+  await wait('#terminal-panel-laboratorio-de-grafos-y-busquedas');
+  await click('#mode-switch');
+  await wait('#dialog-title');
+  await page.keyboard.press('Escape');
+  await click('#workspace-nav [data-profile-link="sobre-mi"]');
+  await click('#profile-page .swap-photo');
+  await click('#profile-page [data-greet="1"]');
+  await click('#pet-close');
+  await click('#workspace-nav [data-profile-link="certificaciones"]');
+  await click('#profile-page [data-course="2"]');
+  await click('#profile-page .credential-card:visible [data-gallery-image]');
+  await wait('#media-dialog');
+  await page.keyboard.press('Escape');
+  await click('#workspace-nav [data-profile-link="conversemos"]');
+  await page.fill('#profile-page textarea','Testing');
+  await click('#mode-switch');
+  await wait('#terminal-panel-conversemos');
+  assert.equal(await page.inputValue('#terminal-panel-conversemos textarea'),'Testing');
+  if (width<850) await click('#file-toggle');
+  await click('#file-tree [data-exec=game]');
+  await page.selectOption('[data-speed]','145');
+  await click('[data-pong-toggle]');
+  await page.keyboard.press('Space');
+  await click('[data-pong-reset]');
+  await click('[data-close-terminal-tab=pong]');
+  await command('pet ticon');
+  await click('#pet-close');
+  await command('pet palo');
+  await click('#palo-close');
+  await click('#profile-toggle');
+  await command('clear');
+  assert.equal(await page.locator('.terminal-entry').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('OK',width,reducedMotion);
+}
+
+async function main() {
+  const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || undefined});
+  try {
+    for (const motion of ['reduce','no-preference']) {
+      for (const width of [1280,390]) await exercise(browser,width,motion);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -8,6 +8,7 @@ function updateButton() {
   const playing = !music.paused && !music.ended && !music.error;
   toggle.setAttribute('aria-pressed', String(playing));
   toggle.title = t(playing ? 'Pausar música de fondo' : 'Reproducir música de fondo');
+  toggle.setAttribute('aria-label',toggle.title);
   note.textContent = playing ? '♫' : '♪';
 }
 

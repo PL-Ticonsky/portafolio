@@ -1,24 +1,22 @@
+import {createSavedProjects} from './projects/saved.js';
+import {mountLauncher} from './ui/launcher.js';
+import {renderSection} from './profile/sections.js';
 import './art/bogota.js';
 import './ui/gallery.js';
 import {indexProjects, filterProjects} from './projects/catalog.js';
 import {language, t} from './i18n/i18n.js';
 import './art/contact-art.js?v=tinta-1';
 import './art/about-art.js?v=tinta-1';
-import {mountPong} from './pong.js?v=language-1';
+import {mountPong} from './pong.js?v=2';
 import {petFacts} from './pets/pet-facts.js';
 import {projectCases} from './projects/project-cases.js?v=caratulas-2';
 import {projects,resolveDirectory,listFolders,getFolder} from './projects/projects.js?v=language-1';
-import {profilePages,credentials,contactLinks,aboutStories} from './profile/profile.js?v=fotos-perfil-3';
+import {profilePages,contactLinks} from './profile/profile.js?v=fotos-perfil-3';
 const $=s=>document.querySelector(s);
 const modeSwitch = $('#mode-switch');
 const compact = matchMedia('(max-width: 850px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const mobileSections = $('#mobile-sections');
-const mobilePages = new Map();
-const workspaceHeader = $('.workspace-top');
 const mobileMenu = $('#mobile-menu-links');
-let continuous = false;
-let scrollFrame = 0;
 const terminalHelp = [
  ['ls', 'Listar la carpeta actual'],
  ['tree', 'Ver la estructura de ticonsky'],
@@ -26,11 +24,16 @@ const terminalHelp = [
  ['cd ..', 'Subir un nivel'],
  ['pwd', 'Mostrar la ruta actual'],
  ['run [ruta]', 'Abrir una ficha en una pestaña'],
+ ['find <texto>', 'Buscar proyectos'],
+ ['saved', 'Ver guardados'],
+ ['history', 'Historial de terminal'],
+ ['pet palo|ticon', 'Hablar con Palo o Ticon'],
+ ['theme', 'Cambiar tema'],
  ['game', 'Jugar Pong'],
  ['clear', 'Limpiar el historial visible'],
  ['help', 'Mostrar esta ayuda'],
 ];
-const terminalCommands = ['ls', 'tree', 'cd', 'pwd', 'help', 'clear', 'run', 'game'];
+const terminalCommands = terminalHelp.map(([label]) => label.split(' ')[0]);
 const pongEntry = {id:'pong', name:'Pong'};
 const state={mode:'friendly',query:'',directory:'portafolio',history:[],historyIndex:0,draft:''};
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -42,6 +45,38 @@ function catalogCover(details) {
 const entries = indexProjects(projects, projectCases, t)
  .map(entry => ({...entry, cover:catalogCover(entry.details)}))
  .sort((a,b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)));
+const saved = createSavedProjects(projects.map(item=>item.id));
+const savedOnly = $('#saved-only');
+function visibleEntries() {
+ const results = filterProjects(entries, state.query, technology.value);
+ return savedOnly.getAttribute('aria-pressed')==='true' ? results.filter(item=>saved.has(item.project.id)) : results;
+}
+savedOnly.onclick = () => {
+ savedOnly.setAttribute('aria-pressed',savedOnly.getAttribute('aria-pressed')!=='true');
+ renderCatalog();
+};
+function saveButton(id,title) {
+ return `<button class="save-project" type="button" data-save="${id}" aria-pressed="${saved.has(id)}"
+   title="${t('Guardar proyecto')}" aria-label="${escape(t('Guardar proyecto')+' · '+title)}">${saved.has(id)?'★':'☆'}</button>`;
+}
+document.addEventListener('click',event=>{
+ const button = event.target.closest('[data-save]');
+ if (!button) return;
+ const id = button.dataset.save;
+ const selected = saved.toggle(id);
+ for(const control of document.querySelectorAll('[data-save]')) {
+  if (control.dataset.save!==id) continue;
+  control.setAttribute('aria-pressed', selected);
+  control.textContent = selected?'★':'☆';
+ }
+ savedOnly.textContent = saved.size ? '★' : '☆';
+ if (savedOnly.getAttribute('aria-pressed')==='true') {
+  const inGrid=$('#catalog').contains(button);
+  renderCatalog();
+  if (inGrid) savedOnly.focus({preventScroll:true});
+  if ($('#project-dialog').open) configureReader(projects.find(item=>item.id===id));
+ }
+});
 const technology = $('#technology');
 const options = new Set(entries.flatMap(entry => entry.technologies));
 for (const name of [...options].sort((a,b) => a.localeCompare(b))) {
@@ -64,12 +99,13 @@ listToggle.onclick = () => {
 };
 
 function renderCatalog() {
- const matches = filterProjects(entries, state.query, technology.value);
+ const matches = visibleEntries();
+ savedOnly.textContent = saved.size ? '★' : '☆';
  $('#result-count').textContent = t(matches.length === 1 ? '{count} proyecto' : '{count} proyectos', {count: matches.length});
  $('#catalog').innerHTML = matches.length ? matches.map(({project, details, cover, technologies}) => {
   const title = t(details?.title || project.name);
   return `
-   <button class="project-card" data-project="${project.id}" aria-label="${escape(t('Ver proyecto {title}', {title}))}">
+   <div class="project-item"><button class="project-card" data-project="${project.id}" aria-label="${escape(t('Ver proyecto {title}', {title}))}">
     ${cover ? `<img class="project-cover" src="${cover}" alt="" loading="lazy">` : ''}
     <div class="card-copy">
      <h3>${escape(title)}</h3><p>${escape(t(project.description))}</p>
@@ -79,9 +115,9 @@ function renderCatalog() {
       <span class="card-arrow" aria-hidden="true">↗</span>
      </div>
     </div>
-   </button>`;
+   </button>${saveButton(project.id,title)}</div>`;
  }).join('') : `
-  <div class="empty"><h3>${t('No encontramos ese proyecto.')}</h3>
+  <div class="empty"><h3>${t(savedOnly.getAttribute('aria-pressed')==='true' && !saved.size ? 'Guarda proyectos con la estrella.' : 'No encontramos ese proyecto.')}</h3>
    <p>${t('Prueba otra palabra o vuelve a ver el catálogo completo.')}</p>
    <button class="secondary" id="reset-search">${t('Restablecer búsqueda')}</button>
   </div>`;
@@ -94,6 +130,7 @@ $('#catalog').addEventListener('click', event => {
   state.query = '';
   $('#search').value = '';
   technology.value = '';
+  savedOnly.setAttribute('aria-pressed','false');
   renderCatalog();
   $('#search').focus();
  }
@@ -123,8 +160,16 @@ function setMode(mode) {
  if (isCli) loadTerminalBackdrop();
 }
 modeSwitch.onclick = () => {
- if (state.mode === 'cli') goToDirectory('portafolio', 'friendly');
- else goToDirectory(state.directory, 'cli');
+ if (state.mode === 'cli') {
+  const tab = activeTerminalTab;
+  const directory = projects.some(item=>item.id===tab) ? 'portafolio/'+tab :
+   profilePages.some(item=>item.id===tab) ? tab : 'portafolio';
+  goToDirectory(directory,'friendly');
+ } else {
+  const page = profilePages.find(item=>item.id===state.directory);
+  if (page) launchEntry(page);
+  else goToDirectory(state.directory, 'cli');
+ }
 };
 
 function directoryPath(directory) {
@@ -177,7 +222,7 @@ function execute(raw){
  const [command,...args]=raw.split(/\s+/);const arg=args.join(' ');let output='',error=false,after;
  if(command==='clear'&&!args.length){$('#terminal-output').replaceChildren();$('#command').value='';return}
  if(command==='help'&&!args.length)output = escape(terminalHelp.map(([command, description]) => {
-  const label = language === 'es' ? command : command.replace('ruta', 'path');
+  const label = language === 'es' ? command : command.replace('ruta','path').replace('texto','query');
   return label.padEnd(20) + t(description);
  }).join('\n') + '\n\n' + t('Tab acepta la sugerencia. ↑ y ↓ recorren el historial.'));
  else if(command==='pwd'&&!args.length)output=escape('/'+directoryPath(state.directory));
@@ -200,6 +245,27 @@ function execute(raw){
     : [t(entry.name), t(entry.description), entry.tags?.join(' · '), t('Escribe run para abrir la ficha.')].filter(Boolean).map(escape).join('\n');
    after = () => goToDirectory(directory);
   }
+ }
+ else if (command==='find' && arg) {
+  output = filterProjects(entries,arg,'').map(({project,details})=>
+   `<button data-exec="run ~/ticonsky/portafolio/${project.id}">${escape(t(details?.title || project.name))}</button>`
+  ).join('\n') || t('Sin resultados');
+ }
+ else if (command==='saved' && !args.length) {
+  output=entries.filter(({project})=>saved.has(project.id)).map(({project,details})=>
+   `<button data-exec="run ~/ticonsky/portafolio/${project.id}">★ ${escape(t(details?.title || project.name))}</button>`
+  ).join('\n') || t('Guarda proyectos con la estrella.');
+ }
+ else if (command==='history' && !args.length) {
+  output=state.history.map((item,i)=>`${i+1}  ${escape(item)}`).join('\n');
+ }
+ else if (command==='pet' && ['palo','ticon'].includes(arg)) {
+  output=arg==='palo'?'Palo aka MAO':'Ticon aka Triton';
+  after=()=>requestAnimationFrame(()=>$(arg==='palo'?'#sky-palo':'#pet-sprite').click());
+ }
+ else if (command==='theme' && !args.length) {
+  $('#theme-switch').click();
+  output=t(document.documentElement.dataset.theme==='light'?'Tema claro':'Tema oscuro');
  }
  else if (command === 'game' && !args.length) {
   output = openingMessage(pongEntry);
@@ -290,6 +356,16 @@ $('#terminal-output').onclick = event => {
 };
 commandInput.addEventListener('keydown', e => {
  if (e.isComposing) return;
+ if (e.ctrlKey && e.key.toLowerCase()==='l') {
+  e.preventDefault();
+  $('#terminal-output').replaceChildren();
+  return;
+ }
+ if (e.key==='Escape') {
+  commandInput.value='';
+  updateCompletion();
+  return;
+ }
  if (e.key === 'Enter') {
   e.preventDefault();
   if (!e.repeat) submitCommand();
@@ -345,7 +421,7 @@ function renderRepository(entry, titleId) {
  const readmeFile = entry.localizedReadmes && language !== 'es' ? `README.${language}.md` : 'README.md';
  const readme = `${entry.repositoryUrl}/blob/${details.branch || 'main'}/${readmeFile}`;
  const documentation = [{label:'README del proyecto', url:readme}, ...(details.docs || [])];
- const cover = catalogCover(details);
+ const cover = resourceUrl(details.gallery?.[0]?.src) || catalogCover(details);
  const figures = renderFigures(details.gallery);
  const technicalFigures = renderFigures(details.technicalGallery);
  const reportUrl = resourceUrl(details.report?.file);
@@ -384,15 +460,17 @@ function renderRepository(entry, titleId) {
  return `
   <article class="repository-case">
    <header class="case-hero">
-    ${cover ? `<img class="case-cover" src="${cover}" alt="">` : ''}
+    ${cover ? `<button class="preview-case" type="button" data-preview><img class="case-cover" src="${cover}" alt="${escape(t(details.gallery?.[0]?.alt || entry.name))}"><span aria-hidden="true">⤢</span></button>` : ''}
     <div class="case-introduction">
      ${details.context ? `<p class="case-context">${escape(t(details.context))}</p>` : ''}
      <h2 id="${titleId}">${escape(t(details.title || entry.name))}</h2>
      <p class="case-lead">${escape(t(entry.description))}</p>
      ${tags({tags:entries.find(item => item.project.id === entry.id)?.technologies ?? entry.tags})}
      <div class="repository-actions">
+      ${saveButton(entry.id,t(details.title||entry.name))}
       ${repositoryLink('Abrir demo', details.demo, 'case-demo')}
       ${repositoryLink('Ver repositorio en GitHub', entry.repositoryUrl)}
+      ${titleId==='dialog-title' ? `<button class="copy-project" type="button" data-launch="${entry.id}">&gt;_ ${t('Abrir en CLI')}</button>` : ''}
       <button type="button" class="copy-project" data-copy-project="${escape(entry.id)}" aria-live="polite">${t('Copiar enlace')}</button>
      </div>
     </div>
@@ -459,7 +537,7 @@ function clearRouteError() {
 function renderWorkspaceRoute(directory, mode) {
  const path = directoryPath(directory);
  $('#friendly-route').hidden = mode === 'cli';
- $('#friendly-route').textContent = path;
+ $('#friendly-route').textContent = '@ticonsky';
  routeInput.closest('.route-field').hidden = mode !== 'cli';
  routeInput.value = path;
  routeInput.scrollLeft = 0;
@@ -513,40 +591,6 @@ routeInput.addEventListener('keydown', event => {
  updateRouteCompletion();
 });
 
-function showContinuousSections(show) {
- mobileSections.hidden = !show;
- if (!show || mobilePages.size) return;
-
- for (const page of profilePages) {
-  const section = document.createElement('section');
-  const titleId = `mobile-${page.id}-title`;
-  section.className = 'profile-page mobile-section';
-  section.setAttribute('aria-labelledby', titleId);
-  renderProfilePage(page, 'friendly', section, titleId);
-  mobilePages.set(page.id, section.querySelector('h2'));
-  mobileSections.append(section);
- }
-}
-
-function scrollToMobileSection(section, focus = true) {
- const heading = mobilePages.get(section) ?? $('#portfolio-title');
- const start = heading.closest('.mobile-section');
- const top = start ? start.getBoundingClientRect().top + scrollY - workspaceHeader.offsetHeight - 12 : 0;
- if (focus) heading.focus({preventScroll:true});
- window.scrollTo({top});
-}
-
-function updateMobileSection() {
- if (!continuous) return;
- const nearBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
- let section = 'portafolio';
- for (const [id, heading] of mobilePages) {
-  if (!nearBottom && heading.closest('.mobile-section').getBoundingClientRect().top > workspaceHeader.offsetHeight + 20) break;
-  section = id;
- }
- updateProfileLinks('friendly', section);
-}
-
 function syncRoute() {
  const params = new URLSearchParams(location.hash.slice(1));
  const requestedMode = params.get('mode');
@@ -561,7 +605,9 @@ function syncRoute() {
      || (requestedPage && !page && !['inicio', 'portafolio'].includes(requestedPage))
      || (requestedProject && !projects.some(project => project.id === requestedProject))
      || (requestedDirectory && mode === 'cli' && !getFolder(requestedDirectory))) {
-  location.replace(new URL('404.html', document.baseURI));
+  const missing = new URL('404.html', document.baseURI);
+  missing.searchParams.set('lang',language);
+  location.replace(missing);
   return;
  }
  const isCliRoot = mode === 'cli' && params.get('page') === 'inicio';
@@ -576,24 +622,32 @@ function syncRoute() {
  const directory = isCliRoot ? '' : project ? `portafolio/${project.id}`
   : cliDirectory?.startsWith('portafolio/') && getFolder(cliDirectory) ? cliDirectory : section;
  const modeChanged = state.mode !== mode;
- const mobileLayout = compact.matches && mode === 'friendly';
- const viewChanged = modeChanged || activeProfilePage !== section || continuous !== mobileLayout;
- continuous = mobileLayout;
+ const viewChanged = modeChanged || activeProfilePage !== section;
  if (modeChanged) setMode(mode);
  selectDirectory(directory);
- $('#friendly').hidden = mode !== 'friendly' || (!continuous && section !== 'portafolio');
+ $('#friendly').hidden = mode !== 'friendly' || section !== 'portafolio';
  const pet = $('#portfolio-pet');
- const petHost = $('#friendly').hidden ? document.body : $('.skyline');
+ const petHost = mode==='cli' ? $('#files') : page ? $('#station') : $('.skyline');
+ $('#station').hidden = mode==='cli';
+ $('#station a').onclick = event => {
+  if (state.directory==='portafolio') {
+   event.preventDefault();
+   window.scrollTo({top:0,behavior:reducedMotion.matches?'instant':'smooth'});
+  }
+ };
+ const next = profilePages[profilePages.indexOf(page)+1];
+ $('#next-section').href = next ? '#mode=friendly&page='+next.id : '#mode=friendly';
+ $('#next-section').textContent = t(next?.name || 'Proyectos')+' →';
  if (pet.parentElement !== petHost) petHost.append(pet);
  $('#cli').hidden = mode !== 'cli';
- $('#profile-page').hidden = mode !== 'friendly' || continuous || !page;
- showContinuousSections(continuous);
+ $('#profile-page').hidden = mode !== 'friendly' || !page;
  updateProfileLinks(mode, section);
 
  if (mode !== 'cli') pong?.pause();
  const dialog = $('#project-dialog');
  if (dialog.open && dialogProject !== project?.id) $('#media-dialog').close();
  if (project) {
+  configureReader(project);
   const projectChanged = dialogProject !== project.id;
   if (projectChanged) {
    $('#dialog-path').textContent = '~/' + directoryPath(directory);
@@ -602,23 +656,32 @@ function syncRoute() {
   }
   if (!dialog.open || projectChanged) dialog.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
+  requestAnimationFrame(updateReading);
  } else if (dialog.open) {
   dialog.close();
  }
 
  if (mode === 'cli') {
-  if (modeChanged) {
+  const requestedTab = [...projects,...profilePages,pongEntry].find(item=>item.id===params.get('tab'));
+  if (requestedTab) {
+   addTerminalTab(requestedTab);
+   if (modeChanged || activeTerminalTab!==requestedTab.id) activateTerminalTab(requestedTab.id);
+  } else if (modeChanged || activeTerminalTab!=='shell') {
    activateTerminalTab('shell');
   } else if (activeTerminalTab === 'shell' && document.activeElement === routeInput) {
    focusTerminalTab();
   }
  } else if (viewChanged && !project) {
-  if (continuous) scrollToMobileSection(section, Boolean(activeProfilePage) || section !== 'portafolio');
-  else {
-   if (page) renderProfilePage(page, mode);
-   if (page || activeProfilePage) $(page ? '#profile-page-title' : '#portfolio-title').focus();
-  }
+  if (page) renderSection(page, $('#profile-page'), 'profile-page-title', renderFigures);
+  if (activeProfilePage) $(page ? '#profile-page-title' : '#portfolio-title').focus({preventScroll:true});
  }
+ if (viewChanged && !project && (modeChanged || mode !== 'cli')) window.scrollTo({top:0,behavior:'instant'});
+ if (viewChanged && !reducedMotion.matches && !project) {
+  const view = $(mode==='cli' ? '#cli' : page ? '#profile-page' : '#friendly');
+  view.animate([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
+ }
+ if (mode==='cli') highlightFolder();
+ document.title = (project ? t(projectCases[project.id]?.title || project.name) : mode==='cli' ? 'Ticonsky OS' : page ? t(page.name) : t('Proyectos')) + ' · Josué Urrego López';
  activeProfilePage = section;
 }
 
@@ -644,7 +707,13 @@ document.addEventListener('click', async event => {
  }
 });
 
-function closeProject(){navigate({project:'',tab:''})}
+function closeProject(){
+ const params = new URLSearchParams(location.hash.slice(1));
+ params.delete('project');
+ params.delete('tab');
+ history.replaceState(history.state,'','#'+params);
+ syncRoute();
+}
 $('#close-project').onclick=closeProject;$('#project-dialog').addEventListener('cancel',e=>{e.preventDefault();closeProject()});
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(dialog.id==='project-dialog')closeProject();else dialog.close()}}});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();navigate({mode:'friendly',page:''});if (!$('#friendly').hidden) $('#search').focus();else window.addEventListener('hashchange',()=>$('#search').focus(),{once:true})}});
@@ -669,75 +738,11 @@ function resourceUrl(value) {
  }
 }
 
-function renderCredentials(type, title) {
- const items = credentials.filter(entry => entry.type === type);
- if (!items.length) return '';
- const heading = title ? 'h4' : 'h3';
- return `<div class="credential-group">${title ? `<h3>${t(title)}</h3>` : ''}
-  <ul class="credential-grid">${items.map(entry => {
-   const titleText = t(entry.title);
-   const name = escape(titleText);
-   const metadata = [entry.issuer, t(entry.date), entry.hours ? t('{count} horas', {count: entry.hours}) : ''].filter(Boolean).map(escape).join(' · ');
-   const preview = resourceUrl(entry.preview);
-   return `<li class="credential-card">
-    ${preview ? `<figure class="credential-preview">
-     <a href="${preview}" data-gallery-image aria-label="${escape(t('Ampliar vista previa de {name}', {name: titleText}))}">
-      <img src="${preview}" alt="${escape(t('Diploma de {name}', {name: titleText}))}" width="1000" height="773" loading="lazy">
-     </a>
-     <figcaption hidden>${name}</figcaption>
-    </figure>` : ''}
-    <div class="credential-copy">
-     <${heading}>${name}</${heading}>
-     ${metadata ? `<p class="record-meta">${metadata}</p>` : ''}
-     ${entry.description ? `<p>${escape(t(entry.description))}</p>` : ''}
-    </div>
-   </li>`;
-  }).join('')}</ul>
- </div>`;
-}
-
 function renderContactLinks() {
  return contactLinks.map(({label, href}) => {
   const external = href.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : '';
   return `<li><a href="${escape(href)}"${external}>${escape(t(label))}</a></li>`;
  }).join('');
-}
-
-function renderProfilePage(page, mode, target = $('#profile-page'), titleId = 'profile-page-title') {
- const isContact = page.id === 'conversemos';
- const body = isContact ? `<ul class="contact-links">${renderContactLinks()}</ul>`
-  : page.id === 'certificaciones'
-   ? (renderCredentials('course') + renderCredentials('official', 'Certificados oficiales') ||
-      `<p class="profile-empty">${t('Aún no hay certificados publicados.')}</p>`)
-   : '';
- const returnLabel = t(mode === 'cli' ? 'Volver a la terminal' : 'Volver a proyectos');
- const returnLink = target.id === 'profile-page'
-  ? `<a class="profile-return return-control" href="#mode=${mode}" aria-label="${returnLabel}" title="${returnLabel}">&lt;&lt;</a>`
-  : '';
- const intro = page.intro || (page.description ? [page.description] : []);
- const content = `
-  <h2 id="${titleId}" tabindex="-1">${escape(t(page.name))}<span>.</span></h2>
-  ${intro.length ? `<div class="profile-page-intro">${intro.map(paragraph => `<p>${escape(t(paragraph))}</p>`).join('')}</div>` : ''}
-  ${body}`;
- let layout = content;
- if (isContact) {
-  layout = `<div class="contact-hero">
-   <contact-sparks class="contact-sparks" aria-hidden="true"></contact-sparks>
-   <contact-sword class="contact-sword" aria-hidden="true"></contact-sword>${content}</div>`;
- } else if (page.id === 'sobre-mi') {
-  const stories = aboutStories.map(story => `
-   <div class="about-story">
-    ${story.title ? `<h3>${escape(t(story.title))}</h3>` : ''}
-    ${story.description ? `<p>${escape(t(story.description))}</p>` : ''}
-    <div class="case-gallery">${renderFigures([story])}</div>
-   </div>`).join('');
-  layout = `<div class="about-page">
-   ${content}
-   <div class="about-stories">${stories}</div>
-   <about-sparks class="about-sparks" aria-hidden="true"></about-sparks>
-  </div>`;
- }
- target.innerHTML = returnLink + layout;
 }
 
 const terminalTabs = $('#terminal-tabs');
@@ -766,6 +771,21 @@ function activateTerminalTab(id) {
   document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
  }
  if (state.mode === 'cli' && !$('#cli').hidden) {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (id==='shell') params.delete('tab');
+  else {
+   params.set('tab',id);
+   if (id!==pongEntry.id) {
+    const directory = profilePages.some(item=>item.id===id) ? id : 'portafolio/'+id;
+    selectDirectory(directory);
+    updateProfileLinks('cli',sectionFor(directory));
+    highlightFolder();
+    for (const [key,value] of Object.entries(directoryParams(directory,'cli'))) {
+     if (key!=='tab') value ? params.set(key,value) : params.delete(key);
+    }
+   }
+  }
+  history.replaceState(history.state,'','#'+params);
   active.scrollIntoView({block:'nearest', inline:'nearest'});
   focusTerminalTab();
  }
@@ -777,7 +797,7 @@ function addTerminalTab(entry) {
  tab.type = 'button';
  tab.id = 'terminal-tab-' + entry.id;
  tab.dataset.terminalTab = entry.id;
- tab.textContent = t(entry.name);
+ tab.textContent = t(projectCases[entry.id]?.title || entry.name);
  tab.setAttribute('role', 'tab');
  tab.setAttribute('aria-controls', 'terminal-panel-' + entry.id);
  tab.setAttribute('aria-selected', 'false');
@@ -794,7 +814,7 @@ function addTerminalTab(entry) {
  close.type = 'button';
  close.className = 'terminal-close return-control';
  close.dataset.closeTerminalTab = entry.id;
- close.textContent = '<<';
+ close.textContent = '×';
  close.title = t('Cerrar pestaña {name}', {name: t(entry.name)});
  close.setAttribute('aria-label', close.title);
  panel.append(close);
@@ -806,7 +826,7 @@ function addTerminalTab(entry) {
  if (entry === pongEntry) {
   pong = mountPong(content, titleId);
  } else if (profilePages.includes(entry)) {
-  renderProfilePage(entry, 'cli', content, titleId);
+  renderSection(entry, content, titleId, renderFigures);
  } else {
   content.innerHTML = renderRepository(entry, titleId);
  }
@@ -815,6 +835,7 @@ function addTerminalTab(entry) {
 
 function openTerminalTab(entry, status) {
  const finish = () => {
+  if (!status.isConnected || state.mode!=='cli') return;
   status.textContent = t('Abierto: {name}', {name: t(entry.name)});
   status.classList.remove('terminal-opening');
   addTerminalTab(entry);
@@ -833,8 +854,7 @@ function openTerminalTab(entry, status) {
    {opacity:1, transform:'none'},
   ], {duration:350, easing});
  };
- if (reducedMotion.matches) finish();
- else window.setTimeout(finish, 340);
+ finish();
 }
 
 function closeTerminalTab(id) {
@@ -884,32 +904,110 @@ $('#profile-nav').innerHTML = profilePages.filter(page => page.id !== 'conversem
  `<a data-profile-link="${page.id}" href="#mode=friendly&page=${page.id}">${escape(t(page.name))}</a>`
 ).join('');
 mobileMenu.replaceChildren(...Array.from($('#workspace-nav').children, link => link.cloneNode(true)));
-document.addEventListener('click', event => {
- if (!continuous || event.defaultPrevented || event.button !== 0 ||
-     event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
- const link = event.target.closest('#workspace-nav [data-profile-link], #mobile-menu-links [data-profile-link]');
- if (!link || (link.hash !== location.hash && link.dataset.profileLink !== activeProfilePage)) return;
- event.preventDefault();
- scrollToMobileSection(link.dataset.profileLink);
- updateMobileSection();
-});
-window.addEventListener('scroll', () => {
- if (!continuous || scrollFrame) return;
- scrollFrame = requestAnimationFrame(() => {
-  scrollFrame = 0;
-  updateMobileSection();
- });
-}, {passive:true});
-compact.addEventListener('change', syncRoute);
 
-for (const nav of [$('#workspace-nav'), mobileMenu]) {
+
+for (const nav of [$('#workspace-nav'), mobileMenu, $('#profile-nav')]) {
  nav.addEventListener('click', event => {
-  if (state.mode !== 'cli' || !event.target.closest('a') || event.button !== 0 ||
+  if (!event.target.closest('a') || event.button !== 0 ||
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  activateTerminalTab('shell');
+  const link = event.target.closest('a');
+  if (state.mode !== 'cli') {
+   if (link.dataset.profileLink===activeProfilePage) window.scrollTo({top:0,behavior:reducedMotion.matches?'instant':'smooth'});
+   return;
+  }
+  const page = profilePages.find(item=>item.id===link.dataset.profileLink);
+  if(page) {
+   event.preventDefault();
+   launchEntry(page);
+  } else activateTerminalTab('shell');
  });
 }
 
+const files = $('#file-tree');
+const fileToggle = $('#file-toggle');
+const fileNarrow = matchMedia('(max-width: 850px)');
+function expandFiles(open) {
+ files.hidden = !open;
+ fileToggle.setAttribute('aria-expanded',String(open));
+}
+expandFiles(!fileNarrow.matches);
+fileNarrow.addEventListener('change',()=>expandFiles(!fileNarrow.matches));
+fileToggle.onclick = () => expandFiles(files.hidden);
+files.innerHTML = `<button data-exec="cd ~/ticonsky/portafolio" data-dir="portafolio">▾ portafolio</button>
+ ${entries.map(({project,details})=>`<button data-dir="portafolio/${project.id}" data-exec="run ~/ticonsky/portafolio/${project.id}">
+ <span>◇</span> ${escape(t(details?.title || project.name))}</button>`).join('')}
+ ${profilePages.map(page=>`<button data-dir="${page.id}" data-exec="run ~/ticonsky/${page.id}">▸ ${t(page.name)}</button>`).join('')}
+ <button data-exec="game">✦ Pong</button>`;
+for (const button of files.querySelectorAll('button')) button.title=button.textContent.trim();
+$('#shortcuts').innerHTML = ['ls','tree','help','game','pet ticon'].map(cmd=>`<button type="button" data-exec="${cmd}">${cmd}</button>`).join('');
+function highlightFolder() {
+ for(const el of files.querySelectorAll('[data-dir]')) {
+  if(el.dataset.dir===state.directory) el.setAttribute('aria-current','location');
+  else el.removeAttribute('aria-current');
+ }
+}
+$('#cli').addEventListener('click', event => {
+ const button=event.target.closest('[data-exec]');
+ if(!button) return;
+ if(fileNarrow.matches) expandFiles(false);
+ activateTerminalTab('shell');
+ execute(button.dataset.exec);
+ updateCompletion();
+});
+function launchEntry(entry) {
+ if (state.mode!=='cli') {
+  window.addEventListener('hashchange',()=>{if(state.mode==='cli') launchEntry(entry);},{once:true});
+  goToDirectory(profilePages.includes(entry) ? entry.id : 'portafolio','cli');
+  return;
+ }
+ activateTerminalTab('shell');
+ execute(entry===pongEntry ? 'game' : 'run ~/ticonsky/'+(profilePages.includes(entry)?'':'portafolio/')+entry.id);
+}
+mountLauncher([
+ {name:t('Proyectos'),group:'Friendly',run:()=>goToDirectory('portafolio','friendly')},
+ ...profilePages.map(page=>({name:t(page.name),group:'@ticonsky',keywords:page.id,run:()=>state.mode==='cli'?launchEntry(page):goToDirectory(page.id)})),
+ {name:'Terminal',group:'CLI',run:()=>{goToDirectory('portafolio','cli');activateTerminalTab('shell');}},
+ {name:'Pong',group:'CLI',keywords:'game',run:()=>launchEntry(pongEntry)},
+ {name:t('Cambiar tema'),group:'◐',run:()=>$('#theme-switch').click()},
+ {name:t('Música'),group:'♫',run:()=>$('#music-switch').click()},
+ ...entries.map(({project,details,text})=>({name:t(details?.title||project.name),keywords:text,group:t('Proyectos'),run:()=>state.mode==='cli'?launchEntry(project):openProject(project.id)}))
+],()=>pong?.pause());
+
+function configureReader(project) {
+ const filtered = visibleEntries();
+ const set = filtered.some(item=>item.project===project) ? filtered : entries;
+ const i = set.findIndex(item=>item.project===project);
+ $('#reader-position').textContent = (i+1)+' / '+set.length;
+ for(const button of document.querySelectorAll('[data-step]')) {
+  button.disabled=set.length<2;
+  button.onclick=()=>{
+   const next=set[(i+Number(button.dataset.step)+set.length)%set.length];
+   const params=new URLSearchParams(location.hash.slice(1));
+   params.set('project',next.project.id);
+   history.replaceState(history.state,'','#'+params);
+   syncRoute();
+  };
+ }
+}
+function updateReading() {
+ const dialog=$('#project-dialog');
+ if(!dialog.open) return;
+ $('#reading').value=dialog.scrollTop/Math.max(1,dialog.scrollHeight-dialog.clientHeight);
+}
+$('#project-dialog').addEventListener('keydown',event=>{
+ if(event.altKey || event.ctrlKey || event.metaKey || event.target.tagName==='INPUT') return;
+ if(event.key==='ArrowRight' || event.key==='ArrowLeft') {
+  event.preventDefault();
+  $(event.key==='ArrowRight'?'[data-step="1"]':'[data-step="-1"]').click();
+ }
+});
+$('#project-dialog').addEventListener('scroll',updateReading,{passive:true});
+document.addEventListener('click',event=>{
+ const launch=event.target.closest('[data-launch]');
+ if(launch) launchEntry(projects.find(project=>project.id===launch.dataset.launch));
+ const preview=event.target.closest('[data-preview]');
+ if (preview) preview.closest('.repository-case').querySelector('[data-gallery-image]')?.click();
+});
 window.addEventListener('hashchange', syncRoute);
 renderCatalog();
 syncRoute();

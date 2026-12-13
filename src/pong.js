@@ -25,7 +25,13 @@ const movementKeys = new Map([['arrowup', -1], ['w', -1], ['arrowdown', 1], ['s'
 export function mountPong(target, titleId) {
  target.innerHTML = `
   <div class="pong-game">
-   <h2 id="${titleId}">Pong<span>.</span></h2>
+   <header class="arcade-top"><h2 id="${titleId}">Pong<span>.</span></h2>
+    <label>${t('Dificultad')} <select data-speed>
+     <option value="145">${t('Fácil')}</option>
+     <option value="205" selected>${t('Normal')}</option>
+     <option value="270">${t('Difícil')}</option>
+    </select></label>
+   </header>
    <div class="pong-score" aria-live="polite" aria-atomic="true">
     <div class="pong-side">
      <span>${t("Tú")} <strong data-player>0</strong></span>
@@ -45,6 +51,8 @@ export function mountPong(target, titleId) {
    </div>
    <p id="pong-controls">${t("Mueve la paleta con ↑ y ↓ o W y S. En pantalla táctil, arrastra sobre la cancha. Pulsa espacio para pausar.")}</p>
   </div>`;
+ const difficulty = target.querySelector('[data-speed]');
+ difficulty.onchange = reset;
  const court = target.querySelector('canvas');
  const ctx = court.getContext('2d');
  const toggle = target.querySelector('[data-pong-toggle]');
@@ -182,7 +190,8 @@ export function mountPong(target, titleId) {
   const direction = Number(keys.has(1)) - Number(keys.has(-1));
   player = movePaddle(player, direction * 420 * dt);
   const cpuTarget = ball.vx > 0 ? ball.y - paddleHeight / 2 : center;
-  cpu = movePaddle(cpu, clamp(cpuTarget - cpu, -205 * dt, 205 * dt));
+  const step = Number(difficulty.value)*dt;
+  cpu = movePaddle(cpu, clamp(cpuTarget - cpu, -step, step));
 
   const previousX = ball.x;
   ball.x += ball.vx * dt;
@@ -260,6 +269,7 @@ export function mountPong(target, titleId) {
  window.addEventListener('blur', pause, {signal:listeners.signal});
  const visibility = new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
+  if (!visible) pause();
   queueFrame();
  });
  visibility.observe(court);

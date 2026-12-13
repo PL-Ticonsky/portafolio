@@ -15,6 +15,17 @@ function contextualProject() {
   return tab?.dataset.terminalTab || '';
 }
 
+function fitBubble() {
+  if (bubble.hidden) return;
+  const top = document.querySelector('.workspace-top').getBoundingClientRect().bottom+8;
+  bubble.style.translate = '';
+  const rect = bubble.getBoundingClientRect();
+  const delta = Math.max(top-rect.top, Math.min(0,innerHeight-rect.bottom-10));
+  bubble.style.translate = '0 '+delta+'px';
+}
+window.addEventListener('resize',fitBubble);
+window.addEventListener('scroll',fitBubble,{passive:true});
+
 function tellFact(preferContext = false) {
   const project = contextualProject();
   const nextIndex = (factIds.indexOf(lastFact)+1) % factIds.length;
@@ -24,6 +35,7 @@ function tellFact(preferContext = false) {
   factTitle.textContent = t(fact.title);
   factText.textContent = t(fact.text);
   bubble.hidden = false;
+  fitBubble();
   sprite.setAttribute('aria-expanded', 'true');
 }
 
@@ -32,7 +44,11 @@ function closeBubble() {
   sprite.setAttribute('aria-expanded', 'false');
 }
 
-sprite.addEventListener('click', () => tellFact(true));
+sprite.addEventListener('click', () => bubble.hidden ? tellFact(true) : closeBubble());
+document.addEventListener('click', event => {
+  if (!bubble.hidden && !pet.contains(event.target)) closeBubble();
+});
+window.addEventListener('hashchange', closeBubble);
 document.querySelector('#pet-next').onclick = () => tellFact();
 document.querySelector('#pet-close').onclick = () => {
   closeBubble();

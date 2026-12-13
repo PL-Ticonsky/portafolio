@@ -28,6 +28,7 @@ function speak() {
   message.textContent = t(comments[commentIndex]);
   commentIndex = (commentIndex + 1) % comments.length;
   bubble.hidden = false;
+  palo.scrollIntoView({block:'nearest'});
   palo.setAttribute('aria-expanded', 'true');
 }
 
@@ -47,5 +48,11 @@ palo.parentElement.addEventListener('keydown', event => {
   closeBubble(true);
 });
 document.addEventListener('click', event => {
-  if (!bubble.hidden && !event.target.closest('#palo-sleep, #palo-bubble')) closeBubble();
+  if (!bubble.hidden && !event.target.closest('#palo-sleep, #palo-bubble, #sky-palo, [data-greet]')) closeBubble();
 });
+
+document.querySelector('#sky-palo').onclick = () => {
+  if (document.querySelector('#profile-panel').inert) document.querySelector('#profile-toggle').click();
+  speak();
+  palo.focus({preventScroll:true});
+};
