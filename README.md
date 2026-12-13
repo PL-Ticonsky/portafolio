@@ -6,7 +6,9 @@ Portafolio de Josué Urrego López (Ticonsky) con un panel personal, un catálog
 
 ## Ejecutar
 
-Requiere Python 3. Desde esta carpeta:
+En Windows, haz doble clic en `Iniciar.cmd`. Se abrirá el portafolio en el navegador. Mantén la consola abierta mientras lo usas y pulsa Ctrl+C para detenerlo. El lanzador busca el Python incluido con Codex o una instalación de Python 3 disponible como `py`, `python` o `python3`.
+
+En Linux o macOS, ejecuta desde esta carpeta con Python 3:
 
 ```sh
 python3 scripts/dev-server.py

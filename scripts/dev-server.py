@@ -30,10 +30,15 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("port", type=int, nargs="?", default=5173)
     parser.add_argument("--bind", default="127.0.0.1")
+    parser.add_argument("--open", action="store_true", help="Open the site in a browser")
     args = parser.parse_args()
     handler = partial(PortfolioHandler, directory=ROOT)
     with ThreadingHTTPServer((args.bind, args.port), handler) as server:
-        print(f"http://{args.bind}:{server.server_port}/", flush=True)
+        url = f"http://{args.bind}:{server.server_port}/"
+        print(url, flush=True)
+        if args.open:
+            import webbrowser
+            webbrowser.open(url)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
