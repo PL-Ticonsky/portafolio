@@ -16,6 +16,15 @@ async function exercise(browser, width, reducedMotion) {
   const waitForEntry = selector => page.locator(selector).evaluateAll(nodes =>
     Promise.all(nodes.flatMap(node => node.getAnimations().map(animation => animation.finished)))
   );
+  const checkScene = async name => {
+    await wait('#workspace[data-scene="'+name+'"] #scene-preview canvas');
+    const header = await page.locator('.workspace-top').evaluate(node => ({
+      edge:getComputedStyle(node).borderBottomWidth,
+      fade:getComputedStyle(node,'::before').maskImage
+    }));
+    assert.equal(header.edge,'0px');
+    assert.match(header.fade,/linear-gradient/);
+  };
   const command = async text => {
     await page.fill('#command', text);
     await page.press('#command', 'Enter');
@@ -27,6 +36,8 @@ async function exercise(browser, width, reducedMotion) {
   await page.goto(base);
   assert.deepEqual(errors, []);
   await wait('#catalog .project-card');
+  await checkScene('cerros');
+  assert.equal(await page.locator('#scene-controls').count(),0);
   await page.evaluate(async () => { await document.fonts.ready; });
   async function panorama(selector) {
     if (selector) await click(selector);
@@ -148,6 +159,7 @@ async function exercise(browser, width, reducedMotion) {
   await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="sobre-mi"]');
   await wait('#profile-page .portrait');
+  await checkScene('bosque');
   const frames = await page.locator('#profile-page [data-gallery-image]').evaluateAll(links=>
     links.filter(link=>getComputedStyle(link).borderImageSource.includes('photo-frame.svg')).length);
   assert.equal(frames,4);
@@ -156,12 +168,15 @@ async function exercise(browser, width, reducedMotion) {
   await wait('#media-image.framed');
   await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="certificaciones"]');
+  await checkScene('orbitas');
+  assert.equal(await page.locator('pixel-award').count(),0);
   await click('#profile-page [data-course="2"]');
   await click('#profile-page .credential-card:visible [data-gallery-image]');
   await wait('#media-dialog');
   await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="conversemos"]');
   await wait('#profile-page .contact-sparks canvas');
+  assert.equal(await page.isVisible('#scene-preview'),false);
   await waitForEntry('#profile-page');
   const grove = await page.locator('#profile-page .contact-sparks canvas').boundingBox();
   assert.deepEqual(grove,await page.locator('#workspace').boundingBox());

@@ -244,38 +244,50 @@ registerPixelArt('contact-sword',201,200,(ctx,time,day)=>{
     box(0,y,1,1,shimmer?'#fffde5':mint);
     if(shimmer) box(-r+1,y,r*2,1,'#ffffff88');
   }
-  // Gilt wings with stepped feathers.
+  // Close the bezel above and below the gem as well as along the diagonals.
   function gem(y,r) {
+    for(let i=-r-1;i<=r+1;i++) {
+      const d=Math.min(r+2,r+3-Math.abs(i));
+      box(-d,y+i,2*d+1,1,ink);
+    }
     for(let i=-r;i<=r;i++) {
       const d=r-Math.abs(i);
-      box(-d-2,y+i,2*d+5,1,ink);
       box(-d-1,y+i,2*d+3,1,i>0?gold:light);
       if(d>0) box(1-d,y+i,2*d-1,1,i<0?'#9bf8dc':'#168a9c');
     }
     box(-1,y-2,2,3,'#fffbe3');
   }
-  box(-4,10,9,24,ink);
-  box(-2,10,5,20,blue);
-  for(let i=12;i<=26;i+=4) {
+  box(-4,9,9,24,ink);
+  box(-3,10,7,20,blue);
+  box(-3,10,2,20,day?'#292d62':'#353366');
+  for(let i=12;i<=24;i+=4) {
+    box(-3,i+1,7,1,ink);
     box(-3,i,7,1,gold);
-    box(1,i-1,2,1,light);
+    box(1,i,2,1,light);
   }
+  box(-5,12,11,3,ink);
+  box(-4,13,9,1,gold);
   gem(8,4);
+  // Mirror around the central pixel. A full silhouette under the gold
+  // closes the stair steps and the vertical edge at each wing tip.
   for(const sign of [-1,1]) {
-    ctx.save();
-    ctx.scale(sign,1);
     for(let feather=2;feather>=0;feather--) {
       const length=37-feather*7;
-      for(let i=0;i<length;i++){
-        const y=28+feather*4-Math.round(14*(i/length)**2);
-        const b=Math.ceil(5*Math.sin((i+2)/(length+2)*Math.PI)) + 2;
-        box(i,y-1,1,b+3,ink);
-        box(i,y,1,b+1,feather===0?gold:blue);
-        box(i,y,1,2,feather===0?light:'#b7deff');
-        if(i>8 && i<length-4) box(i,y+3,1,1,feather===0?'#a24e40':mint);
+      for(let pass=0;pass<2;pass++) {
+        for(let i=0;i<length;i++){
+          const x=sign*i;
+          const y=28+feather*4-Math.round(14*(i/length)**2);
+          const b=Math.ceil(5*Math.sin((i+2)/(length+2)*Math.PI)) + 2;
+          if(pass===0) {
+            box(x-1,y-1,3,b+3,ink);
+            continue;
+          }
+          box(x,y,1,b+1,feather===0?gold:blue);
+          box(x,y,1,2,feather===0?light:'#b7deff');
+          if(i>8 && i<length-4) box(x,y+3,1,1,feather===0?'#a24e40':mint);
+        }
       }
     }
-    ctx.restore();
   }
   gem(32,7);
   glow(ctx,0,32,16,'#6affec60');

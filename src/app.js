@@ -1,12 +1,13 @@
 import {createSavedProjects} from './projects/saved.js';
 import {mountLauncher} from './ui/launcher.js';
-import {renderSection} from './profile/sections.js';
+import {renderSection} from './profile/sections.js?v=4';
 import {loadTerminalBackdrop} from './art/ink.js';
 import {expandBogota} from './art/bogota.js';
 import './ui/gallery.js';
 import {indexProjects, filterProjects} from './projects/catalog.js';
 import {language, t} from './i18n/i18n.js';
-import './art/contact-art.js?v=grove-1';
+import './art/contact-art.js?v=grove-3';
+import './art/background-preview.js?v=2';
 import './art/about-art.js?v=3';
 import {mountPong} from './pong.js?v=2';
 import {petFacts} from './pets/pet-facts.js';
@@ -1022,6 +1023,3 @@ document.addEventListener('click',event=>{
 window.addEventListener('hashchange', syncRoute);
 renderCatalog();
 syncRoute();
-
-// Optional design preview. The regular portfolio never loads these scenes.
-if (new URLSearchParams(location.search).has('fondos')) import('./art/background-preview.js');

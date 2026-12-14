@@ -1,6 +1,6 @@
 import {t} from '../i18n/i18n.js';
 import {credentials, aboutStories, contactLinks} from './profile.js?v=fotos-perfil-3';
-import '../art/collectibles.js';
+import '../art/collectibles.js?v=4';
 
 const email = contactLinks.find(link => link.href.startsWith('mailto:'));
 const draft = {subject:'', body:''};
@@ -40,10 +40,8 @@ function about(page, id, figures) {
 function studies(page, id, figures) {
   const hours = credentials.reduce((sum,item)=>sum + (item.hours || 0),0);
   return `<header class="study-header">
-    <div>${heading(id,page,'Formación')}
-      <p>${t('{count} cursos',{count:credentials.filter(item=>item.type==='course').length})} · ${t('{count} horas',{count:hours})}</p>
-    </div>
-    <pixel-award aria-hidden="true"></pixel-award>
+    ${heading(id,page,'Formación')}
+    <p>${t('{count} cursos',{count:credentials.filter(item=>item.type==='course').length})} · ${t('{count} horas',{count:hours})}</p>
   </header>
   <div class="study-layout">
     <div class="study-trail">

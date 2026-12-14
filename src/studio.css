@@ -12,11 +12,21 @@
 }
 [hidden] { display:none!important }
 #workspace { min-height:100dvh; background:var(--base) }
-.workspace-top {
+#workspace[data-mode] > header.workspace-top {
   z-index:6; position:sticky; top:0;
-  background: color-mix(in srgb,var(--base) 93%,transparent);
-  backdrop-filter:blur(16px); border-bottom:var(--edge);
+  background:transparent; border-bottom:0; backdrop-filter:none;
 }
+.workspace-top::before {
+  content:"";
+  position:absolute;
+  inset:0 0 -32px;
+  z-index:-1;
+  pointer-events:none;
+  background:color-mix(in srgb,var(--base) 74%,transparent);
+  mask-image:linear-gradient(black calc(100% - 52px),transparent);
+}
+/* Keep the links readable as cards and photos scroll underneath. */
+#workspace[data-scene] .workspace-top::before { backdrop-filter:blur(12px) }
 #workspace-nav a { font-family:var(--display); font-weight:600; letter-spacing:0 }
 #friendly-route { font:600 1.24rem var(--pixel-control-font); color:var(--peach) }
 #workspace .workspace-controls { gap:6px }
@@ -34,7 +44,7 @@
 #workspace .workspace-content { max-width:1480px }
 #workspace [tabindex="-1"]:focus { outline:none }
 .skyline sky-life { position:absolute; right:0; bottom:0; width:65%; height:100%; z-index:-2; pointer-events:none }
-sky-life canvas,pixel-award canvas,pixel-mail canvas { width:100%; height:100%; display:block; image-rendering:pixelated }
+sky-life canvas,pixel-mail canvas { width:100%; height:100%; display:block; image-rendering:pixelated }
 .skyline #bogota { z-index:-3 }
 #catalog .project-card { border-radius:10px; box-shadow:none }
 #catalog .tags span { border:0; padding:5px 8px; border-radius:4px; color:var(--lavender) }
@@ -214,9 +224,8 @@ body:has(dialog[open]) { overflow:hidden }
 .pet-bio h4 { margin:0 0 8px; font:600 1.38rem var(--display); letter-spacing:-.035em }
 .pet-bio p { margin:0; font-size:.94rem }
 .roommates>p { border-top:var(--edge); padding-top:26px }
-.study-header { display:flex; align-items:center; justify-content:space-between; padding:20px 3cqw 24px 0; border-bottom:var(--edge); gap:10px }
+.study-header { padding:20px 0 24px; border-bottom:var(--edge) }
 .study-header p:last-child { margin:0; color:var(--muted) }
-pixel-award { display:block; flex:none; width:min(20cqw,230px) }
 .study-layout { align-items:start; grid-template-columns:minmax(0,.84fr) minmax(0,1fr); gap:4cqw; margin-top:12px }
 .study-trail { display:grid; gap:10px; position:relative }
 .study-trail:before { position:absolute; content:''; top:32px; bottom:42px; left:37px; width:2px; background:var(--surface1) }
@@ -238,20 +247,7 @@ pixel-award { display:block; flex:none; width:min(20cqw,230px) }
   display:grid;
   grid-template-rows:auto 1fr auto;
   .workspace-content { display:contents }
-  .workspace-top {
-    grid-area:1 / 1;
-    background:transparent;
-    border-bottom:0;
-    backdrop-filter:none;
-  }
-  .workspace-top::before {
-    content:"";
-    position:absolute;
-    inset:0 0 -32px;
-    z-index:-1;
-    pointer-events:none;
-    background:linear-gradient(color-mix(in srgb,var(--base) 74%,transparent) calc(100% - 52px),transparent);
-  }
+  .workspace-top { grid-area:1 / 1 }
   #profile-page {
     grid-area:1 / 1 / -1;
     display:grid;
@@ -315,7 +311,5 @@ pixel-mail { width:100px; display:block }
 }
 @container(max-width:620px) { .pet-album { grid-template-columns:1fr } }
 @container(max-width:450px) {
-  .study-header { position:relative; padding-right:0 }
   .study-header h2 { font-size:9.2cqw!important }
-  pixel-award { position:absolute; right:0; bottom:2px }
 }

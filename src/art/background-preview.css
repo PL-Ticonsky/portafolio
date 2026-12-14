@@ -15,15 +15,11 @@
 #workspace:has(#friendly:not([hidden])) #scene-preview::after {
   background:linear-gradient(110deg,var(--ink) 17%,transparent 58%);
 }
-#workspace[data-scene] .workspace-top {
-  background:color-mix(in srgb,var(--base) 80%,transparent);
-  backdrop-filter:blur(8px);
-}
 #workspace[data-scene] .skyline { border:0; border-radius:0; background:none; box-shadow:none; overflow:visible }
 #workspace[data-scene] .skyline::before { background:none }
 #workspace[data-scene] :is(#bogota,sky-life) {
   right:max(-16px,-3%); width:68%;
-  mask-image:linear-gradient(90deg,transparent,black 47% 93%,transparent),linear-gradient(transparent,black 24%,black 76%,transparent);
+  mask-image:linear-gradient(90deg,transparent,black 46% 89%,transparent),linear-gradient(transparent,black 24%,black 74%,transparent);
   mask-composite:intersect;
 }
 #workspace[data-scene] #catalog .project-card {
@@ -45,9 +41,9 @@
   background:var(--base); opacity:.68; filter:blur(14px);
 }
 #workspace[data-scene] :is(.pet-bio p,.roommates>p) { color:var(--text) }
-#workspace[data-scene] #station { margin-bottom:72px }
+body:has(#scene-controls:not([hidden])) #station { margin-bottom:72px }
 @media (prefers-reduced-motion:no-preference) {
-  #scene-preview canvas+canvas { animation:preview-glimmer 4s ease-in-out infinite alternate }
+  #scene-preview canvas:nth-child(2) { animation:preview-glimmer 4s ease-in-out infinite alternate }
   @keyframes preview-glimmer { from { opacity:.24 } to { opacity:1 } }
 }
 @container workspace (max-width:850px) {

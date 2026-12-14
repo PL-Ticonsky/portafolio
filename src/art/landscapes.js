@@ -1,15 +1,16 @@
 // A shared pixel grid keeps the three studies crisp, including at fractional zoom.
-export function paintScene(canvas, lights, scene, day) {
+export function paintScene(canvas, lights, moving, scene, day) {
   const unit = Math.max(2, Math.round(canvas.clientHeight / 260));
   const w = Math.round(canvas.clientWidth / unit);
   const h = Math.round(canvas.clientHeight / unit);
   if (!w || !h) return;
-  for (const layer of [canvas, lights]) {
+  for (const layer of [canvas, lights, moving]) {
     layer.width = w;
     layer.height = h;
   }
   const ctx = canvas.getContext('2d');
   const shine = lights.getContext('2d');
+  const fx = moving.getContext('2d');
   let seed = 4807;
   const rand = n => Math.floor((seed = seed*16807 % 2147483647)*n / 2147483647);
   const round = Math.round;
@@ -69,34 +70,20 @@ export function paintScene(canvas, lights, scene, day) {
       if (i%18===0) spark(x,y,'#ffdeb0');
       else rect(x,y,1,1,'#ffede170');
     }
-    for (let i=0;i<15;i++) {
-      const x=rand(w), y=rand(h*.32)+h*.1;
-      for(let j=0;j<8;j++) rect(x+rand(30),y+rand(5),6+rand(28),1,day?'#fff9ed6b':'#f4a09930');
-    }
-    ridge(h*.46,12,day?'#c6afca':'#744563');
-    ridge(h*.52,10,day?'#a3a3c5':'#493761');
-    ridge(h*.58,13,day?'#959ec1':'#2f2b50');
-    for (let row=0;row<3;row++) {
-      const buildings = day ? ['#a5aac8','#909abe','#7984ab'] : ['#3a3053','#232143','#15182f'];
-      for (let x=-1;x<w;) {
-        const width = 4+rand(9);
-        const top = round(h*(.66+row*.12)-rand(33));
-        rect(x,top,width,h,buildings[row]);
-        rect(x,top,width,1,'#ffcfb054');
-        rect(x+1,top-2,3,2,buildings[row]);
-        if (rand(7)===0) {
-          rect(x+2,top-10,1,9,buildings[row]);
-          rect(x+2,top-11,1,1,'#ff8273',shine);
+    // The clickable Bogotá canvas supplies the only skyline. Continue its
+    // dusk palette into mist behind the catalog, with slow, level cloud banks.
+    const clouds = Array.from({length:14},()=>({
+      x:rand(w), y:rand(h*.47)+h*.08, speed:1+rand(5)*.48,
+      wisps:Array.from({length:7},()=>[rand(26),rand(5),6+rand(26)])
+    }));
+    return time=>{
+      for(const cloud of clouds) {
+        const x=(cloud.x+time*cloud.speed)%(w+66)-66;
+        for(const [dx,dy,size] of cloud.wisps) {
+          rect(x+dx,cloud.y+dy,size,1,day?'#fff9ed60':'#f4a09924',fx);
         }
-        for (let y=top+3;y<h;y+=3) {
-          for(let j=1;j<width-1;j+=3) {
-            if (rand(4)===0) rect(x+j,y,2,1,rand(3)?'#efaf8b75':'#ffda98c0');
-          }
-        }
-        x+=width+rand(2);
       }
-    }
-    ridge(h*.91,12,day?'#728eaa':'#10162c');
+    };
   }
   function woods() {
     sky(day ? ['#94c8cb','#f2f2cc','#93bfac'] : ['#0e162c','#22445a','#0c1a30']);
@@ -155,16 +142,29 @@ export function paintScene(canvas, lights, scene, day) {
         rect(x,bank-7,1,1,'#fff6b4');
       }
     }
+    const fireflies = [];
     for (let i=0;i<w*.23;i++) {
       const x=rand(w), y=rand(h);
       if (x>w*.04 && x<w*.51 && rand(5)!==0) continue;
-      rect(x,y,1,1,'#ffe8a7',i%2?ctx:shine);
-      glow(x,y,4,'#ffba4d72',shine);
+      fireflies.push([x,y,rand(20)]);
     }
+    return time=>{
+      for (const [x,y,phase] of fireflies) {
+        const u=round(x+6*Math.sin(phase+time*.61));
+        const v=round(y+4*Math.sin(x+time*.84));
+        fx.globalAlpha=.55+.44*Math.sin(time*1.6+y);
+        glow(u,v,4,'#ffba4d8f',fx);
+        rect(u,v,1,1,'#fff6ab',fx);
+      }
+      fx.globalAlpha=1;
+    };
   }
   function orbits() {
     sky(day ? ['#bdc9f8','#e2eaff','#f8dfed'] : ['#10132e','#252356','#4c3463']);
-    glow(w*.63,h*.35,h*.58,day?'#ffa9b377':'#844a9f88');
+    const narrow=canvas.clientWidth<=850;
+    const cx=round(w*(narrow ? .84 : .74));
+    const cy=round(Math.min(h*.34,(narrow ? 166 : 185)/unit));
+    glow(cx,cy,h*.54,day?'#ffa9b377':'#844a9f88');
     const thread=day?'#7375aa77':'#b5b8f75c';
     const bright=day?'#7a6bb2':'#ffe3ba';
     for (let i=0;i<w*h/125;i++) {
@@ -181,9 +181,7 @@ export function paintScene(canvas, lights, scene, day) {
         x=u; y=v;
       }
     }
-    const narrow=canvas.clientWidth<=850;
-    const cx=round(w*(narrow ? .84 : .61)), cy=round(h*(narrow ? .19 : .24));
-    const r=Math.min(23,round(w*.052),round(h*.085));
+    const r=Math.min(26,round(w*.056),round(76/unit),round(h*.094));
     glow(cx,cy,r*2.6,'#fb9be074');
     function ring(radius,front,color) {
       for(let i=0;i<radius*4;i++) {
@@ -210,8 +208,38 @@ export function paintScene(canvas, lights, scene, day) {
     spark(cx+r*2,cy-r,bright);
     ridge(h*.86,10,day?'#a595ca':'#2a2151');
     ridge(h*.95,12,day?'#7d7fb2':'#151735');
+    return time=>{
+      // A small moon travels on a tilted ellipse, passing behind the planet.
+      const angle=time*.65;
+      const dx=round(2.12*r*Math.cos(angle));
+      const dy=round(.72*r*Math.sin(angle)-dx*.32);
+      const visibility=Math.sin(angle)>0 ? 1 : Math.max(0,Math.min(1,(Math.hypot(dx,dy)-r+2)/5));
+      if (visibility) {
+        fx.globalAlpha=visibility;
+        const x=cx+dx, y=cy+dy;
+        glow(x,y,7,'#ffe2b3af',fx);
+        rect(x-2,y-1,5,3,planet[0],fx);
+        rect(x-1,y-2,3,5,planet[0],fx);
+        rect(x,y-2,2,4,'#fff3c2',fx);
+        rect(x-1,y-1,4,2,'#fff3c2',fx);
+        fx.globalAlpha=1;
+      }
+      // Staggered shooting stars, with a short trail that fades to the sky.
+      for(let i=0;i<3;i++) {
+        const phase=(time+i*3)%9;
+        if(phase>1.6) continue;
+        const x=w*(.97-i*.16)-phase*44, y=cy*.38+phase*24;
+        for(let j=0;j<16;j++) {
+          fx.globalAlpha=Math.sin(Math.PI*phase/1.6)*(1-j/16);
+          rect(x+j*2,y-j,2,1,day?'#81529a':'#ffe4cd',fx);
+        }
+        fx.globalAlpha=1;
+      }
+    };
   }
-  if (scene==='cerros') hills();
-  if (scene==='bosque') woods();
-  if (scene==='orbitas') orbits();
+  const animate = {cerros:hills,bosque:woods,orbitas:orbits}[scene]();
+  return time=>{
+    fx.clearRect(0,0,w,h);
+    animate(time);
+  };
 }
