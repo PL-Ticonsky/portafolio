@@ -232,8 +232,7 @@ pixel-award { display:block; flex:none; width:min(20cqw,230px) }
 .study-trail strong { display:block; color:var(--text); font:600 clamp(1rem,1.8cqw,1.3rem)/1.25 var(--display); margin:6px 0 }
 .study-preview .case-gallery img { display:block; aspect-ratio:auto; width:100%; max-height:none; border:none }
 .study-preview .credential-card { padding:12px; border:var(--edge); border-radius:12px }
-.study-preview .credential-card>div:last-of-type { display:flex; align-items:center; justify-content:space-between; padding:16px 6px 6px; font-size:.9rem }
-.study-preview a { color:var(--peach); text-underline-offset:4px }
+.study-preview .credential-card>strong { padding:16px 6px 6px; font-size:.9rem }
 /* The grove spans the header and footer. Only the sword and copy need room for navigation. */
 #workspace:has(#profile-page[data-section="conversemos"]:not([hidden])) {
   display:grid;

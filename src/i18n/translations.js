@@ -31,7 +31,6 @@ export const translations = {
   "Formación": ["Education","学习历程"],
   "{count} cursos": ["{count} courses","{count} 门课程"],
   "Certificado": ["Certificate","证书"],
-  "Descargar": ["Download","下载"],
   "Copiar": ["Copy","复制"],
   "Copiado": ["Copied","已复制"],
   "Nuevo mensaje": ["New message","新消息"],

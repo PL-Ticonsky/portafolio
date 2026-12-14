@@ -58,9 +58,7 @@ function studies(page, id, figures) {
     <div class="study-preview">
       ${credentials.map((item,i)=>`<article class="credential-card" ${i?'hidden':''}>
         <div class="case-gallery">${item.preview ? figures([{src:item.preview,alt:item.title,caption:item.title}]) : ''}</div>
-        <div><strong>${item.issuer}</strong>
-        ${item.preview ? `<a href="${item.preview}" download>${t('Descargar')} ↓</a>` : ''}
-        </div>
+        <strong>${item.issuer}</strong>
         ${item.description?`<p>${t(item.description)}</p>`:''}
       </article>`).join('')}
     </div>
