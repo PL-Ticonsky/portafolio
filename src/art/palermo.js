@@ -1,107 +1,66 @@
-// The table and façade share one pixel grid. Only the balls are animated.
-const left=558, top=263;
+// Palermo sits in the row of tiled roofs to the west of Calle 40.
+const left=132, top=214;
 const letters={
-  A:'01110 10001 11111 10001 10001', B:'11110 10001 11110 10001 11110',
-  E:'11111 10000 11110 10000 11111', I:'111 010 010 010 111',
-  L:'1000 1000 1000 1000 1111', M:'10001 11011 10101 10001 10001',
-  O:'01110 10001 10001 10001 01110', P:'11110 10001 11110 10000 10000',
-  R:'11110 10001 11110 10100 10010'
+  P:'1110 1001 1110 1000 1000', A:'0110 1001 1111 1001 1001',
+  L:'1000 1000 1000 1000 1111', E:'1111 1000 1110 1000 1111',
+  R:'1110 1001 1110 1010 1001', M:'10001 11011 10101 10001 10001',
+  O:'0110 1001 1001 1001 0110'
 };
-export function sidewalk(rect,day) {
-  const x=left-5, y=top+56;
-  for(let j=0;j<17;j++) {
-    rect(x-j,y+j,90+j*2,1,day?'#514e6c':'#201a32');
-    if(j<8) {
-      rect(x-j,y+j,90+j*2,1,day?'#716682':'#45324a');
-      for(let k=0;k<7;k++) rect(x-j+15*k,y+j,1,1,'#291d3466');
-    }
-    if(j===8) rect(x-j,y+j,90+j*2,1,day?'#cb9276':'#915667');
-    if(!day && j%3!==0) {
-      rect(x+16-j%4,y+j,18+j%4,1,'#39bc9838');
-      rect(x+61-j%4,y+j,7+j%4,1,'#ffae6c50');
-    }
-  }
-}
 
 export function palermo(rect,day) {
   const box=(x,y,w,h,c)=>rect(left+x,top+y,w,h,c);
-  const dark='#17152b', trim=day?'#ffc194':'#d88b65', gold=day?'#fff3be':'#ffcf78';
-  const brick=day?'#b86154':'#7e4049', shade=day?'#714052':'#46283f';
-  const teal=day?'#148279':'#155556', neon=day?'#abffdc':'#76efc1';
-  function write(text,x,y,c) {
-    for(const ch of text) {
-      const rows=letters[ch].split(' ');
-      rows.forEach((row,v)=>[...row].forEach((p,u)=>{if(p==='1') box(x+u,y+v,1,1,c)}));
-      x+=rows[0].length+1;
+  const dark=day?'#343551':'#251e37', trim=day?'#d6946e':'#af6455';
+  const wood=day?'#925759':'#60364a', gold=day?'#fff2c4':'#ffc681';
+  const felt=day?'#377b71':'#28675f';
+  // Tiled cornice, shaded storefront and recessed side entrance.
+  box(0,5,59,37,dark);
+  box(1,6,54,34,wood);
+  for(let j=0;j<5;j++) {
+    box(2-j,1+j,51+j*2,1,wood);
+    for(let x=4;x<55;x+=4) box(x-j,1+j,2,1,trim);
+  }
+  box(0,5,56,1,trim);
+  box(2,6,51,13,dark);
+  box(4,7,47,1,'#426568');
+  box(4,17,47,1,'#426568');
+  let x=10;
+  for(const letter of 'PALERMO') {
+    const rows=letters[letter].split(' ');
+    rows.forEach((row,v)=>[...row].forEach((p,u)=>{
+      if(p==='1') box(x+u,10+v,1,1,gold);
+    }));
+    x+=rows[0].length+1;
+  }
+  // Mirrored cues with a chalked tip, maple shaft and wrapped grip.
+  for(const side of [-1,1]) {
+    for(let j=0;j<12;j++) {
+      const u=27+side*(19+Math.floor(j/3));
+      box(u,7+j,1,1,j===0?'#82cbd1':j<8?'#f7d5a5':trim);
+      if(j>=8) box(u+side,7+j,1,1,j===8?'#f7d5a5':'#964957');
     }
   }
-  // A recessed corner, stepped parapet and a projecting eight-ball sign.
-  box(0,5,80,51,dark);
-  box(1,6,68,48,brick);
-  box(69,7,10,47,shade);
-  for(let v=8;v<53;v+=4) {
-    for(let u=2;u<67;u+=8) box(u+(v%8?0:3),v,4,1,shade);
-    box(70,v,7,1,brick);
+  box(0,19,56,2,trim);
+  box(1,20,54,1,wood);
+  box(4,21,34,18,dark);
+  box(6,22,30,15,day?'#635061':'#493147');
+  for(const u of [13,28]) {
+    box(u,21,1,4,dark);
+    for(let j=0;j<3;j++) box(u-j,24+j,1+j*2,1,felt);
+    box(u-2,27,5,1,gold);
+    for(let j=0;j<4;j++) box(u-3-j,28+j,7+j*2,1,'#ffb85327');
   }
-  box(3,3,64,4,shade);
-  box(9,1,52,5,brick);
-  box(10,1,50,1,trim);
-  box(-1,5,72,2,trim);
-  box(4,7,61,13,dark);
-  box(5,8,59,1,teal);
-  box(5,18,59,1,teal);
-  write('PALERMO',14,12,'#a54734');
-  write('PALERMO',14,11,gold);
-  for(const x of [7,59]) {
-    box(x,13,4,1,trim);
-    box(x+1,12,2,3,trim);
-  }
-  box(0,21,70,6,teal);
-  for(let i=0;i<70;i+=5) box(i,21,2,5,'#26786a');
-  box(18,20,35,8,dark);
-  write('BILLAR',20,21,neon);
-  box(-1,27,72,1,neon);
-  box(66,8,14,2,dark);
-  for(let i=-8;i<=8;i++) {
-    const r=Math.round(Math.sqrt(68-i*i));
-    box(74-r,14+i,2*r+1,1,neon);
-    if(Math.abs(i)<8) {
-      const inner=Math.round(Math.sqrt(50-i*i));
-      box(74-inner,14+i,2*inner+1,1,dark);
-    }
-    if(Math.abs(i)<5) {
-      const k=Math.round(Math.sqrt(22-i*i));
-      box(74-k,14+i,2*k+1,1,'#fff1d0');
-    }
-  }
-  ['111','101','111','101','111'].forEach((row,v)=>[...row].forEach((p,u)=>{
-    if(p==='1') box(73+u,12+v,1,1,dark);
-  }));
-  box(70,8,3,1,'#a8c3ce');
-  // Pendant lamps and the green felt behind the shop window.
-  box(4,29,44,23,dark);
-  box(6,30,40,19,shade);
-  for(const x of [15,36]) {
-    box(x,29,1,4,dark);
-    for(let i=0;i<4;i++) box(x-i,32+i,1+i*2,1,teal);
-    box(x-3,35,7,1,gold);
-    for(let i=0;i<6;i++) box(x-3-i,36+i,7+2*i,1,'#ffc46124');
-  }
-  for(let i=0;i<6;i++) box(11-i,40+i,29+2*i,1,i?'#188568':trim);
-  box(6,46,39,2,trim);
-  box(8,48,3,3,dark);
-  box(40,48,3,3,dark);
-  for(const x of [7,25,42]) box(x,45,2,1,dark);
-  box(51,29,15,25,dark);
-  box(53,31,11,19,teal);
-  for(const x of [54,59]) box(x,32,4,12,day?'#aac3c6':'#ed9d64');
-  box(55,39,1,5,shade);
-  box(60,39,1,5,shade);
-  box(61,45,2,1,gold);
-  box(0,54,81,2,shade);
-  box(-2,56,85,1,trim);
-  box(-3,57,87,2,dark);
-  for(let j=0;j<3;j++) box(50-j,54+2*j,17+2*j,1,trim);
+  for(let j=0;j<5;j++) box(10-j,31+j,22+2*j,1,j?felt:trim);
+  box(6,36,30,1,trim);
+  for(const u of [7,20,33]) box(u,35,2,1,dark);
+  box(40,21,13,19,dark);
+  box(42,23,9,16,wood);
+  for(const u of [43,47]) box(u,24,3,10,day?'#adb6c5':'#dc905f');
+  box(48,35,1,1,gold);
+  box(0,42,59,8,dark);
+  box(0,43,59,3,day?'#77708a':'#54374c');
+  box(0,46,59,1,wood);
+  for(let i=0;i<6;i++) box(5+i*9,43,1,3,dark);
+  for(let j=0;j<3;j++) box(39-j,40+2*j,15+2*j,1,trim);
 }
 
 export function billiards(rect,elapsed) {
@@ -109,8 +68,8 @@ export function billiards(rect,elapsed) {
   const breakTime=Math.min(1,Math.max(0,(elapsed-.42)/.85));
   const spread=1-(1-breakTime)**2;
   const ball=(x,y,color)=>rect(left+x,top+y,2,2,color);
-  ball(15+13*progress-5*spread,42+spread,'#fff9cf');
-  ball(30+10*spread,42-1*spread,'#ffca41');
-  ball(32+3*spread,41+3*spread,'#16112a');
-  ball(32-10*spread,43-2*spread,'#ff6355');
+  ball(15+7*progress-5*spread,33+spread,'#fff2ca');
+  ball(24+7*spread,33-spread,'#ffc451');
+  ball(26+2*spread,32+2*spread,'#91c8d9');
+  ball(26-6*spread,34-2*spread,'#f47b65');
 }

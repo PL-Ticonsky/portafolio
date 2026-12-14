@@ -101,8 +101,8 @@ async function exercise(browser, width, reducedMotion) {
       // visible pixels using the same coordinates at both viewport sizes.
       const places=page.locator('#city-places');
       assert.ok(await places.locator('option').count()>200);
-      for(const [label,x,y] of [['Billar Palermo',598,284],['Catedral Primada',651,225],
-        ['Torre Colpatria',465,132],['Movistar Arena',962,204]]) {
+      for(const [label,x,y] of [['Palermo',159,226],['Catedral Primada',651,225],
+        ['Torre Colpatria',465,132],['Movistar Arena',757,182]]) {
         await places.selectOption({label});
         assert.equal(await page.innerText('#city-label'),label);
         const bounds=await page.locator('.districts').boundingBox();

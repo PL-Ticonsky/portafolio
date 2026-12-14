@@ -1,6 +1,6 @@
 import {cityPlaces} from './city-places.js';
 import {avenue,lane,traffic} from './city-motion.js?v=street-1';
-import {palermo,billiards,sidewalk} from './palermo.js';
+import {palermo,billiards} from './palermo.js?v=depth-1';
 // A continuous panorama. The street and skyline share world coordinates with
 // the traffic, birds and cable car, even when the visitor pans or resizes.
 const W=1080, H=336;
@@ -326,6 +326,45 @@ function landscape(ctx,day,places) {
   }
   for(let x=-4;x<W;x+=5) block(x,202,6+rand(4),21+rand(27),day?'#74759c':'#714567',day?'#a799b0':'#b1687e',3);
   for(let x=-4;x<W;x+=12) block(x,217,13+rand(5),30+rand(33),day?'#596390':'#51385e',haze);
+  // The arena shares the haze of the distant blocks. The nearer towers
+  // obscure its edges and the lower part of the entrance.
+  function arena(x,y) {
+    const metal=day?'#697da7':'#645073', silver=day?'#b7c9da':'#b48999';
+    const glass=day?'#3f527d':'#3a2c55', blue=day?'#336799':'#334679';
+    const neon=day?'#77c8e5':'#63cce3';
+    rect(x-18,y+16,37,15,glass);
+    for(let i=-23;i<=23;i++) {
+      const arc=Math.sqrt(1-(i/24)**2);
+      const u=x+i, eave=y+Math.round(4*arc), top=y-Math.round(6*arc);
+      rect(u,top,1,eave-top+1,metal);
+      rect(u,top,1,1,i<0?'#ffd0a5':silver);
+      if(Math.abs(i)<21) {
+        rect(u,eave+7,1,13,glass);
+        if(i%3) rect(u,eave+10,1,3,day?'#abd0de':'#f2ac80');
+      }
+      for(let j=0;j<4;j++) {
+        const row=eave+2*j+Math.round(Math.sin(i/7+j*.6));
+        rect(u,row,1,2,glass);
+        rect(u,row,1,1,j===2?neon:i<-12?'#f6b98c':silver);
+      }
+    }
+    for(let i=-5;i<=5;i++) {
+      const a=i*.26;
+      for(let r=0;r<5;r++) rect(x+(13+2*r)*Math.sin(a),y-3+r*Math.cos(a),1,1,silver);
+    }
+    oval(x,y-3,15,2,silver);
+    oval(x,y-3,13,1,glass);
+    rect(x-5,y+3,11,9,glass);
+    rect(x-4,y+4,9,7,blue);
+    ['0000011','0110111','1111101','1001001','1000011'].forEach((line,j)=>{
+      for(let i=0;i<7;i++) if(line[i]==='1') rect(x-3+i,y+5+j,1,1,'#a8faff');
+    });
+    rect(x-6,y+13,13,1,neon);
+    for(let j=0;j<5;j++) rect(x-7-j,y+17+2*j,15+2*j,1,metal);
+  }
+  places.start('Movistar Arena');
+  arena(757,175);
+  places.end();
   // Atmospheric perspective separates the foothills from the central towers.
   const mist=ctx.createLinearGradient(0,113,0,218);
   mist.addColorStop(0,'#ef9db000');
@@ -403,72 +442,18 @@ function landscape(ctx,day,places) {
     if(x<505 || x>553) house(x,239+rand(6),25);
     if(x<486 || x>572) tree(x,248,5+rand(7));
   }
-  // Movistar Arena, set back one block behind the terracotta roofs.
-  function arena(x,y) {
-    const metal=day?'#778db0':'#62577b', silver=day?'#ced7db':'#ada0ac';
-    const glass=day?'#3d5982':'#29223f', neon=day?'#299cc1':'#69daec';
-    const blue=day?'#0868a2':'#254577';
-    for(let j=0;j<25;j++) {
-      const span=37+Math.round(j*.4);
-      rect(x-span,y+20+j,span*2+1,1,day?'#826d85':'#42334e');
-      if(j%4===1) rect(x-span,y+20+j,span*2+1,1,metal);
-    }
-    oval(x,y+24,41,7,ink);
-    for(let i=-41;i<=41;i++) {
-      const u=x+i, arc=Math.sqrt(1-(i/42)**2);
-      const eave=y+Math.round(arc*7), top=y-Math.round(arc*9);
-      if(Math.abs(i)<37) {
-        rect(u,eave+10,1,11,glass);
-        if(i%4) rect(u,eave+16,1,4,day?'#a1bfd1':'#ffc890');
-        if(i%4===0) rect(u,eave+13,1,9,metal);
-      }
-      rect(u,top,1,eave-top+1,metal);
-      rect(u,top,1,1,i<0?'#fed3b6':silver);
-      const rib=Math.round(42*Math.asin(i/42));
-      for(let j=0;j<5;j++) {
-        const row=eave+j*3+Math.round(Math.sin(i/13+j*.58));
-        rect(u,row,1,3,glass);
-        rect(u,row,1,1,j===2?neon:i<-18?'#ffc89e':silver);
-        if(rib%4) rect(u,row+1,1,1,j===2?blue:metal);
-      }
-      if(i%3) rect(u,eave+14,1,1,neon);
-    }
-    for(let i=-6;i<=6;i++) for(let r=0;r<9;r++) {
-      const a=i*.22;
-      rect(x+(24+2*r)*Math.sin(a),y-5+Math.round(r*Math.cos(a)),1,1,i<0?'#fed3b692':silver);
-    }
-    oval(x,y-5,27,4,silver);
-    oval(x,y-5,25,3,glass);
-    oval(x,y-4,22,2,metal);
-    rect(x-8,y+5,17,14,glass);
-    rect(x-7,y+6,15,12,blue);
-    ['00000000110','01110001111','11111011011','11011110011','11001100011','11000000110','01000000110']
-      .forEach((line,j)=>[...line].forEach((pixel,i)=>{
-        if(pixel==='1') rect(x-5+i,y+8+j,1,1,day?'#f3ffff':'#8dfaff');
-      }));
-    rect(x-10,y+21,21,1,neon);
-    for(let j=0;j<4;j++) rect(x-11-2*j,y+27+2*j,23+4*j,1,silver);
-    for(const side of [-1,1]) {
-      for(let i=0;i<3;i++) {
-        const u=x+side*(20+8*i), v=y+35-2*i;
-        rect(u,v-9,1,9,ink);
-        rect(u-1,v-10,3,2,day?silver:amber);
-        if(!day) oval(u,v-9,3,3,'#ffb65933');
-      }
-      for(let j=0;j<5;j++) {
-        oval(x+side*(20+j*6),y+42-j%3,6,5,shade);
-        oval(x+side*(19+j*6),y+40-j%3,5,4,day?'#356069':'#36274b');
-      }
-    }
-  }
-  places.start('Movistar Arena');
-  arena(961,195);
-  places.end();
   for(let x=-12;x<W;x+=25) {
     if(x>440 && x<560) continue;
     if(x>570 && x<751 || x<170 || x>913) house(x,265+rand(6),29);
     else block(x,276,26,27+rand(43),shade,day?'#756081':'#603954',5);
   }
+  places.start('Palermo');
+  palermo(rect,day);
+  places.end();
+  // Keep the neighbouring rooftops unchanged when adding foreground trees.
+  const neighbourhoodSeed=seed;
+  for(const [x,y,r] of [[125,259,11],[191,258,10],[131,263,8],[179,265,7]]) tree(x,y,r);
+  seed=neighbourhoodSeed;
   function cathedral(x,y) {
     const wall=day?'#ecc297':'#bf796a', deep=day?'#b57970':'#81465a';
     const gold=day?'#fff1c9':'#ffbf77', light=day?'#ffdcac':'#ed9665';
@@ -654,10 +639,6 @@ function landscape(ctx,day,places) {
   }
   drawCampus(ctx,day,places);
   for(const [x,y,r] of [[308,295,17],[433,287,11],[450,292,12],[319,319,13],[431,316,13],[343,336,12],[415,337,11]]) tree(x,y,r);
-  sidewalk(rect,day);
-  places.start('Billar Palermo');
-  palermo(rect,day);
-  places.end();
   // Palo on the lookout.
   places.start('Mirador de Palo');
   rect(690,311,155,25,ink);
@@ -809,7 +790,7 @@ export function mountDistricts(host) {
   const ctx=live.getContext('2d');
   let day, timer, started, shot;
   const places=cityPlaces(host,W,H,name=>{
-    shot=name==='Billar Palermo' ? performance.now() : undefined;
+    shot=name==='Palermo' ? performance.now() : undefined;
     if(!motion.matches && day!==undefined && host.open) paint();
   });
   function paint() {

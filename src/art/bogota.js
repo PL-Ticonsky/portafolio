@@ -1,4 +1,4 @@
-import {mountDistricts,campusCentre} from './districts.js?v=street-1';
+import {mountDistricts,campusCentre} from './districts.js?v=depth-1';
 
 // A fixed pixel grid keeps the skyline crisp at every viewport size.
 const canvas = document.querySelector('#bogota');

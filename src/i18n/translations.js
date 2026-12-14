@@ -326,7 +326,6 @@ export const translations = {
   "Cambiar a tema claro": ["Switch to light theme", "切换到浅色主题"],
   "Cambiar a tema oscuro": ["Switch to dark theme", "切换到深色主题"],
   "Explorar edificios": ["Explore buildings", "探索建筑"],
-  "Billar Palermo": ["Palermo Billiards", "巴勒莫台球厅"],
   "Torre de cristal": ["Glass tower", "玻璃大厦"],
   "Mirador de los cerros": ["Hillside lookout", "山景楼"],
   "Edificio de oficinas": ["Office building", "办公楼"],
