@@ -234,6 +234,49 @@ pixel-award { display:block; flex:none; width:min(20cqw,230px) }
 .study-preview .credential-card { padding:12px; border:var(--edge); border-radius:12px }
 .study-preview .credential-card>div:last-of-type { display:flex; align-items:center; justify-content:space-between; padding:16px 6px 6px; font-size:.9rem }
 .study-preview a { color:var(--peach); text-underline-offset:4px }
+/* The grove spans the header and footer. Only the sword and copy need room for navigation. */
+#workspace:has(#profile-page[data-section="conversemos"]:not([hidden])) {
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  .workspace-content { display:contents }
+  .workspace-top {
+    grid-area:1 / 1;
+    background:transparent;
+    border-bottom:0;
+    backdrop-filter:none;
+  }
+  .workspace-top::before {
+    content:"";
+    position:absolute;
+    inset:0 0 -32px;
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(color-mix(in srgb,var(--base) 74%,transparent) calc(100% - 52px),transparent);
+  }
+  #profile-page {
+    grid-area:1 / 1 / -1;
+    display:grid;
+    max-width:none;
+    margin:0;
+  }
+  #station {
+    grid-area:3 / 1;
+    z-index:1;
+    margin:0;
+    border-top:0;
+    padding-inline:clamp(12px,3vw,46px);
+    min-height:68px;
+  }
+  #station a { color:#fff2df; text-shadow:0 1px 3px #10182e,0 0 6px #10182e }
+  @media (max-width:600px) {
+    #station a:first-child { display:none }
+    #station #next-section { margin:0 auto 0 0 }
+  }
+}
+#profile-page .contact-hero { --contact-headroom:72px }
+@container workspace (max-width:1120px) {
+  #profile-page .contact-hero { --contact-headroom:106px }
+}
 .profile-page[data-section] .contact-hero h2 { font-size:clamp(2rem,4.4cqw,3.125rem); margin:16px 0 8px }
 .contact-hero .compose {
   display:flex; align-items:center; gap:6px; margin-top:20px;

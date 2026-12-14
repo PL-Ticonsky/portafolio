@@ -13,6 +13,9 @@ async function exercise(browser, width, reducedMotion) {
   });
   const click = selector => page.locator(selector).first().click();
   const wait = selector => page.waitForSelector(selector);
+  const waitForEntry = selector => page.locator(selector).evaluateAll(nodes =>
+    Promise.all(nodes.flatMap(node => node.getAnimations().map(animation => animation.finished)))
+  );
   const command = async text => {
     await page.fill('#command', text);
     await page.press('#command', 'Enter');
@@ -158,12 +161,22 @@ async function exercise(browser, width, reducedMotion) {
   await wait('#media-dialog');
   await page.keyboard.press('Escape');
   await click('#workspace-nav [data-profile-link="conversemos"]');
+  await wait('#profile-page .contact-sparks canvas');
+  await waitForEntry('#profile-page');
+  const grove = await page.locator('#profile-page .contact-sparks canvas').boundingBox();
+  assert.deepEqual(grove,await page.locator('#workspace').boundingBox());
+  assert.equal(grove.height,page.viewportSize().height);
   await click('#profile-page .compose');
   await page.fill('#profile-page textarea','Testing');
   await click('#profile-page .mail-close');
   await click('#mode-switch');
   await checkRoot();
   await command('run conversemos');
+  await wait('#terminal-panel-conversemos .contact-sparks canvas');
+  await waitForEntry('#cli, #terminal-panel-conversemos');
+  const tab = await page.locator('#terminal-tab-panels').boundingBox();
+  const scene = await page.locator('#terminal-panel-conversemos .contact-sparks canvas').boundingBox();
+  assert.deepEqual(scene,tab);
   await click('#terminal-panel-conversemos .compose');
   assert.equal(await page.inputValue('#terminal-panel-conversemos textarea'),'Testing');
   await page.keyboard.press('Escape');
