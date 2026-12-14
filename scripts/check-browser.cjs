@@ -97,6 +97,20 @@ async function exercise(browser, width, reducedMotion) {
       await click('#sky-reset');
       await page.waitForFunction(()=>document.querySelector('#sky-out').disabled);
       assert.equal(await city.evaluate(node=>node.scrollWidth),initial);
+      // Focus landmarks even outside the initial viewport, then hit their
+      // visible pixels using the same coordinates at both viewport sizes.
+      const places=page.locator('#city-places');
+      assert.ok(await places.locator('option').count()>200);
+      for(const [label,x,y] of [['Billar Palermo',598,284],['Catedral Primada',651,225],
+        ['Torre Colpatria',465,132],['Movistar Arena',962,204]]) {
+        await places.selectOption({label});
+        assert.equal(await page.innerText('#city-label'),label);
+        const bounds=await page.locator('.districts').boundingBox();
+        await page.mouse.click(width/2,120);
+        assert.equal(await page.innerText('#city-label'),'');
+        await page.mouse.click(bounds.x+x*bounds.width/1080,bounds.y+y*bounds.height/336);
+        assert.equal(await page.innerText('#city-label'),label);
+      }
       assert.equal(await page.getAttribute('#background-music','src'),'assets/audio/monume-game.mp3');
       assert.equal(await page.getAttribute('#bogota-music','src'),'assets/audio/night_tune3.ogg');
       await page.locator('audio').evaluateAll(tracks=>tracks.forEach(track=>{ track.muted=true; }));

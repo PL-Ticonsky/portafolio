@@ -28,6 +28,19 @@
   position:absolute; inset:0; overflow:auto; cursor:grab;
   overscroll-behavior:contain; scrollbar-width:none; overflow-anchor:none; touch-action:pan-x pan-y;
 }
+.city-view.over-building { cursor:pointer }
+#city-label:not(:empty), #city-places {
+  position:absolute; background:#fff5d9; color:#2a203b; padding:5px 11px;
+  border:2px solid #403054; box-shadow:0 3px #261f40;
+  font:600 16px/1.25 'Pixelify Sans',monospace;
+}
+#city-label { pointer-events:none; transform:translateX(-50%); white-space:nowrap }
+#city-label:not(:empty)::after {
+  content:''; position:absolute; top:100%; left:calc(50% - 5px);
+  border:6px solid transparent; border-top:7px solid #fff5d9;
+}
+#city-places { bottom:18px; left:50%; transform:translateX(-50%); max-width:90%; z-index:1 }
+#city-places:not(:focus) { opacity:0; pointer-events:none }
 .city-view:active { cursor:grabbing }
 .districts {
   position:relative; width:auto; aspect-ratio:1080 / 336;

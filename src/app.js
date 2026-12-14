@@ -2,7 +2,7 @@ import {createSavedProjects} from './projects/saved.js';
 import {mountLauncher} from './ui/launcher.js';
 import {renderSection} from './profile/sections.js?v=4';
 import {loadTerminalBackdrop} from './art/ink.js';
-import {expandBogota} from './art/bogota.js?v=ride-2';
+import {expandBogota} from './art/bogota.js?v=street-1';
 import './ui/gallery.js';
 import {indexProjects, filterProjects} from './projects/catalog.js';
 import {language, t} from './i18n/i18n.js';

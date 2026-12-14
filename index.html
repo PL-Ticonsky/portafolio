@@ -69,7 +69,7 @@
   ]
 }
 </script>
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="src/ui/theme.js?v=3"></script><link rel="stylesheet" href="src/styles.css?v=station-1"><link rel="stylesheet" href="src/catalog.css?v=3"><link rel="stylesheet" href="src/studio.css?v=6"><link rel="stylesheet" href="src/workbench.css?v=5"><link rel="stylesheet" href="src/panorama.css?v=ride-2"><link rel="stylesheet" href="src/art/background-preview.css?v=2"><script type="module" src="src/app.js?v=ride-2"></script><script type="module" src="src/pets/pet.js?v=2"></script><script type="module" src="src/pets/palo.js?v=2"></script><script type="module" src="src/profile/profile-drawer.js?v=language-1"></script><script type="module" src="src/ui/mouse-guide.js?v=sky-3"></script><script type="module" src="src/ui/background-music.js?v=5"></script><script defer src="src/vercel-observability.js"></script></head>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><script src="src/ui/theme.js?v=3"></script><link rel="stylesheet" href="src/styles.css?v=station-1"><link rel="stylesheet" href="src/catalog.css?v=3"><link rel="stylesheet" href="src/studio.css?v=6"><link rel="stylesheet" href="src/workbench.css?v=5"><link rel="stylesheet" href="src/panorama.css?v=street-1"><link rel="stylesheet" href="src/art/background-preview.css?v=2"><script type="module" src="src/app.js?v=street-1"></script><script type="module" src="src/pets/pet.js?v=2"></script><script type="module" src="src/pets/palo.js?v=2"></script><script type="module" src="src/profile/profile-drawer.js?v=language-1"></script><script type="module" src="src/ui/mouse-guide.js?v=sky-3"></script><script type="module" src="src/ui/background-music.js?v=5"></script><script defer src="src/vercel-observability.js"></script></head>
 <body>
 <a class="skip" href="#workspace">Saltar a proyectos</a>
 <aside id="mouse-guide" class="pixel-cloud" aria-label="Guía del portafolio" hidden>
@@ -246,6 +246,8 @@
       <canvas width="32" height="19"></canvas>
     </div>
   </div></div>
+  <div id="city-label" role="status"></div>
+  <select id="city-places" aria-label="Explorar edificios"><option value="">Explorar edificios</option></select>
   <button type="button" class="pan-step" id="sky-left" aria-label="Recorrer Bogotá hacia la izquierda">←</button>
   <button type="button" class="pan-step" id="sky-right" aria-label="Recorrer Bogotá hacia la derecha">→</button>
   <div class="panorama-zoom" role="group" aria-label="Zoom de Bogotá">

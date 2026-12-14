@@ -1,4 +1,4 @@
-import {mountDistricts,campusCentre} from './districts.js?v=ride-2';
+import {mountDistricts,campusCentre} from './districts.js?v=street-1';
 
 // A fixed pixel grid keeps the skyline crisp at every viewport size.
 const canvas = document.querySelector('#bogota');
@@ -142,7 +142,9 @@ const districts=viewport.querySelector('.districts');
 const zoomIn=document.querySelector('#sky-in');
 const zoomOut=document.querySelector('#sky-out');
 const zoomReset=document.querySelector('#sky-reset');
-const paintScene=mountDistricts(panorama);
+const {show:paintScene,places}=mountDistricts(panorama);
+const picker=panorama.querySelector('#city-places');
+picker.addEventListener('focus',stopFollowing);
 let origin,dayView,drag;
 let closing=false;
 let fullscreenOwned=false;
@@ -293,7 +295,7 @@ function pan(direction,vertical=0) {
 left.onclick=()=>pan(-1);
 right.onclick=()=>pan(1);
 panorama.addEventListener('keydown',e=>{
-  if(e.altKey || e.ctrlKey || e.metaKey || e.target.matches('[data-volume]')) return;
+  if(e.altKey || e.ctrlKey || e.metaKey || e.target.matches('[data-volume],#city-places')) return;
   switch(e.key) {
     case 'ArrowLeft': pan(-1); break;
     case 'ArrowRight': pan(1); break;
@@ -307,16 +309,25 @@ panorama.addEventListener('keydown',e=>{
   e.preventDefault();
 });
 // One finger keeps native inertial scrolling. Drag freely on both axes with a mouse.
+let tap;
 viewport.onpointerdown=e=>{
   stopFollowing();
   stopZoom();
-  if(e.pointerType==='touch' || e.button!==0 || bike.contains(e.target)) return;
+  tap=e.isPrimary && e.button===0 && !bike.contains(e.target) ? {x:e.clientX,y:e.clientY} : null;
+  if(e.pointerType==='touch' || !tap) return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
   viewport.setPointerCapture(e.pointerId);
 };
 viewport.onpointermove=e=>{
+  if(tap && Math.hypot(tap.x-e.clientX,tap.y-e.clientY)>6) tap=null;
+  if(!e.buttons && e.pointerType==='mouse') places.hover(e);
   if(drag?.id===e.pointerId) viewport.scrollTo(drag.left+drag.x-e.clientX,drag.top+drag.y-e.clientY);
   else if(!bike.contains(e.target) && zoom===1 && !zoomFrame && e.pointerType==='mouse' && !e.buttons && motion.matches && !closing) trackMouse(e);
+};
+viewport.onpointercancel=()=>{ tap=null; };
+viewport.onpointerup=e=>{
+  if(tap && !closing && !pinch && Math.hypot(tap.x-e.clientX,tap.y-e.clientY)<=6) places.click(e);
+  tap=null;
 };
 viewport.onlostpointercapture=()=>{ drag=null; };
 function refresh() {
@@ -367,6 +378,7 @@ async function dismiss() {
   stopZoom();
   pinch=null;
   closing=true;
+  tap=null;
   panorama.setAttribute('data-leaving','');
   resetBike();
   if(fullscreenOwned && document.fullscreenElement) await document.exitFullscreen().catch(()=>{});
