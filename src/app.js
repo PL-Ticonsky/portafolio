@@ -1022,3 +1022,6 @@ document.addEventListener('click',event=>{
 window.addEventListener('hashchange', syncRoute);
 renderCatalog();
 syncRoute();
+
+// Optional design preview. The regular portfolio never loads these scenes.
+if (new URLSearchParams(location.search).has('fondos')) import('./art/background-preview.js');
