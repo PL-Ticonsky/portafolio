@@ -1,4 +1,4 @@
-import {mountDistricts,campusCentre} from './districts.js';
+import {mountDistricts,campusCentre} from './districts.js?v=ride-2';
 
 // A fixed pixel grid keeps the skyline crisp at every viewport size.
 const canvas = document.querySelector('#bogota');
@@ -110,6 +110,26 @@ function drawCity(ctx, day) {
 
 const panorama=document.querySelector('#panorama');
 const viewport=panorama.querySelector('.city-view');
+const bike=panorama.querySelector('#campus-bike');
+const message=bike.querySelector('[role=status]');
+let revTimer;
+function resetBike() {
+  clearTimeout(revTimer);
+  message.textContent='';
+}
+bike.addEventListener('pointerenter',stopFollowing);
+bike.addEventListener('focus',stopFollowing);
+bike.addEventListener('dblclick',event=>event.stopPropagation());
+bike.addEventListener('click',()=>{
+  resetBike();
+  message.textContent='run run';
+  revTimer=setTimeout(resetBike,1800);
+  if (motion.matches) {
+    bike.querySelector('canvas').animate([
+      { transform:'translateY(-2px) rotate(-2deg)' }, { transform:'none' }
+    ], {duration:95,iterations:4,easing:'steps(2)'});
+  }
+});
 const campusPin=panorama.querySelector('#campus-pin');
 campusPin.style.left=campusCentre*100+'%';
 const left=document.querySelector('#sky-left');
@@ -273,7 +293,7 @@ function pan(direction,vertical=0) {
 left.onclick=()=>pan(-1);
 right.onclick=()=>pan(1);
 panorama.addEventListener('keydown',e=>{
-  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(e.altKey || e.ctrlKey || e.metaKey || e.target.matches('[data-volume]')) return;
   switch(e.key) {
     case 'ArrowLeft': pan(-1); break;
     case 'ArrowRight': pan(1); break;
@@ -290,13 +310,13 @@ panorama.addEventListener('keydown',e=>{
 viewport.onpointerdown=e=>{
   stopFollowing();
   stopZoom();
-  if(e.pointerType==='touch' || e.button!==0) return;
+  if(e.pointerType==='touch' || e.button!==0 || bike.contains(e.target)) return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
   viewport.setPointerCapture(e.pointerId);
 };
 viewport.onpointermove=e=>{
   if(drag?.id===e.pointerId) viewport.scrollTo(drag.left+drag.x-e.clientX,drag.top+drag.y-e.clientY);
-  else if(zoom===1 && !zoomFrame && e.pointerType==='mouse' && !e.buttons && motion.matches && !closing) trackMouse(e);
+  else if(!bike.contains(e.target) && zoom===1 && !zoomFrame && e.pointerType==='mouse' && !e.buttons && motion.matches && !closing) trackMouse(e);
 };
 viewport.onlostpointercapture=()=>{ drag=null; };
 function refresh() {
@@ -347,10 +367,13 @@ async function dismiss() {
   stopZoom();
   pinch=null;
   closing=true;
+  panorama.setAttribute('data-leaving','');
+  resetBike();
   if(fullscreenOwned && document.fullscreenElement) await document.exitFullscreen().catch(()=>{});
   panorama.getAnimations({subtree:true}).forEach(animation=>animation.finish());
   await transition(true)?.finished.catch(()=>{});
   panorama.close();
+  panorama.removeAttribute('data-leaving');
   panorama.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
   closing=false;
 }

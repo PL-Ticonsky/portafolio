@@ -325,6 +325,8 @@ export const translations = {
   "Tema claro": ["Light theme", "浅色主题"],
   "Cambiar a tema claro": ["Switch to light theme", "切换到浅色主题"],
   "Cambiar a tema oscuro": ["Switch to dark theme", "切换到深色主题"],
+  "Moto frente a la UD": ["Motorcycle outside UD", "大学门口的摩托车"],
+  "Volumen": ["Volume", "音量"],
   "Música de fondo": ["Background music", "背景音乐"],
   "Reproducir música de fondo": ["Play background music", "播放背景音乐"],
   "Pausar música de fondo": ["Pause background music", "暂停背景音乐"],

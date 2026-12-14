@@ -44,6 +44,11 @@ async function exercise(browser, width, reducedMotion) {
   await checkScene('cerros');
   assert.equal(await page.locator('#scene-controls').count(),0);
   await page.evaluate(async () => { await document.fonts.ready; });
+  const waitForMix = () => page.waitForFunction(() => {
+    const tracks = [...document.querySelectorAll('audio')];
+    return tracks.every(track=>!track.paused && track.volume>.03) &&
+      Math.abs(Math.hypot(...tracks.map(track=>track.volume))-.36)<.001;
+  });
   async function panorama(selector) {
     if (selector) await click(selector);
     else await command('bogota');
@@ -97,16 +102,19 @@ async function exercise(browser, width, reducedMotion) {
       await page.locator('audio').evaluateAll(tracks=>tracks.forEach(track=>{ track.muted=true; }));
       await click('#sky-music');
       await page.waitForFunction(()=>document.querySelector('#bogota-music').currentTime>0);
+      const slider=page.locator('#panorama [data-volume]');
+      await slider.press('ArrowRight');
+      assert.equal(await slider.inputValue(),'36');
+      assert.equal(await page.inputValue('#workspace [data-volume]'),'36');
       assert.equal(await page.locator('#background-music').evaluate(audio=>audio.paused),true);
       assert.equal(await page.getAttribute('#music-switch','aria-pressed'),'true');
     }
     await page.keyboard.press('Escape');
+    if (selector) await waitForMix();
     await page.waitForSelector('#panorama',{state:'hidden'});
     if (selector) {
-      await page.waitForFunction(()=>document.querySelector('#background-music').currentTime>0);
-      assert.equal(await page.locator('#bogota-music').evaluate(audio=>audio.paused),true);
-      await click('#music-switch');
-      await page.waitForFunction(()=>document.querySelector('#sky-music').getAttribute('aria-pressed')==='false');
+      await page.waitForFunction(()=>document.querySelector('#bogota-music').paused &&
+        document.querySelector('#background-music').volume===.36);
     }
   }
   async function checkRoot() {
@@ -127,10 +135,18 @@ async function exercise(browser, width, reducedMotion) {
   await wait('#guide-campus');
   await click(width===390 ? '#guide-campus' : '.skyline .landscape-toggle');
   await wait('#panorama[open] #campus-pin');
+  await waitForMix();
   await page.waitForFunction(()=>{
     const pin=document.querySelector('#campus-pin').getBoundingClientRect();
     return Math.abs(pin.left+pin.width/2-innerWidth/2)<3;
   });
+  await click('#campus-bike');
+  assert.equal(await page.innerText('#campus-bike span'),'run run');
+  assert.equal(await page.innerText('#sky-reset'),'100%');
+  await page.waitForFunction(()=>document.querySelector('#background-music').paused &&
+    document.querySelector('#bogota-music').volume===.36);
+  await click('#sky-music');
+  assert.equal(await page.getAttribute('#music-switch','aria-pressed'),'false');
   await click('#sky-time');
   await click('#sky-exit');
   await wait('#mouse-guide-title:has-text("Portafolio")');
