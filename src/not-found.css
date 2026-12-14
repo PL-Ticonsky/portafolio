@@ -1,0 +1,121 @@
+.not-found {
+  --accent:#ffbc8f;
+  --ink:#fff7e9;
+  --panel:#1b1b39;
+  --shadow:#141129;
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-rows:auto minmax(max-content,1.38fr) minmax(0,1fr);
+  min-height:100dvh;
+  overflow:hidden;
+  font-family:'Space Grotesk',Inter,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(#121633,#594277 55%,#f28b78 70%,#151830);
+}
+[data-theme=light] .not-found {
+  --accent:#4036a7;
+  --ink:#20214a;
+  --panel:#fffaf1;
+  --shadow:#5b508c;
+  background:linear-gradient(#9cc9fd,#ffefd5 60%,#86acbf);
+}
+#valley {
+  position:absolute; inset:0; width:100%; height:100%; z-index:-1;
+  image-rendering:pixelated; pointer-events:none;
+}
+.not-found header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px clamp(16px,3vw,46px);
+  background:linear-gradient(color-mix(in srgb,var(--base) 68%,transparent),transparent);
+}
+.signature {
+  font:600 1.3rem var(--pixel-control-font);
+  color:var(--accent); text-decoration:none;
+}
+.not-found #theme-switch {
+  border-radius:6px; background:var(--panel); color:var(--accent);
+  box-shadow:none; border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);
+}
+.not-found-message {
+  place-self:center; text-align:center;
+  padding:16px 12px 32px;
+}
+.not-found-message h1 {
+  font:650 clamp(1.65rem,3.7vw,3.5rem)/1.12 'Space Grotesk',Inter,sans-serif;
+  letter-spacing:-.05em; margin:0; color:var(--ink);
+  text-shadow:0 2px 10px color-mix(in srgb,var(--panel) 60%,transparent);
+}
+.period { color:var(--accent) }
+.error-code {
+  display:grid; place-items:center;
+  width:min(80vw,54dvh,610px); min-width:224px;
+  aspect-ratio:151/55; margin:0 auto clamp(10px,2vh,24px);
+  font:700 clamp(5rem,15dvh,10rem)/1 var(--pixel-control-font);
+}
+.error-code>* { grid-area:1/1 }
+.error-code canvas { width:100%; image-rendering:pixelated }
+.error-code.ready span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.not-found-message nav {
+  display:flex; justify-content:center; gap:12px;
+  margin-top:clamp(20px,3.4vh,38px);
+}
+.not-found-message a {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:46px; padding:10px 18px; border:2px solid var(--shadow);
+  color:var(--ink); background:var(--panel); border-radius:5px;
+  box-shadow:0 4px var(--shadow),inset 0 2px #ffffff32;
+  font:600 .92rem/1.25 'Space Grotesk',Inter,sans-serif; text-decoration:none;
+}
+.not-found-message a:first-child { color:var(--panel); background:var(--accent) }
+.not-found-message svg { width:1em; flex:none; fill:currentColor }
+.not-found-message a:hover { transform:translateY(-2px); box-shadow:0 6px var(--shadow) }
+.not-found-message a:active { transform:translateY(2px); box-shadow:0 2px var(--shadow) }
+.not-found :focus-visible { outline:3px solid var(--ink); outline-offset:5px }
+.lookout {
+  position:absolute; bottom:7%; left:50%; transform:translateX(-50%);
+  display:flex; align-items:end; gap:1vw; width:min(58vw,48dvh,490px);
+}
+.lookout button {
+  padding:0; background:none; border:0; position:relative;
+  width:44%; min-height:44px; display:flex; align-items:end;
+  cursor:pointer;
+}
+.lookout button:last-child { width:56% }
+.lookout canvas { image-rendering:pixelated; width:100%; filter:drop-shadow(0 4px 0 #090a2366) }
+.lookout button:hover canvas,.lookout button[aria-expanded=true] canvas { transform:translateY(-4px) }
+.lookout span {
+  position:absolute; bottom:calc(100% + 12px); left:50%; transform:translateX(-50%);
+  width:min(44vw,245px); padding:10px 14px; color:#29203a; background:#fff4da;
+  font:600 .94rem/1.25 var(--pixel-control-font);
+  box-shadow:0 4px #23162e,0 -4px #23162e,4px 0 #23162e,-4px 0 #23162e;
+}
+.lookout span::after {
+  content:""; position:absolute; bottom:-10px; left:50%;
+  width:12px; height:12px; background:#fff4da; box-shadow:4px 4px #23162e;
+}
+@media(max-width:520px) {
+  .not-found-message nav { gap:8px }
+  .not-found-message a { font-size:.86rem; gap:6px; padding:8px 10px }
+  .lookout { width:72vw }
+}
+@media(max-height:640px) {
+  .not-found header { padding-block:6px }
+  .not-found-message { padding-block:6px 20px }
+  .not-found-message nav { margin-top:14px }
+  .not-found-message h1 { font-size:clamp(1.5rem,4vw,2.25rem) }
+}
+@media(max-height:500px) {
+  .not-found { grid-template-rows:minmax(max-content,1.4fr) minmax(125px,1fr) }
+  .not-found header { position:absolute; inset:0 0 auto; z-index:1 }
+  .signature { font-size:1rem }
+  .not-found-message { padding-block:12px }
+  .not-found-message nav { margin-top:10px }
+  .not-found-message a { font-size:.84rem; min-height:40px; padding:6px 10px }
+  .error-code { min-width:145px; width:44dvh; margin-bottom:4px }
+  .lookout { width:46dvh }
+}
+@media(max-height:500px) and (max-width:520px) {
+  .not-found header { position:static }
+  .not-found { grid-template-rows:auto max-content minmax(150px,1fr) }
+}

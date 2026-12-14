@@ -16,6 +16,10 @@ async function exercise(browser, width, reducedMotion) {
   const waitForEntry = selector => page.locator(selector).evaluateAll(nodes =>
     Promise.all(nodes.flatMap(node => node.getAnimations().map(animation => animation.finished)))
   );
+  const checkFooter = async () => {
+    const edge = await page.locator('#station').evaluate(node=>getComputedStyle(node).borderTopWidth);
+    assert.equal(edge,'1px');
+  };
   const checkScene = async name => {
     await wait('#workspace[data-scene="'+name+'"] #scene-preview canvas');
     const header = await page.locator('.workspace-top').evaluate(node => ({
@@ -24,6 +28,7 @@ async function exercise(browser, width, reducedMotion) {
     }));
     assert.equal(header.edge,'0px');
     assert.match(header.fade,/linear-gradient/);
+    await checkFooter();
   };
   const command = async text => {
     await page.fill('#command', text);
@@ -178,6 +183,7 @@ async function exercise(browser, width, reducedMotion) {
   await wait('#profile-page .contact-sparks canvas');
   assert.equal(await page.isVisible('#scene-preview'),false);
   await waitForEntry('#profile-page');
+  await checkFooter();
   const grove = await page.locator('#profile-page .contact-sparks canvas').boundingBox();
   assert.deepEqual(grove,await page.locator('#workspace').boundingBox());
   assert.equal(grove.height,page.viewportSize().height);
@@ -214,12 +220,46 @@ async function exercise(browser, width, reducedMotion) {
   console.log('OK',width,reducedMotion);
 }
 
+async function checkNotFound(browser,width,reducedMotion) {
+  const page=await browser.newPage({viewport:{width,height:844},reducedMotion});
+  page.setDefaultTimeout(5000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const response=await page.goto(base+'ruta/inexistente?lang=en');
+  assert.equal(response.status(),404);
+  await page.waitForSelector('.error-code.ready');
+  assert.match(await page.innerText('h1'),/This stop/);
+  const scene=page.locator('#valley');
+  const before=await scene.evaluate(canvas=>canvas.toDataURL());
+  await page.locator('#not-found-palo').click();
+  await page.waitForSelector('#palo-message');
+  await page.locator('#not-found-ticon').click();
+  await page.waitForSelector('#ticon-message');
+  assert.equal(await page.isVisible('#palo-message'),false);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#ticon-message'),false);
+  assert.equal(await scene.evaluate((canvas,ref)=>canvas.toDataURL()===ref,before),reducedMotion==='reduce');
+  await page.click('#theme-switch');
+  await page.click('.not-found-message a:first-child');
+  await page.waitForSelector('#catalog .project-card');
+  assert.equal(await page.getAttribute('html','lang'),'en');
+  await page.goto(base+'#mode=friendly&page=missing');
+  await page.waitForSelector('.error-code.ready');
+  await page.click('.not-found-message a:last-child');
+  await page.waitForSelector('#command');
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('OK 404',width,reducedMotion);
+}
+
 async function main() {
   const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || undefined});
   try {
     for (const motion of ['reduce','no-preference']) {
       for (const width of [1280,390]) await exercise(browser,width,motion);
     }
+    await checkNotFound(browser,390,'reduce');
+    await checkNotFound(browser,1280,'no-preference');
   } finally {
     await browser.close();
   }

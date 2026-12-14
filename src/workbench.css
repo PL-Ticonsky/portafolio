@@ -117,9 +117,12 @@
 #cli .terminal-close { font:1.55rem Inter,sans-serif; color:var(--text); border:var(--edge); padding:0; width:38px; height:38px }
 .arcade-top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px }
 .arcade-top select { background:var(--base); color:var(--text); padding:8px; border:var(--edge); font:inherit }
-#station { display:flex; gap:18px; align-items:center; margin-top:42px; border-top:var(--edge); min-height:88px }
-#station a { color:var(--muted); font:500 .85rem var(--mono); text-decoration:none; padding:12px 0 }
-#station #next-section { color:var(--peach); margin-left:auto }
+#station {
+  display:flex; gap:18px; align-items:center; margin-top:42px; min-height:88px;
+  border-top:1px solid var(--station-line,color-mix(in srgb,var(--muted) 48%,transparent));
+}
+#station a { color:var(--station-text,var(--muted)); font:500 .85rem var(--mono); text-decoration:none; padding:12px 0 }
+#station #next-section { color:var(--station-next,var(--peach)); margin-left:auto }
 #station a:hover { text-decoration:underline; text-underline-offset:4px }
 #station #portfolio-pet { position:relative; inset:auto; flex:none; height:68px; width:144px; margin-top:auto; align-self:end }
 #station #pet-sprite { width:132px; height:auto; aspect-ratio:76/32; bottom:4px; right:5px }
@@ -130,7 +133,7 @@
   #station #portfolio-pet { width:90px; height:56px }
   #station #pet-sprite { width:92px; height:42px }
 }
-@media(max-width:420px) {
+@media(max-width:600px) {
   #station a:first-child { display:none }
   #station #next-section { margin-left:0; margin-right:auto }
 }

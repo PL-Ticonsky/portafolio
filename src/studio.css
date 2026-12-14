@@ -42,6 +42,18 @@
 #workspace #mode-switch { font:600 .8rem var(--display); color:var(--text); min-width:6rem }
 #workspace #mode-switch[aria-checked=true] { color:var(--peach); background:var(--wash) }
 #workspace .workspace-content { max-width:1480px }
+/* On short pages, any spare space belongs above the footer. */
+#workspace[data-mode=friendly] {
+  display:grid;
+  grid-template: auto 1fr / minmax(0,1fr);
+}
+#workspace[data-mode=friendly] .workspace-content {
+  display:grid;
+  grid-template: 1fr auto / minmax(0,1fr);
+  width:100%;
+  margin:0 auto;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
 #workspace [tabindex="-1"]:focus { outline:none }
 .skyline sky-life { position:absolute; right:0; bottom:0; width:65%; height:100%; z-index:-2; pointer-events:none }
 sky-life canvas,pixel-mail canvas { width:100%; height:100%; display:block; image-rendering:pixelated }
@@ -176,7 +188,7 @@ body:has(dialog[open]) { overflow:hidden }
 
 /* Profile, learning path and contact */
 .profile-page[data-section] { container-type:inline-size; color:var(--text) }
-#profile-page { max-width:1190px; margin:0 auto }
+#profile-page { width:100%; max-width:1190px; margin:0 auto }
 .profile-page[data-section] h2 {
   margin:10px 0 24px; font:650 clamp(2rem,5.6cqw,4.25rem)/1 var(--display);
   letter-spacing:-.055em; overflow-wrap:anywhere;
@@ -257,15 +269,15 @@ body:has(dialog[open]) { overflow:hidden }
   #station {
     grid-area:3 / 1;
     z-index:1;
-    margin:0;
-    border-top:0;
-    padding-inline:clamp(12px,3vw,46px);
-    min-height:68px;
+    width:calc(min(100%,1480px) - 2 * clamp(16px,3vw,46px));
+    margin:0 auto;
+    --station-line:#c5dbff90;
+    --station-text:#e1e7ff;
+    --station-next:#ffc899;
+    text-shadow:0 1px 3px #10182e,0 0 6px #10182e;
   }
-  #station a { color:#fff2df; text-shadow:0 1px 3px #10182e,0 0 6px #10182e }
-  @media (max-width:600px) {
-    #station a:first-child { display:none }
-    #station #next-section { margin:0 auto 0 0 }
+  @media(max-width:850px) {
+    #station { width:calc(100% - 32px) }
   }
 }
 #profile-page .contact-hero { --contact-headroom:72px }
