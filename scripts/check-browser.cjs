@@ -92,17 +92,19 @@ async function exercise(browser, width, reducedMotion) {
       await click('#sky-reset');
       await page.waitForFunction(()=>document.querySelector('#sky-out').disabled);
       assert.equal(await city.evaluate(node=>node.scrollWidth),initial);
-      const track=page.locator('#background-music');
-      assert.equal(await track.getAttribute('src'),'assets/audio/night_tune3.ogg');
-      await track.evaluate(audio=>{ audio.muted=true; });
+      assert.equal(await page.getAttribute('#background-music','src'),'assets/audio/monume-game.mp3');
+      assert.equal(await page.getAttribute('#bogota-music','src'),'assets/audio/night_tune3.ogg');
+      await page.locator('audio').evaluateAll(tracks=>tracks.forEach(track=>{ track.muted=true; }));
       await click('#sky-music');
-      await page.waitForFunction(()=>document.querySelector('#background-music').currentTime>0);
+      await page.waitForFunction(()=>document.querySelector('#bogota-music').currentTime>0);
+      assert.equal(await page.locator('#background-music').evaluate(audio=>audio.paused),true);
       assert.equal(await page.getAttribute('#music-switch','aria-pressed'),'true');
     }
     await page.keyboard.press('Escape');
     await page.waitForSelector('#panorama',{state:'hidden'});
     if (selector) {
-      assert.equal(await page.locator('#background-music').evaluate(audio=>audio.paused),false);
+      await page.waitForFunction(()=>document.querySelector('#background-music').currentTime>0);
+      assert.equal(await page.locator('#bogota-music').evaluate(audio=>audio.paused),true);
       await click('#music-switch');
       await page.waitForFunction(()=>document.querySelector('#sky-music').getAttribute('aria-pressed')==='false');
     }

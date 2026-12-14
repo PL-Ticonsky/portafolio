@@ -1,8 +1,10 @@
 import {t} from '../i18n/i18n.js';
-const music = document.querySelector('#background-music');
+const panorama = document.querySelector('#panorama');
+const portfolio = document.querySelector('#background-music');
+const bogota = document.querySelector('#bogota-music');
+let music = panorama.open ? bogota : portfolio;
 const toggles = document.querySelectorAll('[data-music-toggle]');
 const messages = document.querySelectorAll('[data-music-status]');
-music.volume = .35;
 
 function updateButton() {
   const playing = !music.paused && !music.ended && !music.error;
@@ -21,25 +23,41 @@ function showPlaybackError() {
   updateButton();
 }
 
-music.addEventListener('play', updateButton);
-music.addEventListener('pause', updateButton);
-music.addEventListener('error', showPlaybackError);
+for (const track of [portfolio, bogota]) {
+  track.volume = .35;
+  track.addEventListener('play', updateButton);
+  track.addEventListener('pause', updateButton);
+  track.addEventListener('error', () => {
+    if (track === music) showPlaybackError();
+  });
+}
 
-async function toggleMusic() {
-  for (const status of messages) status.hidden = true;
-  if (!music.paused) {
-    music.pause();
-    updateButton();
-    return;
-  }
-
-  if (music.error) music.load();
+async function play(track) {
+  if (track.error) track.load();
   try {
-    await music.play();
+    await track.play();
   } catch (error) {
-    if (error.name !== 'AbortError') showPlaybackError();
+    if (track === music && error.name !== 'AbortError') showPlaybackError();
   }
 }
+
+function toggleMusic() {
+  for (const status of messages) status.hidden = true;
+  if (music.paused) play(music);
+  else music.pause();
+}
+
+// Both buttons share the playback preference. Each track keeps its own position.
+new MutationObserver(() => {
+  const next = panorama.open ? bogota : portfolio;
+  if (next === music) return;
+  const playing = !music.paused && !music.ended && !music.error;
+  music.pause();
+  music = next;
+  for (const status of messages) status.hidden = true;
+  if (playing) play(music);
+  updateButton();
+}).observe(panorama, {attributeFilter:['open']});
 
 for (const toggle of toggles) toggle.addEventListener('click', toggleMusic);
 updateButton();
