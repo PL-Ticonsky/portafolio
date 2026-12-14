@@ -53,6 +53,7 @@ async function exercise(browser, width, reducedMotion) {
     assert.equal(rect.height,844);
     const start = await page.locator('.city-view').evaluate(node=>node.scrollLeft);
     assert.ok(start>0);
+    assert.equal(await page.innerText('#sky-reset'),'100%');
     if (width===1280 && selector) {
       const city=page.locator('.city-view');
       await city.evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)));
@@ -80,8 +81,31 @@ async function exercise(browser, width, reducedMotion) {
     await click('#sky-right');
     await page.waitForFunction(x=>document.querySelector('.city-view').scrollLeft>x-30,start);
     await click('#sky-time');
+    if (selector) {
+      const city=page.locator('.city-view');
+      const initial=await city.evaluate(node=>node.scrollWidth);
+      await click('#sky-in');
+      await page.waitForFunction(()=>document.querySelector('#sky-reset').textContent==='125%');
+      assert.ok(await city.evaluate(node=>node.scrollWidth)>initial*1.23);
+      await page.keyboard.press('+');
+      await page.waitForFunction(()=>document.querySelector('#sky-reset').textContent==='150%');
+      await click('#sky-reset');
+      await page.waitForFunction(()=>document.querySelector('#sky-out').disabled);
+      assert.equal(await city.evaluate(node=>node.scrollWidth),initial);
+      const track=page.locator('#background-music');
+      assert.equal(await track.getAttribute('src'),'assets/audio/night_tune3.ogg');
+      await track.evaluate(audio=>{ audio.muted=true; });
+      await click('#sky-music');
+      await page.waitForFunction(()=>document.querySelector('#background-music').currentTime>0);
+      assert.equal(await page.getAttribute('#music-switch','aria-pressed'),'true');
+    }
     await page.keyboard.press('Escape');
     await page.waitForSelector('#panorama',{state:'hidden'});
+    if (selector) {
+      assert.equal(await page.locator('#background-music').evaluate(audio=>audio.paused),false);
+      await click('#music-switch');
+      await page.waitForFunction(()=>document.querySelector('#sky-music').getAttribute('aria-pressed')==='false');
+    }
   }
   async function checkRoot() {
     await wait('#command');

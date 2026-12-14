@@ -118,12 +118,95 @@ const theme=()=>document.documentElement.dataset.theme==='light';
 const motion=matchMedia('(prefers-reduced-motion: no-preference)');
 const timeButton=document.querySelector('#sky-time');
 const fullscreen=document.querySelector('#sky-full');
+const districts=viewport.querySelector('.districts');
+const zoomIn=document.querySelector('#sky-in');
+const zoomOut=document.querySelector('#sky-out');
+const zoomReset=document.querySelector('#sky-reset');
 const paintScene=mountDistricts(panorama);
 let origin,dayView,drag;
 let closing=false;
 let fullscreenOwned=false;
-let centre;
+let centre,centreY;
 let frame, lastTick, x, y, targetX, targetY;
+let zoom=1, desiredZoom=1, zoomFrame, pinch;
+const maxZoom=3;
+
+function stopZoom() {
+  cancelAnimationFrame(zoomFrame);
+  zoomFrame=undefined;
+  desiredZoom=zoom;
+}
+function updateScale(value) {
+  zoom=value;
+  districts.style.setProperty('--zoom',value);
+  zoomReset.textContent=Math.round(value*100)+'%';
+  zoomIn.disabled=value>=maxZoom;
+  zoomOut.disabled=value<=1;
+}
+// Keep the same point of the city under the cursor (or between the fingers)
+// as the dimensions of the two canvas layers change.
+function anchorAt(px,py) {
+  return [(viewport.scrollLeft+px)/viewport.scrollWidth,(viewport.scrollTop+py)/viewport.scrollHeight];
+}
+function scaleAt(value,anchor,px,py) {
+  updateScale(value);
+  viewport.scrollTo({
+    left:anchor[0]*viewport.scrollWidth-px,
+    top:anchor[1]*viewport.scrollHeight-py,
+    behavior:'instant'
+  });
+  setBounds();
+}
+const clampZoom=value=>Math.max(1,Math.min(maxZoom,value));
+function zoomTo(value,px=viewport.clientWidth/2,py=viewport.clientHeight/2) {
+  if (closing) return;
+  stopFollowing();
+  stopZoom();
+  desiredZoom=clampZoom(value);
+  const anchor=anchorAt(px,py);
+  const initial=zoom, start=performance.now();
+  if (!motion.matches) return scaleAt(desiredZoom,anchor,px,py);
+  function step(now) {
+    const progress=Math.min(1,Math.max(0,now-start)/320);
+    const size=desiredZoom+(initial-desiredZoom)*(1-progress)**3;
+    scaleAt(size,anchor,px,py);
+    zoomFrame=progress<1 ? requestAnimationFrame(step) : undefined;
+  }
+  zoomFrame=requestAnimationFrame(step);
+}
+zoomIn.onclick=()=>zoomTo(desiredZoom+.25);
+zoomOut.onclick=()=>zoomTo(desiredZoom-.25);
+zoomReset.onclick=()=>zoomTo(1);
+viewport.addEventListener('dblclick',event=>zoomTo(zoom>1?1:2,event.clientX,event.clientY));
+viewport.addEventListener('wheel',event=>{
+  stopFollowing();
+  if (!event.deltaY || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+  event.preventDefault();
+  const delta=event.deltaY*(event.deltaMode===0 ? 1 : 20);
+  zoomTo(desiredZoom-Math.max(-.4,Math.min(.4,delta*.0025)),event.clientX,event.clientY);
+},{passive:false});
+
+function fingers([a,b]) {
+  return {
+    x:(a.clientX+b.clientX)/2, y:(a.clientY+b.clientY)/2,
+    distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))
+  };
+}
+viewport.addEventListener('touchstart',event=>{
+  if (event.touches.length!==2) return;
+  event.preventDefault();
+  stopFollowing();
+  stopZoom();
+  const {x,y,distance}=fingers(event.touches);
+  pinch={zoom,distance,anchor:anchorAt(x,y)};
+},{passive:false});
+viewport.addEventListener('touchmove',event=>{
+  if (!pinch || event.touches.length!==2) return;
+  event.preventDefault();
+  const {x,y,distance}=fingers(event.touches);
+  scaleAt(clampZoom(pinch.zoom*distance/pinch.distance),pinch.anchor,x,y);
+},{passive:false});
+for (const type of ['touchend','touchcancel']) viewport.addEventListener(type,()=>{ pinch=null; });
 
 // A small resting zone keeps the central skyline steady. Reach the outermost
 // districts just before the pointer leaves the window.
@@ -136,7 +219,7 @@ function stopFollowing() {
   frame=undefined;
 }
 function follow(now) {
-  const step=1-Math.exp(-Math.max(0,now-lastTick)/145);
+  const step=1-Math.exp(-Math.max(0,now-lastTick)/225);
   lastTick=now;
   x+=(targetX-x)*step;
   y+=(targetY-y)*step;
@@ -159,7 +242,6 @@ function trackMouse(event) {
   frame=requestAnimationFrame(follow);
 }
 viewport.addEventListener('pointerleave',stopFollowing);
-viewport.addEventListener('wheel',stopFollowing,{passive:true});
 motion.addEventListener('change',recenter);
 function setBounds() {
   if (!panorama.open) return;
@@ -171,39 +253,50 @@ function setBounds() {
 function recenter() {
   if (!panorama.open) return;
   stopFollowing();
+  stopZoom();
   viewport.scrollLeft=centre*viewport.scrollWidth-viewport.clientWidth/2;
-  viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2;
+  viewport.scrollTop=centreY*viewport.scrollHeight-viewport.clientHeight/2;
   setBounds();
 }
 new ResizeObserver(recenter).observe(viewport);
 viewport.addEventListener('scroll',()=>{
   if (!panorama.open || !viewport.scrollWidth) return;
   centre=(viewport.scrollLeft+viewport.clientWidth/2)/viewport.scrollWidth;
+  centreY=(viewport.scrollTop+viewport.clientHeight/2)/viewport.scrollHeight;
   setBounds();
 });
-function pan(direction) {
+function pan(direction,vertical=0) {
   stopFollowing();
-  viewport.scrollBy({left:direction*viewport.clientWidth*.55,behavior:motion.matches?'smooth':'instant'});
+  stopZoom();
+  viewport.scrollBy({left:direction*viewport.clientWidth*.55,top:vertical*viewport.clientHeight*.45,behavior:motion.matches?'smooth':'instant'});
 }
 left.onclick=()=>pan(-1);
 right.onclick=()=>pan(1);
 panorama.addEventListener('keydown',e=>{
   if(e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
-    e.preventDefault();
-    pan(e.key==='ArrowLeft'?-1:1);
+  switch(e.key) {
+    case 'ArrowLeft': pan(-1); break;
+    case 'ArrowRight': pan(1); break;
+    case 'ArrowUp': pan(0,-1); break;
+    case 'ArrowDown': pan(0,1); break;
+    case '+': case '=': zoomIn.click(); break;
+    case '-': zoomOut.click(); break;
+    case '0': zoomReset.click(); break;
+    default: return;
   }
+  e.preventDefault();
 });
-// Touch uses the browser's native inertial scrolling.
+// One finger keeps native inertial scrolling. Drag freely on both axes with a mouse.
 viewport.onpointerdown=e=>{
   stopFollowing();
+  stopZoom();
   if(e.pointerType==='touch' || e.button!==0) return;
-  drag={id:e.pointerId,x:e.clientX,offset:viewport.scrollLeft};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
   viewport.setPointerCapture(e.pointerId);
 };
 viewport.onpointermove=e=>{
-  if(drag?.id===e.pointerId) viewport.scrollLeft=drag.offset+drag.x-e.clientX;
-  else if(e.pointerType==='mouse' && !e.buttons && motion.matches && !closing) trackMouse(e);
+  if(drag?.id===e.pointerId) viewport.scrollTo(drag.left+drag.x-e.clientX,drag.top+drag.y-e.clientY);
+  else if(zoom===1 && !zoomFrame && e.pointerType==='mouse' && !e.buttons && motion.matches && !closing) trackMouse(e);
 };
 viewport.onlostpointercapture=()=>{ drag=null; };
 function refresh() {
@@ -216,7 +309,7 @@ function transition(reverse) {
   if (!motion.matches || !origin?.offsetWidth) return;
   const rect=origin.getBoundingClientRect();
   const start='inset('+[rect.top,innerWidth-rect.right,innerHeight-rect.bottom,rect.left].map(n=>Math.max(0,n)+'px').join(' ')+')';
-  const timing = {duration:reverse?350:620,easing:'cubic-bezier(.2,.76,.22,1)',direction:reverse?'reverse':'normal'};
+  const timing = {duration:reverse?820:1350,easing:'cubic-bezier(.35,.05,.17,1)',direction:reverse?'reverse':'normal'};
   viewport.animate([{transform:'scale(1.24)',opacity:.45},{transform:'none',opacity:1}],timing);
   return panorama.animate([{clipPath:start},{clipPath:'inset(0px 0px 0px 0px)'}],timing);
 }
@@ -228,8 +321,10 @@ export function expandBogota(source,{campus=false}={}) {
   else panorama.removeAttribute('aria-description');
   dayView=theme();
   timeButton.textContent=dayView?'☾':'☀';
+  updateScale(1);
   panorama.showModal();
   centre=viewport.clientWidth<viewport.clientHeight*.7 ? .491 : .505;
+  centreY=.5;
   recenter();
   paintScene(dayView);
   const opening=transition(false);
@@ -249,6 +344,8 @@ export function expandBogota(source,{campus=false}={}) {
 async function dismiss() {
   if(closing || !panorama.open) return;
   stopFollowing();
+  stopZoom();
+  pinch=null;
   closing=true;
   if(fullscreenOwned && document.fullscreenElement) await document.exitFullscreen().catch(()=>{});
   panorama.getAnimations({subtree:true}).forEach(animation=>animation.finish());
