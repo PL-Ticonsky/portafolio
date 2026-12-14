@@ -6,7 +6,7 @@ import {expandBogota} from './art/bogota.js';
 import './ui/gallery.js';
 import {indexProjects, filterProjects} from './projects/catalog.js';
 import {language, t} from './i18n/i18n.js';
-import './art/contact-art.js?v=tinta-1';
+import './art/contact-art.js?v=grove-1';
 import './art/about-art.js?v=3';
 import {mountPong} from './pong.js?v=2';
 import {petFacts} from './pets/pet-facts.js';

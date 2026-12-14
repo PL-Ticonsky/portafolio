@@ -1011,7 +1011,8 @@ html { font-size: clamp(100%, calc(94% + .30vw), 118.75%); }
 #pong-controls { margin-bottom: 0; }
 
 .contact-hero {
-  --contact-art-size: clamp(28.8rem, 69.6dvh, 43.2rem);
+  --contact-art-size: clamp(33rem, 74dvh, 40rem);
+  border-radius: 10px;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1024,17 +1025,6 @@ html { font-size: clamp(100%, calc(94% + .30vw), 118.75%); }
   text-align: center;
   text-shadow: 0 1px 4px var(--crust), 0 0 12px var(--crust);
 }
-.contact-hero::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 50% auto auto 50%;
-  width: min(100%, 28rem);
-  height: 17rem;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--base) 77%, transparent) 18%, color-mix(in srgb, var(--base) 51%, transparent) 46%, transparent 75%);
-  pointer-events: none;
-}
 .contact-hero h2 { width: fit-content; }
 .contact-hero .profile-page-intro { color: var(--text); margin-bottom: 12px; }
 .contact-hero .contact-links { width: fit-content; }
@@ -1043,11 +1033,11 @@ html { font-size: clamp(100%, calc(94% + .30vw), 118.75%); }
   position: absolute;
   z-index: -2;
   inset: 50% auto auto 50%;
-  width: min(120%, 100vw, var(--contact-art-size));
-  aspect-ratio: 1;
+  height: 100%;
+  aspect-ratio: 201 / 200;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  background: radial-gradient(ellipse, #89b4fa13, transparent 68%);
+  mask-image: linear-gradient(black 19%,#0001 24%,#0001 78%,black 85%);
 }
 .contact-sparks {
   position: absolute;
@@ -1141,12 +1131,6 @@ html { font-size: clamp(100%, calc(94% + .30vw), 118.75%); }
   border: 1px solid var(--line);
   border-radius: 8px;
   text-shadow: 0 1px 1px #f6f6ff, 0 0 6px #f6f6ff;
-}
-[data-theme="light"] .contact-hero::after {
-  background: radial-gradient(ellipse, #f6f6fff2 16%, #f6f6ffc0 47%, transparent 73%);
-}
-[data-theme="light"] .contact-sword {
-  background: radial-gradient(ellipse, #5558be20, transparent 70%);
 }
 [data-theme="light"] .about-sparks {
   background: radial-gradient(ellipse, #9c8ac020, transparent 73%);
